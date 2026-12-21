@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il Terrazzo delle Rondini</title>
-<meta name="claude:search" content="Sito web elegante di un bed and breakfast nelle Marche, vicino al mare Adriatico, con due camere, terrazzo e parcheggio privato. Hero a tutta larghezza con una camera luminosa, barra in vetro per chiedere la disponibilità, schede delle camere con pulsanti dorati, fascia con la valutazione degli ospiti, servizi, distanze e contatti. Toni caldi beige, crema e oro, titoli in serif raffinato.">
+<meta name="claude:search" content="Sito web elegante di un bed and breakfast nelle Marche, vicino al mare Adriatico, che offre un appartamento fino a 8 persone o camere in formula B&amp;B, con terrazzo e parcheggio privato. Hero a tutta larghezza con una camera luminosa, barra in vetro per chiedere la disponibilità, schede delle due soluzioni con pulsanti dorati, fascia con la valutazione degli ospiti, servizi, distanze e contatti. Toni caldi beige, crema e oro, titoli in serif raffinato.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -71,7 +71,10 @@ nav .w{display:flex;align-items:center;gap:16px;min-height:76px}
 .out.on{display:block}
 .out p{margin:0 0 12px}
 
-.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px;margin-top:44px;text-align:left}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;margin-top:44px;text-align:left;max-width:1040px;margin-inline:auto}
+.feat{list-style:none;padding:0;margin:4px 0 22px;display:grid;gap:9px;font-size:15px}
+.feat li{position:relative;padding-left:22px}
+.feat li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .room{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(60,40,20,.09);display:flex;flex-direction:column}
 .room .ph{aspect-ratio:4/3}
 .room .ph svg{width:100%;height:100%}
@@ -142,7 +145,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   <div class="img" id="heroImg"></div>
   <div class="w">
     <h1>Eleganza e relax tra colline e mare</h1>
-    <p>Due camere curate in una casa sulle colline del Fermano, con terrazzo panoramico, a dieci minuti dalle spiagge dell'Adriatico.</p>
+    <p>Appartamento o bed &amp; breakfast in una casa sulle colline del Fermano, con terrazzo panoramico, a dieci minuti dalle spiagge dell'Adriatico.</p>
   </div>
 </header>
 
@@ -150,8 +153,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   <form id="f">
     <div><label for="arr">Arrivo</label><input type="date" id="arr" required></div>
     <div><label for="par">Partenza</label><input type="date" id="par" required></div>
-    <div><label for="osp">Ospiti</label><select id="osp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-    <div><label for="cam">Camera</label><select id="cam"><option>Camera Famiglia</option><option>Camera Doppia</option><option>Tutta la casa</option></select></div>
+    <div><label for="osp">Ospiti</label><select id="osp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+    <div><label for="cam">Soluzione</label><select id="cam"><option>Appartamento</option><option>B&amp;B, camera quadrupla</option><option>B&amp;B, camera matrimoniale</option><option>B&amp;B, entrambe le camere</option></select></div>
     <button class="btn" type="submit">Verifica disponibilità</button>
   </form>
   <div class="out" id="out" role="status">
@@ -162,37 +165,43 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
 </section>
 
 <section class="band" id="camere"><div class="w center">
-  <h2>Scopri il tuo soggiorno</h2>
-  <p class="sub">Due camere con bagno privato, oppure tutta la casa per famiglie e gruppi fino a sei persone.</p>
+  <h2>Due modi di soggiornare</h2>
+  <p class="sub">Tutta la casa in appartamento, per famiglie e gruppi, oppure le singole camere in formula bed &amp; breakfast.</p>
   <div class="rooms">
-    <article class="room">
-      <div class="ph" data-scene="a"></div>
-      <div class="t">
-        <h3>Camera Famiglia</h3>
-        <p>La camera più spaziosa, allestita come doppia, tripla o quadrupla in base a chi arriva. Bagno privato.</p>
-        <div class="meta">Da 2 a 4 ospiti · colazione inclusa</div>
-        <div class="price">Su richiesta <small>a notte</small></div>
-        <a class="btn" href="#prenota" data-room="Camera Famiglia">Richiedi</a>
-      </div>
-    </article>
-    <article class="room">
-      <div class="ph" data-scene="b"></div>
-      <div class="t">
-        <h3>Camera Doppia</h3>
-        <p>Una matrimoniale raccolta e silenziosa, ideale per una coppia. Bagno privato.</p>
-        <div class="meta">2 ospiti · colazione inclusa</div>
-        <div class="price">Su richiesta <small>a notte</small></div>
-        <a class="btn" href="#prenota" data-room="Camera Doppia">Richiedi</a>
-      </div>
-    </article>
     <article class="room">
       <div class="ph" data-scene="c"></div>
       <div class="t">
-        <h3>Tutta la casa</h3>
-        <p>Entrambe le camere, due bagni, saletta, sala con cucina e terrazzo, solo per voi.</p>
-        <div class="meta">Fino a 6 ospiti · parcheggio privato</div>
-        <div class="price">Su richiesta <small>a notte</small></div>
-        <a class="btn" href="#prenota" data-room="Tutta la casa">Richiedi</a>
+        <h3>Appartamento</h3>
+        <p>Tutta la casa a vostra disposizione, con cucina attrezzata e terrazzo privato.</p>
+        <ul class="feat">
+          <li>Fino a 8 persone</li>
+          <li>Camera con letto matrimoniale e letto a castello</li>
+          <li>Seconda camera matrimoniale o con due letti singoli, a vostra scelta</li>
+          <li>Divano letto matrimoniale</li>
+          <li>Sala cucina con tavolo, frigorifero, fornelli e utensili</li>
+          <li>Due bagni: uno con vasca, uno con doccia, entrambi con bidè</li>
+          <li>Aria condizionata nelle camere e in cucina</li>
+          <li>Terrazzo con tavolini, sedie e sdraio</li>
+        </ul>
+        <div class="price">Prezzo su richiesta</div>
+        <a class="btn" href="#prenota" data-room="Appartamento">Richiedi disponibilità</a>
+      </div>
+    </article>
+    <article class="room">
+      <div class="ph" data-scene="a"></div>
+      <div class="t">
+        <h3>Bed &amp; Breakfast</h3>
+        <p>Le camere, ognuna con il suo bagno privato, e gli spazi comuni della casa.</p>
+        <ul class="feat">
+          <li>Camera quadrupla: letto matrimoniale e letto a castello, bagno privato</li>
+          <li>Camera matrimoniale o con due letti singoli, a vostra scelta, bagno privato</li>
+          <li>Salottino con divano per rilassarsi</li>
+          <li>Aria condizionata nelle camere e in sala cucina</li>
+          <li>Terrazzo con tavolini, sedie e sdraio</li>
+          <li>Parcheggio privato</li>
+        </ul>
+        <div class="price">Prezzo su richiesta</div>
+        <a class="btn" href="#prenota" data-room="B&amp;B, camera quadrupla">Richiedi disponibilità</a>
       </div>
     </article>
   </div>
@@ -318,8 +327,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   };
   const svg=k=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
   $('ag').innerHTML=[
-    ['terr','Terrazzo panoramico'],['park','Parcheggio privato'],['bath','2 bagni privati'],['kit','Sala con cucina'],
-    ['sofa','Saletta relax'],['cup','Colazione'],['wifi','Wi-Fi gratuito'],['snow','Aria condizionata'],['paw','Animali ammessi'],['beach','Mare a 10 minuti']
+    ['terr','Terrazzo panoramico'],['park','Parcheggio privato'],['bath','Due bagni'],['kit','Sala con cucina'],
+    ['sofa','Saletta relax'],['cup','Colazione'],['wifi','Wi-Fi gratuito'],['snow','Aria condizionata in camere e cucina'],['paw','Animali ammessi'],['beach','Mare a 10 minuti']
   ].map(([k,t])=>`<div>${svg(k)}${t}</div>`).join('');
 
   $('dl').innerHTML=[
