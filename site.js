@@ -103,6 +103,10 @@
   const target = () => {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const p = Math.min(1, Math.max(0, scrollY / max));
+    if (innerWidth < 760) {
+      // phone: small, in the thin right margin beside the cards, clear of the text
+      return { tx: innerWidth - 33 + 3 * Math.sin(p * Math.PI * 9), ty: 100 + p * (innerHeight - 170) };
+    }
     const wide = innerWidth >= 1100, bw = wide ? 70 : 44;
     // stay in the empty margin to the right of the text column
     const gutter = Math.max(bw + 12, (innerWidth - 1200) / 2 + 40);

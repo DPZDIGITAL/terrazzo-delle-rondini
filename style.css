@@ -215,7 +215,8 @@ nav .w{min-height:72px}
 #swal.glide .wing{animation-duration:2.4s}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
 @media(max-width:1099px){#swal{width:44px;height:33px}}
-@media(max-width:759px),(prefers-reduced-motion:reduce){#swal{display:none}}
+@media(max-width:759px){#swal{width:30px;height:22px}#swal.on{opacity:.85}}
+@media(prefers-reduced-motion:reduce){#swal{display:none}}
 /* reveal on scroll */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
