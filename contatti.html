@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contatti · Il Terrazzo delle Rondini</title>
+<meta name="claude:search" content="Contatti del B&amp;B Il Terrazzo delle Rondini a Lapedona, telefono di Alex e Graziella ed email, con il modulo per prenotare appartamento o stanze scegliendo date, ospiti e soluzione.">
+<meta name="description" content="Contatti del B&amp;B Il Terrazzo delle Rondini a Lapedona, telefono di Alex e Graziella ed email, con il modulo per prenotare appartamento o stanze scegliendo date, ospiti e soluzione.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#045050">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Gilda+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><img src="img/rondine.png" alt="" width="42" height="45"><span>Il Terrazzo delle Rondini<small>Bed &amp; Breakfast · Lapedona</small></span></a>
+  <div class="links" id="links">
+    <a href="index.html">Home</a>
+    <a href="appartamento.html">Appartamento</a>
+    <div class="dd" id="dd"><button type="button" aria-expanded="false" aria-controls="ddm" id="ddb">B&amp;B</button>
+      <div class="ddm" id="ddm"><a href="bnb.html">Il Bed &amp; Breakfast</a><a href="bnb.html#nido">Stanza Nido</a><a href="bnb.html#volo">Stanza Volo</a></div></div>
+    <a href="dove-siamo.html">Dove siamo</a>
+    <a href="contatti.html" aria-current="page">Contatti</a>
+    <a class="btn mbtn" href="contatti.html#prenota">Prenota</a>
+  </div>
+  <a class="btn" href="contatti.html#prenota">Prenota</a>
+  <button class="burger" type="button" id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="links"><span></span></button>
+</div></nav>
+<header class="phead"><img src="https://images.unsplash.com/photo-1768058240917-73724953455a?w=2000&amp;q=72&amp;auto=format&amp;fit=crop" alt="" onerror="this.remove()"><div class="veil"></div><div class="w">
+  <div class="crumb"><a href="index.html">Home</a> › Contatti</div>
+  <h1>Contatti e prenotazioni</h1><p>Rispondiamo personalmente a ogni richiesta di disponibilità e prezzi.</p></div></header>
+<section class="band"><div class="w">
+  <div class="cg ccards">
+    <div><small>Telefono</small><span class="who">Alex</span><a class="v" href="tel:+393923584154">392 358 4154</a><span class="who">Graziella</span><a class="v" href="tel:+393475910138">347 591 0138</a></div>
+    <div><small>Email</small><a class="v" href="mailto:ilterrazzodellerondini@gmail.com" style="font-size:17px">ilterrazzodellerondini<wbr>@gmail.com</a></div>
+    <div><small>Indirizzo</small><span class="v">Via Madonna Manù 51, Lapedona (FM)</span><a class="more" href="dove-siamo.html">Come arrivare</a></div>
+  </div>
+</div></section>
+<section class="band bk" id="prenota"><div class="w">
+  <div class="center"><h2>Prenota il tuo soggiorno</h2>
+  <p class="sub">Scegliete la soluzione e le date e lasciateci i vostri contatti: vi rispondiamo per confermare la prenotazione e il prezzo.</p></div>
+  <form class="bform" id="bf" name="prenotazione" method="POST" data-netlify="true" netlify-honeypot="sito" action="/grazie.html">
+    <input type="hidden" name="form-name" value="prenotazione">
+    <p class="hp"><label>Non compilare <input name="sito" tabindex="-1" autocomplete="off"></label></p>
+    <div class="full"><label for="b-sol">Soluzione</label><select id="b-sol" name="soluzione" required><option value="Appartamento">Appartamento</option><option value="B&amp;B, Stanza Nido (quadrupla)">B&amp;B, Stanza Nido (quadrupla)</option><option value="B&amp;B, Stanza Volo (matrimoniale)">B&amp;B, Stanza Volo (matrimoniale)</option><option value="B&amp;B, entrambe le stanze">B&amp;B, entrambe le stanze</option></select></div>
+    <div><label for="b-arr">Arrivo</label><input type="date" id="b-arr" name="arrivo" required></div>
+    <div><label for="b-par">Partenza</label><input type="date" id="b-par" name="partenza" required></div>
+    <div><label for="b-osp">Ospiti</label><select id="b-osp" name="ospiti" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+    <div><label for="b-bam">Di cui bambini</label><select id="b-bam" name="bambini"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
+    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required></div>
+    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required></div>
+    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
+    <label class="full chk"><input type="checkbox" id="b-ok" name="consenso" value="sì" required> Acconsento all'uso dei miei dati solo per rispondere a questa richiesta di prenotazione.</label>
+    <div class="full sendrow"><button class="btn" type="submit" id="b-send">Invia la prenotazione</button><span id="b-st" role="status"></span></div>
+  </form>
+  <div class="ok" id="b-ok-box" hidden>
+    <h3>Grazie, richiesta inviata!</h3>
+    <p id="b-sum"></p>
+    <p>Vi contatteremo al più presto per confermare. Per urgenze: Alex 392 358 4154, Graziella 347 591 0138.</p>
+  </div>
+</div></section>
+<footer><div class="w">
+  <span>Il Terrazzo delle Rondini · Via Madonna Manù 51, 63823 Lapedona (FM) · Alex 392 358 4154 · Graziella 347 591 0138</span>
+  <span>Foto spiaggia: <a href="https://unsplash.com/photos/9QeGGGTipLo">Unsplash</a> · CIN: da inserire</span>
+</div></footer>
+<script src="site.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
