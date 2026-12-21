@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il Terrazzo delle Rondini</title>
 <meta name="claude:search" content="Sito web elegante di un bed and breakfast nelle Marche, vicino al mare Adriatico, con due camere, terrazzo e parcheggio privato. Hero a tutta larghezza con una camera luminosa, barra in vetro per chiedere la disponibilità, schede delle camere con pulsanti dorati, fascia con la valutazione degli ospiti, servizi, distanze e contatti. Toni caldi beige, crema e oro, titoli in serif raffinato.">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#045050">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -118,7 +122,9 @@ nav .w{display:flex;align-items:center;gap:16px;min-height:76px}
 .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-top:36px}
 .cg div{border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:26px}
 .cg small{display:block;color:#cfe0dc;font-size:14px;margin-bottom:4px}
-.cg .v{font-size:19px;font-weight:700}
+.cg .v{display:block;font-size:19px;font-weight:700;text-decoration:none}
+.cg a.v:hover{color:var(--gold)}
+.cg .who{display:block;font-size:14px;color:#cfe0dc;margin-bottom:10px}
 .todo{font-weight:400!important;font-style:italic;color:#cfe0dc}
 footer{background:#073836;color:#bcd2ce;font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding-block:24px}
@@ -240,8 +246,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   <h2>Contatti e prenotazioni</h2>
   <p class="sub">Rispondiamo personalmente a ogni richiesta di disponibilità e prezzi.</p>
   <div class="cg">
-    <div><small>Telefono / WhatsApp</small><span class="v todo">da inserire</span></div>
-    <div><small>Email</small><span class="v todo">da inserire</span></div>
+    <div><small>Telefono</small><a class="v" href="tel:+393923584154">392 358 4154</a><span class="who">Alex</span><a class="v" href="tel:+393475910138">347 591 0138</a><span class="who">Graziella</span></div>
+    <div><small>Email</small><a class="v" href="mailto:ilterrazzodellerondini@gmail.com" style="font-size:17px">ilterrazzodellerondini<wbr>@gmail.com</a></div>
     <div><small>Indirizzo</small><span class="v">Via Madonna Manù 51, Lapedona (FM)</span></div>
   </div>
 </div></section>
@@ -330,7 +336,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   $('f').addEventListener('submit',e=>{
     e.preventDefault();
     $('msg').textContent=`Buongiorno, vorrei sapere se avete disponibilità dal ${fmt($('arr').value)} al ${fmt($('par').value)} per ${$('osp').value} ospiti (${$('cam').value}). Grazie!`;
-    $('out').classList.add('on');$('cs').textContent='Inviatelo via WhatsApp o email ai contatti in fondo alla pagina.';
+    $('out').classList.add('on');$('cs').textContent='Inviatelo a ilterrazzodellerondini@gmail.com oppure chiamate il 392 358 4154 (Alex) o il 347 591 0138 (Graziella).';
   });
   $('copy').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText($('msg').textContent);$('cs').textContent='Messaggio copiato.'}
