@@ -85,6 +85,20 @@ nav .w{display:flex;align-items:center;gap:16px;min-height:76px}
 .price small{font-size:14px;font-weight:500;color:var(--soft)}
 .room .btn{align-self:flex-start;margin-top:auto}
 
+.bk{background:var(--beige)}
+.bform{max-width:820px;margin:36px auto 0;background:var(--card);border-radius:16px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 40px rgba(60,40,20,.08);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:560px){.bform{grid-template-columns:minmax(0,1fr)}}
+.bform .full{grid-column:1/-1}
+.bform label{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-bottom:6px}
+.bform input,.bform select,.bform textarea{width:100%;min-height:48px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.bform textarea{resize:vertical}
+.bform .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
+.bform .chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gold)}
+.sendrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+#b-st{font-size:15px;color:var(--soft)}
+.hp{position:absolute;left:-9999px}
+.ok{max-width:820px;margin:36px auto 0;background:var(--card);border-radius:16px;padding:36px;text-align:center;border-top:4px solid var(--gold)}
+.ok h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:600;color:var(--brand)}
 .rate{position:relative;color:#fff;overflow:hidden;background:#073b39}
 .rate>.img{position:absolute;inset:0}
 .rate>.img svg{width:100%;height:100%}
@@ -138,7 +152,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
 <nav><div class="w">
   <a class="logo" href="#top"><img src="img/rondine.png" alt="" width="42" height="45"><span>Il Terrazzo delle Rondini<small>Bed &amp; Breakfast · Lapedona</small></span></a>
   <div class="links"><a href="#camere">Camere</a><a href="#servizi">Servizi</a><a href="#dove">Dove siamo</a><a href="#contatti">Contatti</a></div>
-  <a class="btn" href="#prenota">Prenota</a>
+  <a class="btn" href="#modulo">Prenota</a>
 </div></nav>
 
 <header class="hero" id="top">
@@ -155,13 +169,9 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
     <div><label for="par">Partenza</label><input type="date" id="par" required></div>
     <div><label for="osp">Ospiti</label><select id="osp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
     <div><label for="cam">Soluzione</label><select id="cam"><option>Appartamento</option><option>B&amp;B, camera quadrupla</option><option>B&amp;B, camera matrimoniale</option><option>B&amp;B, entrambe le camere</option></select></div>
-    <button class="btn" type="submit">Verifica disponibilità</button>
+    <button class="btn" type="submit">Prenota</button>
   </form>
-  <div class="out" id="out" role="status">
-    <p id="msg"></p>
-    <button class="btn g" type="button" id="copy">Copia il messaggio</button>
-    <span id="cs" style="margin-left:10px;font-size:14px;color:var(--soft)"></span>
-  </div>
+
 </section>
 
 <section class="band" id="camere"><div class="w center">
@@ -184,7 +194,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
           <li>Terrazzo con tavolini, sedie e sdraio</li>
         </ul>
         <div class="price">Prezzo su richiesta</div>
-        <a class="btn" href="#prenota" data-room="Appartamento">Richiedi disponibilità</a>
+        <a class="btn" href="#modulo" data-room="Appartamento">Richiedi disponibilità</a>
       </div>
     </article>
     <article class="room">
@@ -201,9 +211,35 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
           <li>Parcheggio privato</li>
         </ul>
         <div class="price">Prezzo su richiesta</div>
-        <a class="btn" href="#prenota" data-room="B&amp;B, camera quadrupla">Richiedi disponibilità</a>
+        <a class="btn" href="#modulo" data-room="B&amp;B, camera quadrupla">Richiedi disponibilità</a>
       </div>
     </article>
+  </div>
+</div></section>
+
+
+<section class="band bk" id="modulo"><div class="w">
+  <div class="center"><h2>Prenota il tuo soggiorno</h2>
+  <p class="sub">Scegliete la soluzione e le date, lasciateci i vostri contatti: vi rispondiamo personalmente per confermare la prenotazione e il prezzo.</p></div>
+  <form class="bform" id="bf" name="prenotazione" method="POST" data-netlify="true" netlify-honeypot="sito" action="/grazie.html">
+    <input type="hidden" name="form-name" value="prenotazione">
+    <p class="hp"><label>Non compilare <input name="sito" tabindex="-1" autocomplete="off"></label></p>
+    <div class="full"><label for="b-sol">Soluzione</label><select id="b-sol" name="soluzione" required><option>Appartamento</option><option>B&amp;B, camera quadrupla</option><option>B&amp;B, camera matrimoniale</option><option>B&amp;B, entrambe le camere</option></select></div>
+    <div><label for="b-arr">Arrivo</label><input type="date" id="b-arr" name="arrivo" required></div>
+    <div><label for="b-par">Partenza</label><input type="date" id="b-par" name="partenza" required></div>
+    <div><label for="b-osp">Ospiti</label><select id="b-osp" name="ospiti" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+    <div><label for="b-bam">Di cui bambini</label><select id="b-bam" name="bambini"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
+    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required></div>
+    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required></div>
+    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
+    <label class="full chk"><input type="checkbox" id="b-ok" name="consenso" value="sì" required> Acconsento all'uso dei miei dati solo per rispondere a questa richiesta di prenotazione.</label>
+    <div class="full sendrow"><button class="btn" type="submit" id="b-send">Invia la prenotazione</button><span id="b-st" role="status"></span></div>
+  </form>
+  <div class="ok" id="b-ok-box" hidden>
+    <h3>Grazie, richiesta inviata!</h3>
+    <p id="b-sum"></p>
+    <p>Vi contatteremo al più presto per confermare. Per urgenze: Alex 392 358 4154, Graziella 347 591 0138.</p>
   </div>
 </div></section>
 
@@ -340,16 +376,32 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
     ['Aeroporto','Ancona Falconara','90 km · 1 h']
   ].map(([a,b,c])=>`<div><span>${a}<small>${b}</small></span><b>${c}</b></div>`).join('');
 
-  document.querySelectorAll('[data-room]').forEach(a=>a.addEventListener('click',()=>{$('cam').value=a.dataset.room}));
-  const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+  const map={arr:'b-arr',par:'b-par',osp:'b-osp',cam:'b-sol'};
+  const pad=n=>String(n).padStart(2,'0'), d=new Date(), today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  ['arr','par','b-arr','b-par'].forEach(i=>$(i).min=today);
+  const sync=(a,b)=>{$(b).min=$(a).value||today; if($(b).value&&$(b).value<=$(a).value)$(b).value=''};
+  $('arr').addEventListener('change',()=>sync('arr','par'));$('b-arr').addEventListener('change',()=>sync('b-arr','b-par'));
+  document.querySelectorAll('[data-room]').forEach(a=>a.addEventListener('click',()=>{$('b-sol').value=a.dataset.room;$('cam').value=a.dataset.room}));
   $('f').addEventListener('submit',e=>{
     e.preventDefault();
-    $('msg').textContent=`Buongiorno, vorrei sapere se avete disponibilità dal ${fmt($('arr').value)} al ${fmt($('par').value)} per ${$('osp').value} ospiti (${$('cam').value}). Grazie!`;
-    $('out').classList.add('on');$('cs').textContent='Inviatelo a ilterrazzodellerondini@gmail.com oppure chiamate il 392 358 4154 (Alex) o il 347 591 0138 (Graziella).';
+    for(const k in map)if($(k).value)$(map[k]).value=$(k).value;
+    $('modulo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    setTimeout(()=>$('b-nome').focus({preventScroll:true}),500);
   });
-  $('copy').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText($('msg').textContent);$('cs').textContent='Messaggio copiato.'}
-    catch{$('cs').textContent='Copia non riuscita: selezionate il testo a mano.'}
+  const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+  $('bf').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if($('b-par').value<=$('b-arr').value){$('b-st').textContent='La partenza deve essere dopo l\'arrivo.';$('b-par').focus();return}
+    const btn=$('b-send');btn.disabled=true;$('b-st').textContent='Invio in corso...';
+    const body=new URLSearchParams(new FormData(e.target)).toString();
+    try{
+      const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+      if(!r.ok)throw new Error(r.status);
+      $('b-sum').textContent=`${$('b-sol').value}, dal ${fmt($('b-arr').value)} al ${fmt($('b-par').value)}, ${$('b-osp').value} ospiti. Riceverete risposta a ${$('b-mail').value}.`;
+      e.target.reset();e.target.hidden=true;$('b-ok-box').hidden=false;$('b-ok-box').scrollIntoView({block:'center'});
+    }catch{
+      $('b-st').textContent='Invio non riuscito. Riprovate o scriveteci a ilterrazzodellerondini@gmail.com.';
+    }finally{btn.disabled=false}
   });
 }
 </script>
