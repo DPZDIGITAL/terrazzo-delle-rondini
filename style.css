@@ -207,15 +207,12 @@ nav .w{min-height:72px}
 .hero:has(.photo)::before,.phead:has(img)::before{content:"";position:absolute;inset:0;background:#1f6f69;mix-blend-mode:color;z-index:1;pointer-events:none}
 .hero .photo,.phead img{z-index:0}.hero .veil,.phead .veil{z-index:2}.hero .w,.phead .w{z-index:3;position:relative}
 /* scroll swallow */
-#swal{position:fixed;top:0;left:0;width:70px;height:52px;z-index:5;pointer-events:none;color:var(--brand);opacity:0;will-change:transform}
-#swal.on{opacity:.9}
-#swal svg{width:100%;height:100%;overflow:visible}
-#swal .wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .5s ease-in-out infinite alternate}
-#swal .wing.lo{transform-origin:50% 0%}
-#swal.glide .wing{animation-duration:2.4s}
-@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
-@media(max-width:1099px){#swal{width:48px;height:36px}}
-@media(max-width:759px){#swal{width:40px;height:30px}}
+#swal{position:fixed;top:0;left:0;width:84px;height:85px;z-index:5;pointer-events:none;opacity:0;will-change:transform}
+#swal.on{opacity:1}
+#swal img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+#swal img.f{visibility:visible}
+@media(max-width:1099px){#swal{width:62px;height:63px}}
+@media(max-width:759px){#swal{width:50px;height:51px}}
 @media(prefers-reduced-motion:reduce){#swal{display:none}}
 /* reveal on scroll */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}

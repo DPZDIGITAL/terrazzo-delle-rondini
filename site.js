@@ -93,10 +93,9 @@
 
   const b = document.createElement('div');
   b.id = 'swal'; b.setAttribute('aria-hidden', 'true');
-  b.innerHTML = '<svg viewBox="0 0 64 48"><g fill="currentColor">' +
-    '<path class="wing" d="M49 23 C45 13 33 5 15 1 C25 8 32 15 37 23 Z"/>' +
-    '<path class="wing lo" d="M49 25 C45 35 33 43 15 47 C25 40 32 33 37 25 Z"/>' +
-    '<path d="M3 13 L22 22 C30 20.5 44 20.5 52 21.5 C56 22 59 23 61 24 C59 25 56 26 52 26.5 C44 27.5 30 27.5 22 26 L3 35 L14 24 Z"/></g></svg>';
+  // three wing positions drawn for the site: mid, up, down
+  b.innerHTML = ['mid', 'up', 'down'].map((n, k) => `<img src="img/rondine-${n}.png" alt="" width="260" height="263"${k ? '' : ' class="f"'}>`).join('');
+  const frames = [...b.children];
   document.body.appendChild(b);
 
   // The swallow lives in the empty bands between sections: while one of those gaps
@@ -114,7 +113,7 @@
       const pos = (k, side) => k.getBoundingClientRect()[side] + scrollY - (k.matches('.rv:not(.in)') ? 26 : 0);
       return { top: pos(kids[0], 'top'), bottom: pos(kids[kids.length - 1], 'bottom') };
     }).sort((a, b) => a.top - b.top);
-    const bh = innerWidth < 760 ? 30 : innerWidth < 1100 ? 36 : 52;
+    const bh = innerWidth < 760 ? 50 : innerWidth < 1100 ? 62 : 84;
     gaps = [];
     for (let k = 1; k < blocks.length; k++) {
       const t = blocks[k - 1].bottom + 10, b = blocks[k].top - 10;
@@ -127,7 +126,7 @@
   setTimeout(measure, 1500);
 
   const smooth = k => k * k * (3 - 2 * k);
-  const bw = () => innerWidth < 760 ? 40 : innerWidth < 1100 ? 48 : 70;
+  const bw = () => innerWidth < 760 ? 50 : innerWidth < 1100 ? 62 : 84;
   const t0 = performance.now(), intro = scrollY < 40 && !reduce;
   const target = () => {
     const W = innerWidth, H = innerHeight, w = bw(), off = { l: -w - 30, r: W + 30 };
@@ -143,8 +142,8 @@
       if (A <= g.c + after) {
         const k = smooth((A - (g.c - before)) / (before + after));
         const from = g.dir > 0 ? off.l : off.r, to = g.dir > 0 ? off.r : off.l;
-        const amp = Math.max(0, (g.b - g.t) / 2 - w * .4 - 6);
-        return { tx: from + (to - from) * k, ty: g.c - scrollY - w * .37 - Math.sin(k * Math.PI * 2) * Math.min(amp, 26), s: .85 + .25 * Math.sin(k * Math.PI), vis: true };
+        const amp = Math.max(0, (g.b - g.t) / 2 - w * .5 - 4);
+        return { tx: from + (to - from) * k, ty: g.c - scrollY - w * .5 - Math.sin(k * Math.PI * 2) * Math.min(amp, 26), s: .85 + .25 * Math.sin(k * Math.PI), vis: true };
       }
     }
     return { tx: off.r, ty: H * .5, s: 1, vis: false };
@@ -160,11 +159,13 @@
     const vx = x - lx, vy = y - ly; lx = x; ly = y;
     const sp = Math.hypot(vx, vy);
     if (Math.abs(vx) > .4) head = vx > 0 ? 1 : -1;
-    // bank into the direction of flight, never steeper than 50 degrees
-    const want = sp > .3 ? Math.max(-50, Math.min(50, Math.atan2(vy, Math.abs(vx)) * 57.3)) : 0;
+    // tilt gently towards the direction of flight (the drawing already climbs a little)
+    const want = sp > .3 ? Math.max(-18, Math.min(22, Math.atan2(vy, Math.abs(vx) + 4) * 30)) : 0;
     ang += (want - ang) * .12;
     b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(sc * head).toFixed(3)},${sc.toFixed(3)}) rotate(${ang.toFixed(1)}deg)`;
-    b.classList.toggle('glide', sp < .6);
+    // wing beat: mid, up, mid, down while flying; wings held open when gliding
+    const beat = sp > .6 ? [0, 1, 0, 2][Math.floor(performance.now() / 85) % 4] : (Math.floor(performance.now() / 85) % 30 < 4 ? [0, 1, 0, 2][Math.floor(performance.now() / 85) % 4] : 0);
+    frames.forEach((f, k) => f.classList.toggle('f', k === beat));
     requestAnimationFrame(tick);
   };
   if (!reduce) { b.classList.add('on'); requestAnimationFrame(tick); }
