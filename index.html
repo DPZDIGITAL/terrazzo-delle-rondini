@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il Terrazzo delle Rondini</title>
-<meta name="claude:search" content="Sito web elegante di un bed and breakfast nelle Marche, vicino al mare Adriatico, che offre un appartamento fino a 8 persone o camere in formula B&amp;B, con terrazzo e parcheggio privato. Hero a tutta larghezza con una camera luminosa, barra in vetro per chiedere la disponibilità, schede delle due soluzioni con pulsanti dorati, fascia con la valutazione degli ospiti, servizi, distanze e contatti. Toni caldi beige, crema e oro, titoli in serif raffinato.">
+<meta name="claude:search" content="Sito web elegante di un bed and breakfast nelle Marche, vicino al mare Adriatico, che offre un appartamento fino a 8 persone o camere in formula B&amp;B, con terrazzo e parcheggio privato. Hero a tutta larghezza con una camera luminosa, barra in vetro per chiedere la disponibilità, schede delle due soluzioni con pulsanti dorati, servizi, distanze e contatti. Toni caldi beige, crema e oro, titoli in serif raffinato.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -243,22 +243,6 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   </div>
 </div></section>
 
-<section class="rate" aria-label="Valutazione degli ospiti">
-  <div class="img" id="rateImg"></div>
-  <div class="w">
-    <div>
-      <div class="score">10/10</div>
-      <div>Eccezionale · su Hotels.com</div>
-    </div>
-    <div>
-      <div class="stars" aria-hidden="true">★★★★★</div>
-      <blockquote>Pulizia, posizione, staff e servizi: il massimo dei voti.</blockquote>
-      <div class="bars"><div><span>Pulizia</span><b>10</b></div><div><span>Posizione</span><b>10</b></div><div><span>Staff</span><b>10</b></div><div><span>Servizi</span><b>10</b></div></div>
-      <div class="src">Punteggi della pagina <a href="https://www.hotels.com/ho961098880/il-terrazzo-delle-rondini-lapedona-italy">Hotels.com</a> della struttura.</div>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="servizi"><div class="w center">
   <h2>Comfort di casa</h2>
   <p class="sub">Spazi comuni ampi e tutto il necessario per vacanze brevi o lunghe.</p>
@@ -346,7 +330,6 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
     </svg>`;
   };
   $('heroImg').innerHTML=scene('h',1600,900,'rgba(255,250,243,.30)');
-  $('rateImg').innerHTML=scene('r',1600,700,'rgba(4,48,46,.62)');
   document.querySelectorAll('[data-scene]').forEach(e=>e.innerHTML=scene(e.dataset.scene,800,600));
 
   const ic={
