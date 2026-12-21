@@ -11,7 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#045050">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Gilda+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f8f5f0,#1d1814);
@@ -58,6 +58,8 @@ nav .w{display:flex;align-items:center;gap:16px;min-height:76px}
 .hero h1{color:#045050}
 .hero>.img{position:absolute;inset:0}
 .hero>.img svg{width:100%;height:100%}
+.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(253,247,239,.9) 0%,rgba(253,247,239,.72) 40%,rgba(253,247,239,.15) 78%,rgba(253,247,239,0) 100%)}
 .hero .w{position:relative;text-align:center;padding-block:120px 210px;width:100%}
 .hero h1{font-size:clamp(44px,7vw,82px);max-width:16ch;margin-inline:auto}
 .hero p{font-size:clamp(17px,1.7vw,20px);max-width:44ch;margin:0 auto}
@@ -78,6 +80,15 @@ nav .w{display:flex;align-items:center;gap:16px;min-height:76px}
 .room{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(60,40,20,.09);display:flex;flex-direction:column}
 .room .ph{aspect-ratio:4/3}
 .room .ph svg{width:100%;height:100%}
+.tile{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px;border-bottom:1px solid var(--line)}
+.tile .nm{font-family:"Gilda Display",Georgia,serif;color:#045050;font-size:clamp(34px,4.4vw,50px);line-height:1.05}
+.tile .tg{font-size:14px;color:#7a6b5e}
+.tile::before{content:"";width:36px;height:36px;background:url(img/rondine.png) center/contain no-repeat;opacity:.9}
+.stz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;margin:44px auto 0;max-width:1040px}
+.stz article{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(60,40,20,.09);text-align:left}
+.stz .tile{aspect-ratio:16/9}
+.stz .t{padding:22px 24px 26px}
+.stz .t p{color:var(--soft);font-size:15px;margin:0}
 .room .t{padding:24px 24px 26px;display:flex;flex-direction:column;flex:1}
 .room p{color:var(--soft);font-size:15px}
 .meta{font-size:14px;color:var(--soft);margin-bottom:6px}
@@ -151,12 +162,14 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
 
 <nav><div class="w">
   <a class="logo" href="#top"><img src="img/rondine.png" alt="" width="42" height="45"><span>Il Terrazzo delle Rondini<small>Bed &amp; Breakfast · Lapedona</small></span></a>
-  <div class="links"><a href="#camere">Camere</a><a href="#servizi">Servizi</a><a href="#dove">Dove siamo</a><a href="#contatti">Contatti</a></div>
+  <div class="links"><a href="#camere">Soluzioni</a><a href="#stanze">Stanze</a><a href="#servizi">Servizi</a><a href="#dove">Dove siamo</a><a href="#contatti">Contatti</a></div>
   <a class="btn" href="#modulo">Prenota</a>
 </div></nav>
 
 <header class="hero" id="top">
   <div class="img" id="heroImg"></div>
+  <img class="photo" src="https://images.unsplash.com/photo-1768058240917-73724953455a?w=2000&amp;q=72&amp;auto=format&amp;fit=crop" alt="" fetchpriority="high" onerror="this.remove()">
+  <div class="veil"></div>
   <div class="w">
     <h1>Eleganza e relax tra colline e mare</h1>
     <p>Appartamento o bed &amp; breakfast in una casa sulle colline del Fermano, con terrazzo panoramico, a dieci minuti dalle spiagge dell'Adriatico.</p>
@@ -168,7 +181,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
     <div><label for="arr">Arrivo</label><input type="date" id="arr" required></div>
     <div><label for="par">Partenza</label><input type="date" id="par" required></div>
     <div><label for="osp">Ospiti</label><select id="osp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-    <div><label for="cam">Soluzione</label><select id="cam"><option>Appartamento</option><option>B&amp;B, camera quadrupla</option><option>B&amp;B, camera matrimoniale</option><option>B&amp;B, entrambe le camere</option></select></div>
+    <div><label for="cam">Soluzione</label><select id="cam"><option>Appartamento</option><option>B&amp;B, Stanza Nido (quadrupla)</option><option>B&amp;B, Stanza Volo (matrimoniale)</option><option>B&amp;B, entrambe le camere</option></select></div>
     <button class="btn" type="submit">Prenota</button>
   </form>
 
@@ -179,9 +192,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   <p class="sub">Tutta la casa in appartamento, per famiglie e gruppi, oppure le singole camere in formula bed &amp; breakfast.</p>
   <div class="rooms">
     <article class="room">
-      <div class="ph" data-scene="c"></div>
+      <div class="ph tile"><span class="nm">Appartamento</span><span class="tg">Tutta la casa · fino a 8 persone</span></div>
       <div class="t">
-        <h3>Appartamento</h3>
         <p>Tutta la casa a vostra disposizione, con cucina attrezzata e terrazzo privato.</p>
         <ul class="feat">
           <li>Fino a 8 persone</li>
@@ -198,25 +210,36 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
       </div>
     </article>
     <article class="room">
-      <div class="ph" data-scene="a"></div>
+      <div class="ph tile"><span class="nm">Bed &amp; Breakfast</span><span class="tg">Stanza Nido e Stanza Volo</span></div>
       <div class="t">
-        <h3>Bed &amp; Breakfast</h3>
         <p>Le camere, ognuna con il suo bagno privato, e gli spazi comuni della casa.</p>
         <ul class="feat">
-          <li>Camera quadrupla: letto matrimoniale e letto a castello, bagno privato</li>
-          <li>Camera matrimoniale o con due letti singoli, a vostra scelta, bagno privato</li>
+          <li>Stanza Nido: quadrupla con letto matrimoniale e letto a castello, bagno privato</li>
+          <li>Stanza Volo: matrimoniale o con due letti singoli, a vostra scelta, bagno privato</li>
           <li>Salottino con divano per rilassarsi</li>
           <li>Aria condizionata nelle camere e in sala cucina</li>
           <li>Terrazzo con tavolini, sedie e sdraio</li>
           <li>Parcheggio privato</li>
         </ul>
         <div class="price">Prezzo su richiesta</div>
-        <a class="btn" href="#modulo" data-room="B&amp;B, camera quadrupla">Richiedi disponibilità</a>
+        <a class="btn" href="#modulo" data-room="B&amp;B, Stanza Nido (quadrupla)">Richiedi disponibilità</a>
       </div>
     </article>
   </div>
 </div></section>
 
+
+
+<section class="band" id="stanze" style="padding-top:0"><div class="w center">
+  <h2>Le stanze</h2>
+  <p class="sub">Due camere, ognuna con il suo bagno privato.</p>
+  <div class="stz">
+    <article><div class="tile"><span class="nm">Stanza Nido</span><span class="tg">Quadrupla</span></div>
+      <div class="t"><p>La più grande della casa: letto matrimoniale e letto a castello, bagno privato. Ideale per famiglie.</p></div></article>
+    <article><div class="tile"><span class="nm">Stanza Volo</span><span class="tg">Matrimoniale o doppia</span></div>
+      <div class="t"><p>Letto matrimoniale oppure due letti singoli, a vostra scelta, con bagno privato.</p></div></article>
+  </div>
+</div></section>
 
 <section class="band bk" id="modulo"><div class="w">
   <div class="center"><h2>Prenota il tuo soggiorno</h2>
@@ -224,7 +247,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
   <form class="bform" id="bf" name="prenotazione" method="POST" data-netlify="true" netlify-honeypot="sito" action="/grazie.html">
     <input type="hidden" name="form-name" value="prenotazione">
     <p class="hp"><label>Non compilare <input name="sito" tabindex="-1" autocomplete="off"></label></p>
-    <div class="full"><label for="b-sol">Soluzione</label><select id="b-sol" name="soluzione" required><option>Appartamento</option><option>B&amp;B, camera quadrupla</option><option>B&amp;B, camera matrimoniale</option><option>B&amp;B, entrambe le camere</option></select></div>
+    <div class="full"><label for="b-sol">Soluzione</label><select id="b-sol" name="soluzione" required><option>Appartamento</option><option>B&amp;B, Stanza Nido (quadrupla)</option><option>B&amp;B, Stanza Volo (matrimoniale)</option><option>B&amp;B, entrambe le camere</option></select></div>
     <div><label for="b-arr">Arrivo</label><input type="date" id="b-arr" name="arrivo" required></div>
     <div><label for="b-par">Partenza</label><input type="date" id="b-par" name="partenza" required></div>
     <div><label for="b-osp">Ospiti</label><select id="b-osp" name="ospiti" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
@@ -283,7 +306,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
 
 <footer><div class="w">
   <span>Il Terrazzo delle Rondini · Bed &amp; Breakfast · Lapedona (FM)</span>
-  <span>CIN: da inserire</span>
+  <span>Foto spiaggia: <a href="https://unsplash.com/photos/9QeGGGTipLo">Unsplash</a> · CIN: da inserire</span>
 </div></footer>
 
 <script>
@@ -330,7 +353,6 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
     </svg>`;
   };
   $('heroImg').innerHTML=scene('h',1600,900,'rgba(255,250,243,.30)');
-  document.querySelectorAll('[data-scene]').forEach(e=>e.innerHTML=scene(e.dataset.scene,800,600));
 
   const ic={
     park:'<rect x="6" y="4" width="36" height="40" rx="7"/><path d="M19 34V14h7a6 6 0 0 1 0 12h-7"/>',
