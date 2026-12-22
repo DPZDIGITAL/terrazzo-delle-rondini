@@ -2,7 +2,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121d1c);
 --card:light-dark(#ffffff,#1a2928);
---beige:light-dark(#f3f6f5,#162322);
+--beige:light-dark(#f7f4ee,#162322);
 --ink:light-dark(#1e3331,#eef2ef);
 --soft:light-dark(#566966,#a9bab6);
 --gold:light-dark(#0b6b66,#5fb3aa);
@@ -237,7 +237,7 @@ nav .w{min-height:72px}
 .r-head img{width:34px;height:34px;background:#fff;border-radius:50%;padding:3px}
 .r-head div{flex:1}.r-head b{display:block;font-size:16px}.r-head small{display:block;font-size:12px;opacity:.85}
 .r-x{width:40px;height:40px;border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer;border-radius:10px}
-.r-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f3f6f5}
+.r-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f7f4ee}
 .r-msg{max-width:86%;padding:10px 13px;border-radius:14px;line-height:1.45}
 .r-msg.bot{background:#fff;border-radius:4px 14px 14px 14px;align-self:flex-start;box-shadow:0 2px 6px rgba(4,60,60,.06)}
 .r-msg.me{background:#045050;color:#fff;border-radius:14px 4px 14px 14px;align-self:flex-end}
@@ -251,3 +251,14 @@ nav .w{min-height:72px}
 .r-form button{min-height:44px;border:0;border-radius:999px;background:#045050;color:#fff;font:700 14px Manrope,sans-serif;padding:0 16px;cursor:pointer}
 @media(max-width:759px){.rondi{right:12px;bottom:12px}.r-launch{width:56px;height:56px}.r-launch img{width:38px;height:38px}.r-hide{bottom:40px}}
 .wa-btn{display:inline-block;margin:6px 0 4px;background:#25d366;color:#0b3d22!important;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;text-decoration:none}
+
+/* framed room previews: arch like the logo, double line, on warm cream */
+.tile{position:relative;background:#f7f4ee;border-bottom:0;isolation:isolate}
+.tile::after{content:"";position:absolute;inset:14px;border:1.5px solid rgba(4,80,80,.55);border-radius:999px 999px 10px 10px/72% 72% 10px 10px;outline:1px solid rgba(4,80,80,.22);outline-offset:-7px;background:#fff;z-index:-1;transition:border-color .3s,inset .3s}
+.room:hover .tile::after,.stz article:hover .tile::after{border-color:#045050;inset:10px}
+.roomrow .tile::after{inset:18px}
+.room,.stz article,.box,.sc,.dl,.ag div,.ccards div,.bform{border:1px solid var(--line)}
+.room .t,.stz .t{border-top:1px solid var(--line)}
+.band h2::after{content:"";display:block;width:56px;height:2px;background:#045050;opacity:.55;margin:14px 0 0;border-radius:2px}
+.band .center h2::after,.band.center h2::after,.cta h2::after,.center>h2::after{margin:14px auto 0}
+.band:has(.stz) {background:var(--beige)}
