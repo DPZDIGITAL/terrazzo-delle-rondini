@@ -2,7 +2,7 @@
 // GET shows the booking and a short form (total, message); POST sends the confirmed email to the guest.
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
-const { confirmedEmail, esc, day, shell, row } = require('./email-template');
+const { confirmedEmail, esc, day, shell, row } = require('../../lib/email-template');
 
 const page = (title, inner) => ({ statusCode: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, body: shell(title, `<tr><td style="padding:24px">${inner}</td></tr>`) });
 const verify = (data, sig) => {

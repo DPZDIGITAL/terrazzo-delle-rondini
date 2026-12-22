@@ -4,7 +4,7 @@
 // SEND_GUEST_EMAIL=1 also sends the "request received" email to the guest.
 const nodemailer = require('nodemailer');
 const crypto = require('crypto');
-const { ownerEmail, guestEmail } = require('./email-template');
+const { ownerEmail, guestEmail } = require('../../lib/email-template');
 
 exports.handler = async event => {
   const { payload } = JSON.parse(event.body || '{}');
