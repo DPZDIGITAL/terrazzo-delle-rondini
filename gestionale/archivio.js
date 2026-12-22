@@ -52,7 +52,7 @@ const Archivio = (() => {
 
   /* ---------- Entrata ---------- */
   const campo = (id, nome, tipo, auto, extra = '') => `<label class="c" for="${id}"><span>${nome}</span><input id="${id}" type="${tipo}" autocomplete="${auto}" required ${extra}></label>`;
-  const nuovaPw = campo('in-pw', 'Nuova password, almeno 12 caratteri', 'password', 'new-password', 'minlength="12"') + campo('in-pw2', 'Ripeti la password', 'password', 'new-password', 'minlength="12"');
+  const nuovaPw = campo('in-pw', 'Nuova password, almeno 8 caratteri', 'password', 'new-password', 'minlength="8"') + campo('in-pw2', 'Ripeti la password', 'password', 'new-password', 'minlength="8"');
   const PASSI = {
     entra: ['Entra nel gestionale', campo('in-email', 'Email', 'email', 'username') + campo('in-pw', 'Password', 'password', 'current-password'), 'Entra', '<button type="button" class="link" data-passo="dimenticata">Password dimenticata?</button>'],
     dimenticata: ['Password dimenticata', '<p>Chiedi un nuovo link all\'altro amministratore: lo crea dalla sezione Utenti e te lo manda. Vale 24 ore.</p>', '', '<button type="button" class="link" data-passo="entra">Torna indietro</button>'],
