@@ -1,7 +1,7 @@
 // Modellino 3D della casa: le finestre si accendono quando la stanza è occupata. Forma e dintorni sono di fantasia.
 const Casa3D = (() => {
   const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let T, scena, cam, rend, tela, mondo, acqua, sole, cielo, pronto, box, etichette = {}, dati = {}, giro = -.42, vel = 0, preso = null, quando = 0, nascita = 0, visibile = true, attivo = false, ombre = 0;
+  let T, stelle, scena, cam, rend, tela, mondo, acqua, sole, cielo, pronto, box, etichette = {}, dati = {}, giro = -.42, vel = 0, preso = null, quando = 0, nascita = 0, visibile = true, attivo = false, ombre = 0;
   const luci = {}, uccelli = [], nuvole = [], pezzi = [], auto = [], dondola = [];
   const C = { muro: 0xf6f0e2, tetto: 0xb99488, legno: 0x5d8378, vetro: 0x2d5a57, luce: 0xffcf7d, erba: 0x9dbb9f, erba2: 0x7da38b, sabbia: 0xeadfc4, mare: 0x5f9f9b, base: 0xece4d2, scuro: 0x0b4f4d, cip: 0x3f7263, bianco: 0xffffff };
   const mat = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o });
@@ -82,8 +82,15 @@ const Casa3D = (() => {
     }
     for (let i = 0; i < 3; i++) { const g = new T.Group(); [[0, 0, .62], [.6, -.08, .46], [-.62, -.1, .42], [.15, .24, .42]].forEach(([x, y, r]) => { const s = new T.Mesh(new T.SphereGeometry(r, 14, 10), mat(0xffffff, { emissive: 0x9fb0aa, emissiveIntensity: .35 })); s.position.set(x, y, 0); g.add(s); }); g.scale.set(1.15, .7, .8); scena.add(g); nuvole.push({ g, y: 5.3 + i * .4, z: -4 - i, f: i * 7 }); }
   }
-  const buio = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
-  function luceGiorno() { const n = buio(); sole.color.setHex(n ? 0xaecbe0 : 0xfff1d6); sole.intensity = n ? .3 : .56; cielo.intensity = n ? .4 : .64; ombre = 2; }
+  // Di notte, cioè con il tema scuro: stelle e luna sopra la casa
+  function notte() {
+    const p = []; let s = 11; const caso = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 70; i++) p.push(caso() * 24 - 12, 3.2 + caso() * 4.6, -5 - caso() * 4);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); stelle = new T.Group();
+    stelle.add(new T.Points(g, new T.PointsMaterial({ color: 0xfff3d0, size: 2.2, sizeAttenuation: false, transparent: true })));
+    const l = new T.Mesh(new T.SphereGeometry(.62, 24, 18), new T.MeshBasicMaterial({ color: 0xfff0c9 })); l.position.set(4.4, 5.1, -5); stelle.add(l); scena.add(stelle);
+  }
+  const buio = () => document.documentElement.dataset.theme === 'dark';
+  function luceGiorno() { const n = buio(); sole.color.setHex(n ? 0xaecbe0 : 0xfff1d6); sole.intensity = n ? .3 : .56; cielo.intensity = n ? .4 : .64; stelle.visible = n; ombre = 2; }
 
   function prepara() {
     if (pronto != null) return pronto; T = window.THREE; if (!T) return false;
@@ -91,8 +98,8 @@ const Casa3D = (() => {
     tela = rend.domElement; tela.setAttribute('role', 'img'); tela.setAttribute('aria-label', 'Modellino 3D della casa sul mare, si gira trascinando'); rend.setPixelRatio(Math.min(devicePixelRatio, 2)); rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap; rend.shadowMap.autoUpdate = false;
     scena = new T.Scene(); cam = new T.PerspectiveCamera(27, 1, 1, 80); mondo = new T.Group(); scena.add(mondo);
     cielo = new T.HemisphereLight(0xffffff, 0xb4c0ac, .64); scena.add(cielo); sole = new T.DirectionalLight(0xfff1d6, .56); sole.position.set(-7, 13, 9); sole.castShadow = true; sole.shadow.mapSize.set(1536, 1536); Object.assign(sole.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 34 }); sole.shadow.bias = -.0012; sole.shadow.normalBias = .03; scena.add(sole);
-    terreno(); casa(); verde(); rondini(); luceGiorno();
-    matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { luceGiorno(); avvia(); }); new MutationObserver(() => { luceGiorno(); avvia(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    terreno(); casa(); verde(); rondini(); notte(); luceGiorno();
+    new MutationObserver(() => { luceGiorno(); avvia(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
     let mosso = 0;
     tela.addEventListener('pointerdown', ev => { preso = ev.clientX; mosso = 0; tela.setPointerCapture(ev.pointerId); });
     tela.addEventListener('pointermove', ev => { if (preso == null) return; const d = ev.clientX - preso; preso = ev.clientX; mosso += Math.abs(d); vel = d * .006; giro += vel; avvia(); });
@@ -116,6 +123,7 @@ const Casa3D = (() => {
     const f = calmo ? 0 : t;
     for (const [o, tipo, k] of dondola) { if (tipo === 'vento') o.rotation.z = Math.sin(f * 1.3 + k) * .022; else if (tipo === 'barca') { o.position.y = Math.sin(f * 1.1) * .05; o.rotation.z = Math.sin(f * .9) * .06; o.position.x = 3.4 + Math.sin(f * .16) * .7; } else { o.material.opacity = .28 + .3 * Math.sin(f * .9 + k); o.position.z += Math.sin(f * .9 + k) * .0015; } }
     for (const u of uccelli) { const a = f * u.v + u.f, s = Math.sign(u.v); u.g.position.set(Math.cos(a) * u.r, u.y + Math.sin(f * .8 + u.f) * .5, Math.sin(a) * u.r * .72 - .6); u.g.rotation.set(0, Math.atan2(-Math.sin(a) * s * u.r, Math.cos(a) * s * u.r * .72), 0); u.g.rotateZ(-s * .38); const p = Math.sin(f * 9 + u.f) * (Math.sin(f * .7 + u.f) > -.2 ? .62 : .12) + .12; u.ali[0].rotation.z = -p; u.ali[1].rotation.z = p; }
+    stelle.children[0].material.opacity = .72 + .28 * Math.sin(f * 1.7);
     for (const n of nuvole) { n.g.position.set((f * .16 + n.f) % 20 - 10, n.y, n.z); const b = Math.min(1, (10 - Math.abs(n.g.position.x)) / 3); n.g.scale.set(1.15 * b, .7 * b, .8 * b); }
     if (nasceAncora || ombre > 0) { rend.shadowMap.needsUpdate = true; if (!nasceAncora) ombre--; }
     rend.render(scena, cam);

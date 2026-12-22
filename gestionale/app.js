@@ -15,6 +15,7 @@ const TRATTI = {
   sito: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9S15 18 12 21c-3-3-3.500-6-3.500-9S9 6 12 3"/>',
   utenti: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.500 4-6.500 8-6.500s7.200 2 8 6.500"/>',
   impostazioni: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',
+  colore: '<path d="M12 3c4 4.500 6 7.500 6 10.500a6 6 0 0 1-12 0C6 10.500 8 7.500 12 3z"/>',
   altro: '<path d="M4 7h16M4 12h16M4 17h16"/>'
 };
 const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRATTI[n]}</svg>`;
@@ -64,14 +65,13 @@ const riga = (b, x = '') => `<button type="button" class="riga" data-a="apri" da
 const nomeMese = m => `${MESI[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
 const calendario = () => {
   const [Y, M] = v.mese.split('-').map(Number), n = new Date(Y, M, 0).getDate();
-  let occ = 0; for (let i = 0; i < n; i++) { const g = piu(`${v.mese}-01`, i); for (const b of confermate()) if (b.dal <= g && b.al > g) occ += stanzeDi(b).length; }
   return `<div class="barraf"><div class="passi"><button class="tondo" data-a="mese" data-n="-1" aria-label="Mese prima">‹</button><h2>${nomeMese(v.mese)}</h2><button class="tondo" data-a="mese" data-n="1" aria-label="Mese dopo">›</button><button class="btn g" data-a="mese" data-n="0">Oggi</button></div>
-    <span class="nota">Occupazione ${Math.round(occ / n / 2 * 100)}%</span>
+    <span class="nota">Occupazione ${occupazione(v.mese).quota}%</span>
     <div class="seg">${[['stanze', 'Per stanza'], ['mese', 'Mese']].map(([k, t]) => `<button data-a="cal" data-k="${k}" aria-pressed="${v.cal === k}">${t}</button>`).join('')}</div>
     <button class="btn g" data-a="chiudi">Chiudi delle date</button></div>
   ${v.cal === 'stanze' ? `<section class="w piatto">${linea(`${v.mese}-01`, n)}</section><p class="nota">Tocca una casella vuota per prenotare quel giorno. L'appartamento occupa sempre tutte e due le stanze.</p>` : meseGriglia()}
   ${legenda()}
-  <section class="w salvia"><h2>È libero? Quanto costa?</h2><div class="riga4">${campo('q-dal', 'Arrivo', v.qd || piu(oggi(), 11), 'date')}${campo('q-al', 'Partenza', v.qa || piu(oggi(), 13), 'date')}${campo('q-osp', 'Ospiti', v.qo || 2, 'number', 'min="1" max="8"')}</div><div id="q-esito">${''}</div></section>`;
+  <section class="w salvia"><h2>È libero? Quanto costa?</h2><div class="riga4">${campo('q-dal', 'Arrivo', v.qd || piu(oggi(), 11), 'date')}${campo('q-al', 'Partenza', v.qa || piu(oggi(), 13), 'date')}${campo('q-osp', 'Ospiti', v.qo || 2, 'number', 'min="1" max="8"')}</div><div id="q-esito"></div></section>`;
 };
 function esitoLibero() {
   const dal = v.qd = $('q-dal').value, al = v.qa = $('q-al').value, o = v.qo = +$('q-osp').value;
@@ -92,12 +92,12 @@ const PAESAGGIO = `<svg class="paes" viewBox="0 0 800 340" preserveAspectRatio="
   <g fill="#0a4640"><path d="M676 268c-8-26-6-54 2-76 9 22 11 50 4 76zM704 266c-7-20-5-44 2-62 8 18 9 42 3 62zM735 264c-9-28-7-60 2-86 10 26 12 58 4 86z"/></g>
   <g fill="#063b3b" class="rond"><path transform="translate(25 42)" d="M430 92c22-2 40 3 52 14 8-14 24-26 46-32-14 14-24 28-30 44 6 10 5 20 0 32-4-10-10-18-18-22-14 6-32 6-52 14 12-12 24-20 36-26-8-12-20-20-34-24z"/><path transform="translate(105 62)" d="M560 66c12-1 22 2 28 8 5-8 13-14 25-17-8 8-13 15-16 24 3 5 3 11 0 17-2-5-5-10-10-12-8 3-17 3-28 8 6-7 13-11 20-14-5-7-11-11-19-14z"/><path transform="translate(62 92)" d="M350 60c9-1 17 1 22 6 4-6 10-11 19-13-6 6-10 12-13 19 3 4 2 8 0 13-1-4-4-7-7-9-6 2-13 2-22 6 5-5 10-9 15-11-3-5-8-9-14-11z"/></g></svg>`;
 const W = {
-  oggi: { nome: 'Oggi', col: 'cartolina', fa() {
+  oggi: { nome: 'Oggi', col: '', fa() {
     const T = oggi(), c = confermate(), ar = c.filter(b => b.dal === T), pa = c.filter(b => b.al === T), h = new Date().getHours(), ca = c.filter(b => b.dal <= T && b.al > T);
     return `<div class="scena">${PAESAGGIO}${Object.keys(STANZE).map(s => { const b = inCasa(s); return `<button type="button" class="targa" data-st="${s}" ${b ? `data-a="apri" data-id="${b.id}"` : `data-a="nuova" data-sol="${s}" data-dal="${T}"`}><i class="${b ? 'on' : ''}"></i><b>${STANZE[s].slice(7)}</b>${b ? e(b.nome.split(' ').pop()) : 'libera'}</button>`; }).join('')}</div>
     <div class="sopra"><p>${lunga(T)}</p><h2>${h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'}, ${e(PROVA ? 'Alex' : Archivio.utente().nome)}</h2><div class="tre">${[[ar.length, 'arrivo', 'arrivi'], [pa.length, 'partenza', 'partenze'], [ca.reduce((t, b) => t + b.ospiti, 0), 'ospite in casa', 'ospiti in casa']].map(([n, a, b]) => `<div><b data-conta>${n}</b>${n === 1 ? a : b}</div>`).join('')}</div><p class="nota">Le finestre sono accese quando c'è qualcuno. Trascina la casa per girarla.</p></div>`;
   } },
-  richieste: { nome: 'Da confermare', col: 'oro', a: 'prenotazioni', fa() {
+  richieste: { nome: 'Da confermare', col: 'sabbia', a: 'prenotazioni', fa() {
     const r = S.pren.filter(b => b.stato === 'richiesta');
     return r.length ? r.slice(0, 3).map(b => { const c = conflitti(b.sol, b.dal, b.al); return `<div class="rich-w">${riga(b)}<div>${c.length ? '<em class="male">Date già occupate</em>' : `<b>${euro(b.totale)}</b>`}<span><button class="btn mini" data-a="${c.length ? 'apri' : 'conferma'}" data-id="${b.id}">${c.length ? 'Vedi' : 'Conferma'}</button></span></div></div>`; }).join('') : '<p class="vuoto">Nessuna richiesta in attesa.</p>';
   } },
@@ -108,27 +108,42 @@ const W = {
     return `<p class="grande" data-conta>${euro(c.entrate)}</p><p>a ${MESI[m]}, ${euro(a.entrate)} in tutto il ${Y}</p><div class="spark" aria-hidden="true">${[...Array(12)].map((_, i) => `<i class="${i === m ? 'on' : ''}" style="height:${Math.max(3, conti(Y, i).entrate / max * 100)}%"></i>`).join('')}</div><div class="assi"><span>gen</span><span>dic</span></div><p>Ancora da incassare: <b>${euro(confermate().filter(b => b.al >= oggi()).reduce((t, b) => t + b.totale - b.pagato, 0))}</b></p>`;
   } },
   canali: { nome: 'Da dove prenotano', a: 'conti', fa() { const Y = +oggi().slice(0, 4), p = conti(Y).pr; return barre(Object.keys(CANALI).map(c => [c, p.filter(b => b.canale === c).length]), n => n) + `<p class="nota">Prenotazioni del ${Y}</p>`; } },
-  stanze: { nome: 'Stanze', col: 'cielo', a: 'calendario', fa() {
+  stanze: { nome: 'Stanze', a: 'calendario', fa() {
     const T = oggi(); return Object.keys(STANZE).map(s => { const b = confermate().find(x => x.dal <= T && x.al > T && stanzeDi(x).includes(s)), ok = S.stato[s] === 'ok'; return `<div class="stanza"><div><b>${STANZE[s]}</b><small>${b ? `${e(b.nome)}, fino al ${breve(b.al)}` : 'Libera stanotte'}</small></div><button class="chip ${ok ? 'si' : 'no'}" data-a="pulita" data-s="${s}">${ok ? 'Pulita' : 'Da pulire'}</button></div>`; }).join('') + `<div class="stanza"><div><b>Tutta la casa</b><small>Prossima notte libera: ${(() => { let g = T; while (conflitti('app', g, piu(g, 1)).length) g = piu(g, 1); return g === T ? 'stanotte' : lunga(g); })()}</small></div></div>`;
   } },
   arrivi: { nome: 'Arrivi e partenze', a: 'prenotazioni', fa() {
     const T = oggi(), l = confermate().flatMap(b => [[b.dal, 'arriva', b], [b.al, 'parte', b]]).filter(([g]) => g >= T).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(0, 4);
     return l.map(([g, x, b]) => `<button type="button" class="riga" data-a="apri" data-id="${b.id}"><i style="background:${CANALI[b.canale].col}"></i><span><b>${e(b.nome)}</b><small>${SOLUZIONI[b.sol].nome}, ${plur(b.ospiti, 'ospite', 'ospiti')}</small></span><em>${x} ${g === T ? 'oggi' : g === piu(T, 1) ? 'domani' : breve(g)}</em></button>`).join('') || '<p class="vuoto">Nessun arrivo in programma.</p>';
   } },
-  posta: { nome: 'Messaggi', col: 'rosa', a: 'messaggi', fa: () => posta().slice(0, 3).map(vocePosta).join('') || `<p class="vuoto">${SENZAPOSTA}</p>` },
+  posta: { nome: 'Messaggi', a: 'messaggi', fa: () => posta().slice(0, 3).map(vocePosta).join('') || `<p class="vuoto">${SENZAPOSTA}</p>` },
+  cielo: { nome: 'Il cielo di Lapedona', col: 'acqua', fa() {
+    const c = cieloDi(oggi()), t = Date.now(), giorno = t > c.alba && t < c.tramonto, ora = x => new Date(x).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+    const manca = Math.round(((t < c.alba ? c.alba : c.tramonto) - t) / 6e4), fra = manca < 60 ? `${plur(manca, 'minuto', 'minuti')}` : plur(Math.round(manca / 60), 'ora', 'ore'), gradi = giorno ? (t - c.alba) / (c.tramonto - c.alba) * 180 : 90;
+    const fase = ['Luna nuova', 'Luna crescente', 'Primo quarto', 'Luna quasi piena', 'Luna piena', 'Luna calante', 'Ultimo quarto', 'Ultima falce'][Math.round(c.luna * 8) % 8], k = Math.cos(c.luna * 2 * Math.PI), cresce = c.luna < .5;
+    const astro = giorno ? '<g class="raggi"><circle r="17" fill="#f2b84b" opacity=".25"/><path d="M0-19v-5M0 19v5M-19 0h-5M19 0h5M-13.400-13.400l-3.500-3.500M13.400 13.400l3.500 3.500M-13.400 13.400l-3.500 3.500M13.400-13.400l3.500-3.500" stroke="#f2b84b" stroke-width="2.500" stroke-linecap="round"/></g><circle r="12" fill="#f2b84b"/>'
+      : `<circle r="15" fill="#5b6f7c"/><path fill="#fff0c9" d="M0-15A15 15 0 0 ${cresce ? 1 : 0} 0 15A${Math.abs(15 * k).toFixed(1)} 15 0 0 ${(k > 0) === cresce ? 0 : 1} 0-15z"/>`;
+    return `<div class="volta"><svg viewBox="0 0 260 138" aria-hidden="true"><path class="arco" d="M30 122a100 100 0 0 1 200 0"/>${giorno ? `<path class="arco fatto" pathLength="180" stroke-dasharray="${gradi.toFixed(1)} 400" d="M30 122a100 100 0 0 1 200 0"/>` : '<g class="stelline"><circle cx="72" cy="62" r="2"/><circle cx="104" cy="86" r="1.500"/><circle cx="168" cy="78" r="2"/><circle cx="196" cy="100" r="1.500"/><circle cx="150" cy="52" r="1.500"/><circle cx="62" cy="100" r="1.500"/></g>'}<path class="terra" d="M8 122h244"/><g transform="translate(130 122)"><g class="astro" style="--g:${gradi.toFixed(1)}deg"><g transform="translate(-100 0)"><g style="transform:rotate(${(-gradi).toFixed(1)}deg)">${astro}</g></g></g></g></svg><div><p><b>${giorno ? `Tramonto tra ${fra}` : t < c.alba ? `Alba tra ${fra}` : 'Buona notte dal terrazzo'}</b></p><div class="tre"><div><small>Alba</small><strong>${ora(c.alba)}</strong></div><div><small>Tramonto</small><strong>${ora(c.tramonto)}</strong></div></div><small>${fase}</small></div></div>`;
+  } },
+  occupazione: { nome: 'Quanto siamo pieni', a: 'calendario', fa() {
+    const [y, m] = oggi().split('-').map(Number);
+    return `<div class="anelli">${[0, 1, 2].map(i => { const k = iso(new Date(y, m - 1 + i, 1, 12)).slice(0, 7), o = occupazione(k); return `<div><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="fondo" cx="50" cy="50" r="41"/>${o.quota ? `<circle class="pieno" pathLength="100" cx="50" cy="50" r="41" stroke-dasharray="${o.quota} 100"/>` : ''}</svg><strong data-conta>${o.quota}%</strong><b>${MESI[+k.slice(5) - 1]}</b><small>${plur(o.libere, 'notte libera', 'notti libere')}</small></div>`; }).join('')}</div>`;
+  } },
   obblighi: { nome: 'Obblighi', col: 'salvia', a: 'ospiti', fa() {
     const d = daRegistrare(), i = S.fare.find(f => f.tipo === 'istat' && !f.fatto);
     return `${d.length ? d.slice(0, 2).map(b => `<div class="stanza"><div><b>${e(b.nome)}</b><small>Documenti alla Questura, entro ${b.dal === oggi() ? 'domani' : breve(piu(b.dal, 1))}</small></div><button class="chip no" data-a="schedina" data-id="${b.id}">Segna inviati</button></div>`).join('') : '<p>Documenti alla Questura: tutti inviati.</p>'}<div class="stanza"><div><b>Presenze alla Regione</b><small>${i ? 'Entro il ' + breve(i.quando) : 'Niente da inviare adesso'}</small></div>${i ? `<button class="chip no" data-a="fatto" data-id="${i.id}">Segna inviate</button>` : ''}</div>`;
   } }
 };
 const barre = (l, f) => { const m = Math.max(1, ...l.map(x => x[1])); return `<div class="barre">${l.map(([c, n]) => `<div><span>${CANALI[c].nome}</span><i><u style="width:${n / m * 100}%;background:${CANALI[c].col}"></u></i><b>${f(n)}</b></div>`).join('')}</div>`; };
+const colore = x => x.c || W[x.id].col;
+// Combinazioni pronte: i colori si alternano sui widget, nell'ordine in cui si vedono
+const PRONTI = { 'Tutto bianco': ['bianco'], Mare: ['acqua', 'mare', 'bianco', 'salvia'], Tramonto: ['rosa', 'terra', 'sabbia', 'bianco'], Giardino: ['salvia', 'verde', 'bianco', 'sabbia'], Lavanda: ['lilla', 'notte', 'bianco', 'rosa'] };
 function panoramica() {
-  const w = S.widget || (S.widget = structuredClone(PRIMI));
+  const w = S.widget = completa(S.widget || []);
   // Chi aveva già la prima versione: la casa e gli obblighi passano a tutta larghezza
   if (!S.grafica) { for (const x of w) if (['oggi', 'obblighi'].includes(x.id)) x.l = 12; S.grafica = 2; salva(); }
   const giu = w.filter(x => !x.on);
-  return `<div class="barraf fine${v.modifica ? '' : ' accanto'}">${v.modifica ? `<span class="nota">Trascina i widget o usa le frecce.</span>${giu.map(x => `<button class="chip" data-a="w-on" data-w="${x.id}">+ ${W[x.id].nome}</button>`).join('')}<button class="btn g" data-a="w-base">Come all'inizio</button>` : ''}<button class="btn ${v.modifica ? '' : 'g'}" data-a="w-mod">${v.modifica ? 'Fine' : 'Personalizza i widget'}</button></div>
-  <div class="griglia${v.modifica ? ' mod' : ''}">${w.filter(x => x.on).map(x => { const d = W[x.id]; return `<section class="w l${x.l} ${d.col || ''}" data-w="${x.id}" ${v.modifica ? 'draggable="true"' : ''}>${v.modifica ? `<div class="maniglia">${[['w-su', '←', 'Sposta prima'], ['w-giu', '→', 'Sposta dopo'], ['w-l', '↔', 'Cambia larghezza'], ['w-off', '✕', 'Nascondi']].map(([a, t, n]) => `<button data-a="${a}" data-w="${x.id}" aria-label="${n}: ${d.nome}" title="${n}">${t}</button>`).join('')}</div>` : ''}${x.id === 'oggi' ? '' : `<header><h2>${d.nome}</h2>${d.a ? `<a href="#${d.a}">Apri</a>` : ''}</header>`}${d.fa()}</section>`; }).join('')}</div>`;
+  return `<div class="barraf fine${v.modifica ? '' : ' accanto'}">${v.modifica ? `<span class="nota">Trascina i widget o usa le frecce. Con la goccia cambi colore.</span>${giu.map(x => `<button class="chip" data-a="w-on" data-w="${x.id}">+ ${W[x.id].nome}</button>`).join('')}<button class="btn g" data-a="w-base">Come all'inizio</button>` : ''}<button class="btn ${v.modifica ? '' : 'g'}" data-a="w-mod">${v.modifica ? 'Fine' : 'Personalizza<span class="lungo-t">&nbsp;i widget</span>'}</button>${v.modifica ? `<div class="chips pronti"><span class="nota">Colori pronti:</span>${Object.keys(PRONTI).map(k => `<button class="chip" data-a="w-pronti" data-k="${k}"><span class="tris">${PRONTI[k].slice(0, 3).map(c => `<i class="k-${c}"></i>`).join('')}</span>${k}</button>`).join('')}</div>` : ''}</div>
+  <div class="griglia${v.modifica ? ' mod' : ''}">${w.filter(x => x.on).map(x => { const d = W[x.id]; return `<section class="w l${x.l} ${x.id === 'oggi' ? 'cartolina ' : ''}${colore(x) ? 'k-' + colore(x) : ''}" data-w="${x.id}" ${v.modifica ? 'draggable="true"' : ''}>${v.modifica ? `<div class="maniglia">${[['w-su', '←', 'Sposta prima'], ['w-giu', '→', 'Sposta dopo'], ['w-l', '↔', 'Cambia larghezza'], ['w-tinta', ico('colore'), 'Cambia colore'], ['w-off', '✕', 'Nascondi']].map(([a, t, n]) => `<button data-a="${a}" data-w="${x.id}" aria-label="${n}: ${d.nome}" title="${n}"${a === 'w-tinta' ? ` aria-expanded="${v.tinta === x.id}"` : ''}>${t}</button>`).join('')}</div>${v.tinta === x.id ? `<div class="tinte" role="group" aria-label="Colore di ${d.nome}">${Object.entries(COLORI).map(([k, n]) => `<button class="k-${k}" data-a="w-col" data-w="${x.id}" data-k="${k}" aria-pressed="${colore(x) === k}" aria-label="${n}" title="${n}"></button>`).join('')}</div>` : ''}` : ''}${x.id === 'oggi' ? '' : `<header><h2>${d.nome}</h2>${d.a ? `<a href="#${d.a}">Apri</a>` : ''}</header>`}${d.fa()}</section>`; }).join('')}</div>`;
 }
 
 /* ---------- Prenotazioni e ospiti ---------- */
@@ -185,7 +200,7 @@ function contab() {
   const mov = [...c.pr.map(b => ({ data: b.dal, t: b.nome, s: `${SOLUZIONI[b.sol].nome}, ${CANALI[b.canale].nome}`, n: b.totale, id: b.id })), ...c.sp.map(x => ({ data: x.data, t: x.desc, s: x.cat, n: -x.importo, sp: x.id }))].sort((a, b) => a.data < b.data ? 1 : -1);
   return `<div class="barraf">${sel('c-anno', [...new Set([oggi(), ...S.pren.map(b => b.dal), ...S.spese.map(x => x.data)].map(g => g.slice(0, 4)))].sort().map(a => [a, a]), v.anno, 'aria-label="Anno"')}${sel('c-mese', [['', 'Tutto l\'anno'], ...MESI.map((n, i) => [i, n])], v.cm, 'aria-label="Mese"')}<span></span><button class="btn g" data-a="copia-conti">Copia per Excel</button><button class="btn" data-a="spesa">Aggiungi spesa</button></div>
   <section class="w verde conto"><div><span>Resta ${quando}</span><strong data-conta>${euro(c.resta)}</strong><small>prima delle imposte</small></div><div><span>Entrate</span><b>${euro(c.entrate)}</b><small>${plur(c.pr.length, 'prenotazione', 'prenotazioni')}, ${plur(c.notti, 'notte', 'notti')}</small></div><div><span>Commissioni</span><b>− ${euro(c.comm)}</b><small>Booking e Airbnb</small></div><div><span>Spese</span><b>− ${euro(c.spese)}</b><small>${plur(c.sp.length, 'voce', 'voci')}</small></div></section>
-  <div class="griglia"><section class="w l7"><header><h2>Entrate mese per mese, ${v.anno}</h2><button class="link" data-a="tab">${v.tab ? 'Grafico' : 'Tabella'}</button></header>${v.tab ? `<div class="scroll"><table><thead><tr><th>Mese</th>${Object.values(CANALI).map(x => `<th class="r">${x.nome}</th>`).join('')}<th class="r">Totale</th></tr></thead><tbody>${ann.map((x, i) => `<tr><td>${MESI[i]}</td>${Object.keys(CANALI).map(k => `<td class="r">${euro(x.perCanale[k])}</td>`).join('')}<td class="r"><b>${euro(x.entrate)}</b></td></tr>`).join('')}</tbody></table></div>` : `<div class="graf"><div class="asse">${[...Array(cima / passo + 1)].map((_, i) => `<span style="bottom:${i * passo / cima * 100}%">${euro(i * passo)}</span>`).join('')}</div>${ann.map((x, i) => `<button class="col${m === i ? ' on' : ''}" data-a="c-mese" data-i="${i}" aria-label="${MESI[i]}: ${euro(x.entrate)}"><span>${Object.keys(CANALI).filter(k => x.perCanale[k]).map(k => `<i style="height:${x.perCanale[k] / cima * 100}%;background:${CANALI[k].col}"></i>`).join('')}</span><small>${MESI[i][0].toUpperCase()}<u>${MESI[i].slice(1, 3)}</u></small><div class="tip"><b>${MESI[i]}: ${euro(x.entrate)}</b>${Object.keys(CANALI).filter(k => x.perCanale[k]).map(k => `<span>${punto(k)} ${euro(x.perCanale[k])}</span>`).join('')}</div></button>`).join('')}</div>${`<div class="legenda">${Object.keys(CANALI).map(punto).join('')}</div>`}`}</section>
+  <div class="griglia"><section class="w l7"><header><h2>Entrate mese per mese, ${v.anno}</h2><button class="link tab" data-a="tab">${v.tab ? 'Grafico' : 'Tabella'}</button></header>${v.tab ? `<div class="scroll"><table><thead><tr><th>Mese</th>${Object.values(CANALI).map(x => `<th class="r">${x.nome}</th>`).join('')}<th class="r">Totale</th></tr></thead><tbody>${ann.map((x, i) => `<tr><td>${MESI[i]}</td>${Object.keys(CANALI).map(k => `<td class="r">${euro(x.perCanale[k])}</td>`).join('')}<td class="r"><b>${euro(x.entrate)}</b></td></tr>`).join('')}</tbody></table></div>` : `<div class="graf"><div class="asse">${[...Array(cima / passo + 1)].map((_, i) => `<span style="bottom:${i * passo / cima * 100}%">${euro(i * passo)}</span>`).join('')}</div>${ann.map((x, i) => `<button class="col${m === i ? ' on' : ''}" data-a="c-mese" data-i="${i}" aria-label="${MESI[i]}: ${euro(x.entrate)}"><span>${Object.keys(CANALI).filter(k => x.perCanale[k]).map(k => `<i style="height:${x.perCanale[k] / cima * 100}%;background:${CANALI[k].col}"></i>`).join('')}</span><small>${MESI[i][0].toUpperCase()}<u>${MESI[i].slice(1, 3)}</u></small><div class="tip"><b>${MESI[i]}: ${euro(x.entrate)}</b>${Object.keys(CANALI).filter(k => x.perCanale[k]).map(k => `<span>${punto(k)} ${euro(x.perCanale[k])}</span>`).join('')}</div></button>`).join('')}</div>${`<div class="legenda">${Object.keys(CANALI).map(punto).join('')}</div>`}`}</section>
   <section class="w l5"><h2>Da dove arrivano ${quando}</h2>${barre(Object.entries(c.perCanale), euro)}<p>${c.entrate ? `Sito e telefono portano il <b>${Math.round(dir / c.entrate * 100)}%</b> delle entrate, senza commissioni.` : 'Nessuna entrata in questo periodo.'}</p>${c.daIncassare > 0 ? `<p>Da incassare: <b>${euro(c.daIncassare)}</b></p>` : ''}</section></div>
   <section class="w piatto"><h2>Entrate e spese</h2><table class="mov"><tbody>${mov.slice(0, v.tutti ? 999 : 15).map(x => `<tr><td>${breve(x.data)}</td><td><b>${e(x.t)}</b><small>${e(x.s)}</small></td><td class="r ${x.n < 0 ? 'usc' : ''}">${x.n < 0 ? '− ' : ''}${euro(Math.abs(x.n))}</td><td class="r"><button class="link" ${x.id ? `data-a="apri" data-id="${x.id}">Apri` : `data-a="via-spesa" data-id="${x.sp}">Elimina`}</button></td></tr>`).join('')}</tbody></table>${mov.length > 15 && !v.tutti ? `<button class="btn g" data-a="tutti">Mostra tutte le ${mov.length} voci</button>` : ''}</section>`;
 }
@@ -215,7 +230,7 @@ const sito = () => `<section class="w salvia barrasito" id="barrasito">${barraSi
 
 /* ---------- Impostazioni ---------- */
 const COLLEG = [['Email del B&B', 'Per leggere e rispondere agli ospiti da qui'], ['Calendario di Airbnb', 'Le date occupate si aggiornano da sole'], ['Calendario di Booking', 'Le date occupate si aggiornano da sole'], ['Google Calendar', 'Arrivi e pulizie sul telefono di Alex e Graziella'], ['Modulo del sito', 'Le richieste entrano da sole tra quelle da confermare']];
-const impostazioni = () => `<div class="griglia"><section class="w l7"><h2>Collegamenti</h2>${COLLEG.map(([n, t]) => `<div class="stanza"><div><b>${n}</b><small>${t}</small></div><span class="stato s-attesa">Da collegare</span></div>`).join('')}</section>
+const impostazioni = () => `<div class="griglia"><section class="w l12"><h2>Aspetto</h2><p>La scelta vale per questo dispositivo.</p><div class="temi">${[['chiaro', 'Chiaro', 'Bianco come il sito'], ['scuro', 'Scuro', 'Riposa gli occhi la sera'], ['auto', 'Automatico', 'Segue il telefono o il computer']].map(([k, n, t]) => `<button data-a="tema" data-k="${k}" aria-pressed="${Tema.scelta() === k}"><span class="mini-t ${k}" aria-hidden="true"><i></i><i></i><i></i></span><span><b>${n}</b><small>${t}</small></span></button>`).join('')}</div><p class="nota">I colori dei singoli widget si cambiano dalla Panoramica, con Personalizza.</p></section><section class="w l7"><h2>Collegamenti</h2>${COLLEG.map(([n, t]) => `<div class="stanza"><div><b>${n}</b><small>${t}</small></div><span class="stato s-attesa">Da collegare</span></div>`).join('')}</section>
   <section class="w l5 cielo"><h2>Il tuo accesso</h2>${PROVA ? '<p>Nella versione vera si entra con email e password, perché ci saranno i dati degli ospiti.</p>' : `<p><b>${e(Archivio.utente().nome)}</b><br>${e(Archivio.utente().email)}</p><div class="barraf"><button class="btn g" data-a="password">Cambia password</button><button class="btn" data-a="esci">Esci</button></div>`}${capo() ? '<p><a href="#utenti">Gestisci chi può entrare</a></p>' : ''}</section>
   <section class="w l7"><h2>Commissioni dei canali</h2><p>Servono a calcolare quanto resta. Controllate quelle di Booking nel vostro contratto.</p><div class="riga4">${Object.entries(CANALI).map(([k, c]) => campo(`i-${k}`, `${c.nome}, %`, S.imp.comm[k], 'number', `min="0" max="50" step="0.1" data-comm="${k}"`)).join('')}</div></section>
   ${PROVA ? '<section class="w l5"><h2>Dati di esempio</h2><p>Tutto quello che provi resta solo in questo browser.</p><button class="btn g" data-a="azzera">Rimetti gli esempi iniziali</button></section>' : '<section class="w l5"><h2>Copia dei dati</h2><p>Ogni giorno in cui cambi qualcosa si conserva una copia, per 60 giorni. Puoi anche scaricarne una tu: contiene i dati degli ospiti, tienila al sicuro.</p><button class="btn g" data-a="scarica">Scarica una copia</button></section>'}</div>`;
@@ -285,10 +300,10 @@ const AZIONI = {
   conferma(d) { const b = cerca(d.id); chiudiF(); if (conflitti(b.sol, b.dal, b.al, b.id).length) return scheda(b); muta(`Prenotazione di ${b.nome} confermata`, () => { b.stato = 'confermata'; faccende(b); }); vola(); },
   annulla(d) { const b = cerca(d.id), r = b.stato === 'richiesta'; chiudiF(); muta(`${r ? 'Richiesta rifiutata' : 'Prenotazione annullata'}: ${b.nome}`, () => { b.stato = 'annullata'; S.fare = S.fare.filter(f => f.pren !== b.id || f.fatto); }); },
   elimina(d) { chiudiF(); muta('Eliminata', () => { S.pren = S.pren.filter(b => b.id !== d.id); S.posta = S.posta.filter(c => c.pren !== d.id); }); },
-  saldo(d) { const b = cerca(d.id); chiudiF(); muta(`${b.nome} ha pagato tutto`, () => b.pagato = b.totale); },
+  saldo(d) { const b = cerca(d.id); chiudiF(); muta(`${b.nome} ha pagato tutto`, () => b.pagato = b.totale); scintille(); },
   schedina(d) { const b = cerca(d.id); muta(`Documenti di ${b.nome} segnati come inviati`, () => { b.schedina = true; S.fare.forEach(f => { if (f.pren === b.id && f.tipo === 'schedina') f.fatto = true; }); }); },
-  pulita: d => muta('', () => S.stato[d.s] = S.stato[d.s] === 'ok' ? 'pulire' : 'ok'),
-  fatto(d) { const f = S.fare.find(x => x.id === d.id); muta(f.fatto ? '' : 'Fatto', () => { f.fatto = !f.fatto; if (f.tipo === 'schedina' && cerca(f.pren)) cerca(f.pren).schedina = f.fatto; }); },
+  pulita(d) { if (S.stato[d.s] !== 'ok') scintille(); muta('', () => S.stato[d.s] = S.stato[d.s] === 'ok' ? 'pulire' : 'ok'); },
+  fatto(d) { const f = S.fare.find(x => x.id === d.id); if (!f.fatto) scintille(); muta(f.fatto ? '' : 'Fatto', () => { f.fatto = !f.fatto; if (f.tipo === 'schedina' && cerca(f.pren)) cerca(f.pren).schedina = f.fatto; }); },
   mese(d) { const [y, m] = v.mese.split('-').map(Number); v.mese = +d.n ? iso(new Date(y, m - 1 + +d.n, 1, 12)).slice(0, 7) : oggi().slice(0, 7); v.giorno = +d.n ? v.mese + '-01' : oggi(); disegna(); },
   cal: d => { v.cal = d.k; disegna(); }, giorno: d => { v.giorno = d.g; disegna(); },
   chiudi: () => apriF(`${testaF('Chiudi delle date')}<form id="chiu"><p>In quei giorni nessuno potrà prenotare.</p><div class="due">${campo('k-dal', 'Dal', oggi(), 'date', 'required')}${campo('k-al', 'Al', piu(oggi(), 3), 'date', 'required')}<label class="c" for="k-sol"><span>Cosa chiudi</span>${sel('k-sol', [['due', 'Tutta la casa'], ['nido', 'Stanza Nido'], ['volo', 'Stanza Volo']], 'due')}</label>${campo('k-nome', 'Motivo', 'Chiuso', 'text', 'required')}</div><p id="k-esito" class="allarme" hidden></p><footer><button class="btn">Chiudi le date</button></footer></form>`),
@@ -311,7 +326,9 @@ const AZIONI = {
   's-annulla': () => muta('Modifiche annullate', () => S.sito = structuredClone(S.online)),
   's-pubblica': () => muta('Pubblicato in prova: il sito vero non è cambiato', () => S.online = structuredClone(S.sito)) || vola(),
   'piu-qa': () => muta('', () => S.sito.rondi.push({ q: '', a: '' })), 'via-qa': d => muta('Domanda eliminata', () => S.sito.rondi.splice(d.i, 1)), 'via-foto': () => muta('Foto tolta', () => S.sito[v.pag].foto = ''),
-  'w-mod': () => { v.modifica = !v.modifica; disegna(); }, 'w-base': () => { S.widget = null; salva(); disegna(); }, 'w-su': d => sposta(d.w, -1), 'w-giu': d => sposta(d.w, 1),
+  'w-mod': () => { v.modifica = !v.modifica; v.tinta = null; disegna(); }, 'w-tinta': d => { v.tinta = v.tinta === d.w ? null : d.w; disegna(); },
+  'w-col': d => { S.widget.find(y => y.id === d.w).c = d.k; salva(); disegna(); }, 'w-pronti': d => { const p = PRONTI[d.k]; S.widget.filter(x => x.on).forEach((x, i) => x.c = p[i % p.length]); salva(); disegna(); },
+  tema: d => Tema.cambia(d.k, tocco.x, tocco.y, disegna), 'w-base': () => { S.widget = null; salva(); disegna(); }, 'w-su': d => sposta(d.w, -1), 'w-giu': d => sposta(d.w, 1),
   'w-l': d => { const x = S.widget.find(y => y.id === d.w); x.l = { 4: 6, 6: 8, 8: 12, 12: 4 }[x.l]; salva(); disegna(); }, 'w-off': d => { S.widget.find(y => y.id === d.w).on = false; salva(); disegna(); }, 'w-on': d => { S.widget.find(y => y.id === d.w).on = true; salva(); disegna(); },
   azzera: () => muta('Esempi rimessi', datiEsempio),
   indietro() { if (avviso.prima) { S = unisci(S, avviso.prima); avviso.prima = null; salva(); disegna(); } $('avviso').className = ''; },
@@ -437,7 +454,7 @@ function conta() {
   if (FERMO) return;
   V.querySelectorAll('[data-conta]').forEach(el => {
     const fine = el.textContent, n = parseInt(fine.replace(/\D/g, ''), 10), t0 = performance.now(); if (!n || fine.includes('-')) return;
-    const passo = t => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / 900); el.textContent = k === 1 ? fine : fine.includes('€') ? euro(n * (1 - (1 - k) ** 3)) : Math.round(n * k); if (k < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo);
+    const passo = t => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / 900); el.textContent = k === 1 ? fine : fine.includes('€') ? euro(n * (1 - (1 - k) ** 3)) : fine.includes('%') ? Math.round(n * k) + '%' : Math.round(n * k); if (k < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo);
   });
 }
 // Una rondine parte dal punto toccato e vola via: conferma visiva di un'azione riuscita
@@ -449,8 +466,23 @@ function vola() {
   u.animate([m(x - 45, y - 40, .4, 0, 0), m(x - 45 + k * 60, y - 110, .8, -8, 1), m(x - 45 + k * 170, y - 170, 1, 6, 1), m(x - 45 + k * 420, y - 430, .7, -14, 0)], { duration: 1700, easing: 'cubic-bezier(.4,.1,.5,1)' }).onfinish = () => u.remove();
 }
 
+// Una manciata di petali quando si finisce qualcosa
+function scintille() {
+  if (FERMO) return;
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('i'), a = i / 16 * Math.PI * 2, d = 46 + (i * 37) % 46; p.className = 'petalo'; p.style.background = ['var(--c-sito)', 'var(--c-booking)', 'var(--c-airbnb)', 'var(--c-tel)'][i % 4]; document.body.append(p);
+    p.animate([{ transform: `translate(${tocco.x}px,${tocco.y}px) scale(.2)`, opacity: 1 }, { transform: `translate(${tocco.x + Math.cos(a) * d}px,${tocco.y + Math.sin(a) * d - 20}px) rotate(${i * 50}deg) scale(1)`, opacity: 1, offset: .55 }, { transform: `translate(${tocco.x + Math.cos(a) * d * 1.2}px,${tocco.y + Math.sin(a) * d + 50}px) rotate(${i * 90}deg) scale(.5)`, opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+}
+// I riquadri sotto la piega compaiono quando ci si arriva scorrendo, non tutti all'apertura
+const arrivi = 'IntersectionObserver' in window && new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { arrivi.unobserve(x.target); x.target.classList.replace('attesa', 'arriva'); } }), { rootMargin: '0px 0px -40px' });
+function svela() { if (FERMO || !arrivi) return; arrivi.disconnect(); V.querySelectorAll('.w').forEach(w => { if (w.getBoundingClientRect().top > innerHeight) { w.classList.add('attesa'); arrivi.observe(w); } }); }
+// Con il mouse i widget si inclinano appena verso il puntatore
+if (!FERMO && matchMedia('(hover:hover)').matches) V.addEventListener('pointermove', ev => { const w = ev.target.closest('.griglia>.w:not(.cartolina)'); if (!w || v.modifica) return; const r = w.getBoundingClientRect(); w.style.setProperty('--ry', `${((ev.clientX - r.left) / r.width - .5) * 3}deg`); w.style.setProperty('--rx', `${(.5 - (ev.clientY - r.top) / r.height) * 3}deg`); });
+$('tema').onclick = () => { const r = $('tema').getBoundingClientRect(); Tema.cambia(Tema.scuro() ? 'chiaro' : 'scuro', r.left + 22, r.top + 22, () => { if (dove === 'impostazioni') disegna(); }); };
+
 /* ---------- Menu a tendina ---------- */
-const tendina = on => { $('tendina').classList.toggle('aperta', on); $('tendina').inert = !on; $('menu-apri').setAttribute('aria-expanded', on); };
+const tendina = on => { $('tendina').classList.toggle('aperta', on); $('tendina').inert = !on; $('velo').classList.toggle('aperto', on); document.documentElement.classList.toggle('fermo', on && innerWidth <= 640); $('menu-apri').setAttribute('aria-expanded', on); };
 $('menu-apri').onclick = () => tendina($('menu-apri').getAttribute('aria-expanded') !== 'true');
 document.addEventListener('click', ev => { if (!ev.target.closest('.menuw') || ev.target.closest('#menu a')) tendina(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('tendina').classList.contains('aperta')) { tendina(false); $('menu-apri').focus(); } });
@@ -458,17 +490,18 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('tendi
 /* ---------- Avvio ---------- */
 const VISTE = { panoramica, calendario, prenotazioni, ospiti, messaggi, fare, conti: contab, sito, utenti, impostazioni };
 let dove;
-function disegna() {
-  const k = VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'panoramica', nuova = k !== dove; dove = k;
+function disegna(daCapo) {
+  const k = VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'panoramica', nuova = daCapo === true || k !== dove; dove = k;
   const attesa = S.pren.filter(b => b.stato === 'richiesta').length, letti = S.posta.filter(c => !c.letto).length, n = { prenotazioni: attesa, messaggi: letti, fare: S.fare.filter(f => !f.fatto && f.quando <= oggi()).length };
   const voce = ([s, t]) => `<a href="#${s}" ${s === k ? 'aria-current="page"' : ''}>${ico(s)}<span>${t}</span>${n[s] ? `<b>${n[s]}</b>` : ''}</a>`;
+  if (!PROVA) $('chi-sei').innerHTML = `<span class="ini">${e(Archivio.utente().nome[0])}</span><span><b>${e(Archivio.utente().nome)}</b><small>${RUOLI[Archivio.utente().ruolo][0]}</small></span><button class="btn g mini" data-a="esci">Esci</button>`;
   $('menu').innerHTML = SEZIONI.filter(([s]) => s !== 'utenti' || capo()).map(voce).join(''); const tot = Object.values(n).reduce((a, b) => a + b, 0); $('quanti').textContent = tot || ''; $('quanti').hidden = !tot;
-  $('titolo').textContent = SEZIONI.find(s => s[0] === k)[1];
+  if (nuova) { $('titolo').innerHTML = `${ico(k)}<span>${SEZIONI.find(s => s[0] === k)[1]}</span>`; $('titolo').querySelectorAll('.ico *').forEach(x => x.setAttribute('pathLength', 1)); }
   const f = document.activeElement?.dataset, chiave = f?.a && V.contains(document.activeElement) ? `[data-a="${f.a}"]${['id', 'k', 'w', 'g', 's', 'n', 'i'].filter(x => f[x]).map(x => `[data-${x}="${CSS.escape(f[x])}"]`).join('')}` : '';
   V.className = nuova ? 'entra' : ''; V.innerHTML = VISTE[k](); if (chiave) V.querySelector(chiave)?.focus({ preventScroll: true });
   if (k === 'calendario') { esitoLibero(); const o = V.querySelector('.gg.oggi'); if (o) o.closest('.scroll').scrollLeft = o.offsetLeft - 160; }
   if (k === 'panoramica') { const s = V.querySelector('.scena'); if (s) Casa3D.monta(s, { nido: inCasa('nido')?.id, volo: inCasa('volo')?.id }); }
-  if (nuova) { scrollTo(0, 0); conta(); }
+  if (nuova) { scrollTo(0, 0); conta(); svela(); }
 }
 addEventListener('hashchange', () => { if (PROVA || Archivio.utente()) disegna(); });
 if (PROVA) { carica(); disegna(); } else Archivio.avvia({ ridisegna: disegna, dillo: t => avviso(t) });

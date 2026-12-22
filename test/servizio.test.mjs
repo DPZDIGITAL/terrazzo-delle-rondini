@@ -51,6 +51,7 @@ test('invito, password, ruoli, sospensione', async () => {
   for (const [a, x] of [['persone'], ['persona-nuova', { nome: 'C', email: 'c@esempio.it', ruolo: 'amministratore' }], ['persona-link', { id: g.id }], ['persona-cambia', { id: g.id, nome: 'G', ruolo: 'amministratore', attiva: true }], ['persona-elimina', { id: g.id }]]) assert.equal((await fai(a, x, { chi })).s, 403, a);
   // widget personali
   await salva({ widget: [{ id: 'fare', l: 4, on: true }] }, { chi }); assert.equal((await leggi({ chi })).widget.length, 1); assert.equal((await leggi()).widget, null);
+  await salva({ widget: [{ id: 'cielo', l: 6, on: true, c: 'mare' }] }, { chi }); assert.equal((await leggi({ chi })).widget[0].c, 'mare'); assert.equal((await salva({ widget: [{ id: 'cielo', l: 6, on: true, c: 'url(x)' }] }, { chi })).s, 400);
   // password dimenticata: il nuovo link chiude le vecchie sessioni
   const l = (await fai('persona-link', { id: g.id })).d.link.split('=')[1], nuova = await fai('scegli', { gettone: l, password: 'password-nuova-g' }, { chi: '' }); assert.equal((await chiama(null, { chi })).s, 401); assert.equal((await chiama(null, { chi: nuova.c })).s, 200);
   assert.equal((await fai('password', { attuale: 'sbagliata', nuova: 'password-ancora' }, { chi: nuova.c })).s, 400); const p = await fai('password', { attuale: 'password-nuova-g', nuova: 'password-ancora' }, { chi: nuova.c }); assert.equal(p.s, 200);

@@ -6,6 +6,8 @@
 <title>Gestionale Terrazzo delle Rondini</title>
 <meta name="claude:search" content="Gestionale di un bed and breakfast, con dati di esempio: panoramica a widget, calendario delle stanze, prenotazioni per canale, ospiti, messaggi, cose da fare, contabilità ed editor del sito web con anteprima. In verde salvia e crema, con un modellino 3D della casa che si gira, il menu a tendina, il logo della rondine e un assistente che risponde sulle prenotazioni.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<script src="tema.js"></script>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,21 +16,25 @@
 <body>
 <div id="corpo">
   <header id="testata">
+    <div id="velo" aria-hidden="true"></div>
     <div class="menuw">
       <button id="menu-apri" type="button" aria-expanded="false" aria-controls="tendina"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Menu</span><b id="quanti" hidden></b></button>
       <div id="tendina" inert>
-        <img src="img/logo.png" alt="Il Terrazzo delle Rondini, B&amp;B Lapedona" width="150" height="139">
+        <img class="di-giorno" src="img/logo.png" alt="Il Terrazzo delle Rondini, B&amp;B Lapedona" width="150" height="139"><img class="di-notte" src="img/logo-chiaro.png" alt="Il Terrazzo delle Rondini, B&amp;B Lapedona" width="150" height="139">
         <nav id="menu" aria-label="Sezioni"></nav>
+        <div id="chi-sei"></div>
         <p class="nota solo-prova">Versione di prova: ospiti, prenotazioni e importi sono inventati.</p>
       </div>
     </div>
     <a class="marchio" href="#panoramica"><img src="img/rondine.png" alt="" width="38" height="40"><span>Il Terrazzo delle Rondini</span></a>
     <label class="cerca"><span class="vh">Cerca un ospite</span><input id="cerca" type="search" placeholder="Cerca un ospite" autocomplete="off"></label>
+    <button class="tondo" id="tema" type="button" aria-label="Passa dal tema chiaro a quello scuro"><svg class="ico sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg><svg class="ico luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
     <button class="btn" id="nuova" type="button">Nuova<span>&nbsp;prenotazione</span></button>
   </header>
   <h1 id="titolo">Panoramica</h1>
   <main id="vista" tabindex="-1"></main>
 </div>
+<div id="mare" aria-hidden="true"><svg class="onda o0" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 40C150 10 300 10 450 36S750 70 900 44S1100 30 1200 40C1350 10 1500 10 1650 36S1950 70 2100 44S2300 30 2400 40V120H0z"/></svg><svg class="onda o1" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 46C150 16 300 16 450 42S750 76 900 50S1100 36 1200 46C1350 16 1500 16 1650 42S1950 76 2100 50S2300 36 2400 46V120H0z"/></svg><svg class="onda o2" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 52C150 22 300 22 450 48S750 82 900 56S1100 42 1200 52C1350 22 1500 22 1650 48S1950 82 2100 56S2300 42 2400 52V120H0z"/></svg></div>
 <button id="rondi-apri" type="button" aria-label="Apri Rondi, l'assistente" aria-expanded="false"><img src="img/rondine.png" alt="" width="32" height="34"></button>
 <section id="rondi" hidden aria-label="Rondi, l'assistente del gestionale">
   <header><img src="img/rondine.png" alt="" width="26" height="28"><div><b>Rondi</b><small>Assistente del gestionale</small></div><button type="button" id="rondi-chiudi" aria-label="Chiudi">✕</button></header>
