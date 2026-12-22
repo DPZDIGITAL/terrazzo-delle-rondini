@@ -65,5 +65,5 @@ export const persona = x => {
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) no('Email non valida');
   return { nome, email, ruolo: uno(x.ruolo, RUOLI, 'ruolo') };
 };
-export const password = x => typeof x === 'string' && x.length >= 12 && new TextEncoder().encode(x).length <= 72 ? x : no('La password deve avere almeno 12 caratteri, e non più di 72.');
+export const password = x => typeof x === 'string' && x.length >= 8 && new TextEncoder().encode(x).length <= 72 ? x : no('La password deve avere almeno 8 caratteri, e non più di 72.');
 export const uuid = x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x) ? x : no('Persona non valida');
