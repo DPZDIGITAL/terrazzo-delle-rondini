@@ -12,7 +12,8 @@ export const idValido = x => typeof x === 'string' && /^x[a-z0-9]{4,40}$/.test(x
 
 const MAX = { app: 8, due: 6, nido: 4, volo: 2 }, CANALI = ['sito', 'booking', 'airbnb', 'telefono'];
 const CATEGORIE = ['Pulizie e lavanderia', 'Utenze', 'Manutenzione', 'Spesa per gli ospiti', 'Tasse e commercialista', 'Altro'];
-const WIDGET = ['oggi', 'richieste', 'giorni', 'fare', 'incassi', 'canali', 'stanze', 'arrivi', 'posta', 'obblighi'];
+const WIDGET = ['oggi', 'richieste', 'giorni', 'fare', 'incassi', 'canali', 'stanze', 'arrivi', 'posta', 'obblighi', 'cielo', 'occupazione'];
+const COLORI = ['bianco', 'sabbia', 'salvia', 'acqua', 'rosa', 'lilla', 'verde', 'mare', 'terra', 'notte'];
 
 const VOCI = {
   pren(x) {
@@ -44,7 +45,7 @@ const SEZIONI = {
   imp: { comm: x => Object.fromEntries(CANALI.map(c => [c, numero(oggetto(x, 'commissioni')[c], 0, 50, 'commissione')])) },
   stato: Object.fromEntries(['nido', 'volo'].map(s => [s, x => uno(x, ['ok', 'pulire'], 'stanza')]))
 };
-const widget = x => x === null ? null : Array.isArray(x) && x.length <= WIDGET.length ? x.map(w => ({ id: uno(oggetto(w, 'widget').id, WIDGET, 'widget'), l: uno(w.l, [4, 6, 8, 12], 'larghezza'), on: w.on === true })) : no('Widget non validi');
+const widget = x => x === null ? null : Array.isArray(x) && x.length <= WIDGET.length ? x.map(w => ({ id: uno(oggetto(w, 'widget').id, WIDGET, 'widget'), l: uno(w.l, [4, 6, 8, 12], 'larghezza'), on: w.on === true, ...(w.c !== undefined && { c: uno(w.c, COLORI, 'colore') }) })) : no('Widget non validi');
 
 // Restituisce le modifiche ripulite, pronte per il database, oppure rifiuta tutto.
 export function convalida(m) {

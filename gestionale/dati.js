@@ -53,6 +53,21 @@ const situazione = b => b.stato === 'richiesta' ? 'Da confermare' : b.stato === 
   b.al < oggi() ? 'Conclusa' : b.dal <= oggi() ? 'In casa' : 'Confermata';
 const commissione = b => b.totale * (S.imp.comm[b.canale] || 0) / 100;
 
+// Quota di notti occupate in un mese (AAAA-MM), contando le due stanze
+function occupazione(mese) {
+  const [Y, M] = mese.split('-').map(Number), n = new Date(Y, M, 0).getDate(); let occ = 0;
+  for (let i = 0; i < n; i++) { const g = piu(`${mese}-01`, i); for (const b of confermate()) if (b.dal <= g && b.al > g) occ += stanzeDi(b).length; }
+  return { notti: occ, libere: n * 2 - occ, quota: Math.round(occ / n / 2 * 100) };
+}
+// Alba e tramonto a Lapedona (43.11 N, 13.77 E) e fase della luna, calcolati qui senza servizi esterni. Scarto di un paio di minuti.
+function cieloDi(g) {
+  const d = D(g), N = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), rad = Math.PI / 180, a = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (.000075 + .001868 * Math.cos(a) - .032077 * Math.sin(a) - .014615 * Math.cos(2 * a) - .040849 * Math.sin(2 * a));
+  const dec = .006918 - .399912 * Math.cos(a) + .070257 * Math.sin(a) - .006758 * Math.cos(2 * a) + .000907 * Math.sin(2 * a) - .002697 * Math.cos(3 * a) + .00148 * Math.sin(3 * a);
+  const ora = Math.acos(Math.cos(90.833 * rad) / (Math.cos(43.11 * rad) * Math.cos(dec)) - Math.tan(43.11 * rad) * Math.tan(dec)) / rad, t = m => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) + m * 6e4;
+  return { alba: t(720 - 4 * (13.77 + ora) - eq), tramonto: t(720 - 4 * (13.77 - ora) - eq), luna: ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588 % 1 + 1) % 1 };
+}
+
 function conti(anno, mese) {
   const pre = mese == null ? String(anno) : `${anno}-${String(mese + 1).padStart(2, '0')}`;
   const pr = confermate().filter(b => b.dal.startsWith(pre)), sp = S.spese.filter(x => x.data.startsWith(pre));
@@ -109,7 +124,11 @@ const MODELLI = [
 const nid = () => 'x' + [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
 let S;
 // Disposizione iniziale dei widget nella panoramica
-const PRIMI = [['oggi', 12], ['richieste', 4], ['giorni', 8], ['fare', 4], ['incassi', 4], ['canali', 4], ['stanze', 4], ['arrivi', 4], ['posta', 4], ['obblighi', 12]].map(([id, l]) => ({ id, l, on: true }));
+const PRIMI = [['oggi', 12], ['richieste', 4], ['giorni', 8], ['fare', 4], ['incassi', 4], ['canali', 4], ['stanze', 4], ['arrivi', 4], ['posta', 4], ['cielo', 6], ['occupazione', 6], ['obblighi', 12]].map(([id, l]) => ({ id, l, on: true }));
+// Colori che si possono dare ai widget: i primi sei chiari, gli altri pieni
+const COLORI = { bianco: 'Bianco', sabbia: 'Sabbia', salvia: 'Salvia', acqua: 'Acqua', rosa: 'Rosa', lilla: 'Lilla', verde: 'Verde logo', mare: 'Blu mare', terra: 'Terracotta', notte: 'Notte' };
+// I widget aggiunti dopo che una persona ha già sistemato i suoi finiscono in fondo
+const completa = l => [...l.filter(x => PRIMI.some(p => p.id === x.id)), ...structuredClone(PRIMI.filter(p => !l.some(x => x.id === p.id)))];
 const vuoto = () => ({
   v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
   imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0 }, stato: { nido: 'ok', volo: 'ok' }, widget: null
