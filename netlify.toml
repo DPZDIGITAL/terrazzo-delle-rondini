@@ -11,6 +11,9 @@
   to = "https://zpaemtdifpvqjifncfcd.supabase.co/functions/v1/gestionale"
   status = 200
   force = true
+  # La funzione lavora a Francoforte, accanto ai dati
+  [redirects.headers]
+    x-region = "eu-central-1"
 
 [[headers]]
   for = "/gestionale/*"
