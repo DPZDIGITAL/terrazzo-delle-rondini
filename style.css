@@ -274,3 +274,11 @@ nav .w{min-height:72px}
 .ptab td{font-family:"Gilda Display",Georgia,serif;font-size:24px;color:var(--brand)}
 .pn{max-width:60ch;margin:12px auto 0}
 @media(max-width:520px){.ptab th,.ptab td{padding:12px 10px}.ptab td{font-size:20px}}
+
+/* phones: the booking bar sits below the photo, whole, instead of straddling two sections */
+@media(max-width:900px){
+ .hero{min-height:min(72vh,620px)}
+ .hero .w{padding-block:64px 72px}
+ .book{margin-top:0;padding-top:22px}
+ .book form{background:#fff;border:1px solid var(--line);box-shadow:0 14px 36px rgba(20,60,58,.1)}
+}
