@@ -98,9 +98,9 @@
       const lines = parts.map((p, i) => `${nightly(sol, g, p.k)} € a notte` + (parts.length > 1 ? ` dal ${p.from.getDate()} ${MONTHS[p.from.getMonth()]}` : '') + ` (${SNAME[p.k]})`);
       lines.forEach((l, i) => { const row = document.createElement('div'); const m = l.match(/^(\d+ €)(.*)$/); const bb = document.createElement('b'); bb.textContent = m[1]; row.append(bb, m[2]); box.appendChild(row); });
       const note = document.createElement('small');
-      note.textContent = (/^Appartamento/.test(sol) ? 'Più 50 € di pulizie finali a soggiorno. ' : '') + 'Colazione non inclusa. Confermiamo noi disponibilità e prezzo.';
+      note.textContent = 'Colazione non inclusa. Confermiamo noi disponibilità e prezzo.';
       box.appendChild(note);
-      $('b-pfield').value = lines.join('; ') + (/^Appartamento/.test(sol) ? '; pulizie finali 50 €' : '');
+      $('b-pfield').value = lines.join('; ');
     };
     ['b-sol', 'b-osp', 'b-arr', 'b-par'].forEach(id => $(id).addEventListener('change', showPrice));
     showPrice();
@@ -236,7 +236,7 @@
     { q: 'A che ora sono check-in e check-out?', chip: 1, k: ['check', 'orari', 'orario', 'a che ora', 'entrare', 'arrivo', 'partenza', 'lasciare', 'chiavi', 'uscire'], a: "Il check-in è dalle 13:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.", wa: true },
     { q: 'Asciugamani e lenzuola sono inclusi?', k: ['asciugaman', 'lenzuol', 'biancheria', 'teli', 'coperte', 'cuscin'], a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: "C'è un minimo di notti?", k: ['minimo', 'notti', 'notte sola', 'una notte', 'weekend', 'soggiorno breve', 'quanti giorni'], a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.', link: ['Richiedi disponibilità', 'contatti.html#prenota'] },
-    { q: 'Quanto costa?', chip: 1, k: ['prezz', 'cost', 'tariff', 'quanto viene', 'euro', 'a notte', 'pagare', 'preventiv', 'offert', 'sconto'], a: 'Prezzi a notte. Camera per 2: 50 € in bassa stagione, 60 € in media, 75 € in alta. Camera per 3 (Stanza Nido): 70, 80 o 95 €. Camera per 4 (Stanza Nido): 85, 100 o 115 €. Appartamento intero: 90, 120 o 160 €, più 50 € di pulizie finali. Bassa stagione da ottobre a maggio, media giugno e settembre, alta luglio e agosto. Colazione non inclusa.', link: ['Vedi i prezzi del B&B', 'bnb.html#prezzi'] },
+    { q: 'Quanto costa?', chip: 1, k: ['prezz', 'cost', 'tariff', 'quanto viene', 'euro', 'a notte', 'pagare', 'preventiv', 'offert', 'sconto'], a: 'Prezzi a notte. Camera per 2: 50 € in bassa stagione, 60 € in media, 75 € in alta. Camera per 3 (Stanza Nido): 70, 80 o 95 €. Camera per 4 (Stanza Nido): 85, 100 o 115 €. Appartamento intero: 90, 120 o 160 €. Bassa stagione da ottobre a maggio, media giugno e settembre, alta luglio e agosto. Colazione non inclusa.', link: ['Vedi i prezzi del B&B', 'bnb.html#prezzi'] },
     { q: 'Come si prenota?', chip: 1, k: ['prenot', 'disponib', 'libero', 'libera', 'riserv', 'date'], a: 'Compila il modulo di prenotazione con date, ospiti e soluzione: ti rispondiamo noi per confermare. Oppure scrivici su WhatsApp.', link: ['Vai al modulo', 'contatti.html#prenota'], wa: true },
     { q: 'Siete aperti in inverno?', k: ['invern', 'apert', 'period', 'stagion', 'natale', 'capodanno', 'pasqua', 'autunno', 'primavera', 'chius', 'tutto l\'anno', 'mesi', 'agosto', 'luglio', 'giugno', 'settembre'], a: "Lavoriamo soprattutto d'estate, da giugno a settembre, che è il periodo da prenotare prima. Fuori stagione la casa resta aperta su richiesta: scrivici le tue date!", wa: true },
     { q: 'Dove si trova la casa?', chip: 1, k: ['dove', 'indirizz', 'posizion', 'lapedona', 'via', 'mappa', 'maps', 'zona'], a: 'Siamo in Via Madonna Manù 51 a Lapedona (FM), un borgo sulle colline del Fermano, nelle Marche.', link: ['Apri su Google Maps', MAPS] },
