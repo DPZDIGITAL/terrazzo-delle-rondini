@@ -72,6 +72,16 @@ function faccende(b) {
     { id: nid(), testo: `Pulire ${dove} dopo ${n}`, chi: 'Graziella', quando: b.al, fatto: false, pren: b.id });
 }
 
+// Un promemoria al mese per le presenze da comunicare alla Regione. Il codice fisso evita doppioni tra i due utenti.
+function presenze() {
+  const T = oggi(), [y, m] = T.split('-').map(Number);
+  for (const n of [m - 2, m - 1]) {
+    const da = iso(new Date(y, n, 1, 12)), a = iso(new Date(y, n + 1, 1, 12)), id = 'xistat' + da.slice(0, 7).replace('-', '');
+    if (S.fare.some(f => f.id === id) || !confermate().some(b => b.dal < a && b.al > da)) continue;
+    S.fare.push({ id, testo: `Inviare le presenze di ${MESI[D(da).getMonth()]} alla Regione`, chi: 'Alex', quando: piu(a, 4), fatto: false, tipo: 'istat' });
+  }
+}
+
 const SITO = {
   prezzi: { c2: [50, 60, 75], c3: [70, 80, 95], c4: [85, 100, 115], app: [90, 120, 160] },
   home: { titolo: 'Eleganza e relax tra colline e mare', testo: 'Appartamento o bed & breakfast in una casa sulle colline del Fermano, con terrazzo panoramico, a dieci minuti dalle spiagge dell\'Adriatico.', foto: '' },
@@ -95,17 +105,20 @@ const MODELLI = [
   { nome: 'Grazie e recensione', testo: 'Ciao {nome}, grazie per essere stati con noi! Se vi siete trovati bene, una recensione ci aiuta molto. Tornate presto, Alex e Graziella' }
 ];
 
-let contatore = Date.now();
-const nid = () => 'x' + (contatore++).toString(36);
+// Casuali, così due persone che aggiungono voci nello stesso momento non si pestano
+const nid = () => 'x' + [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
 let S;
+// Disposizione iniziale dei widget nella panoramica
+const PRIMI = [['oggi', 12], ['richieste', 4], ['giorni', 8], ['fare', 4], ['incassi', 4], ['canali', 4], ['stanze', 4], ['arrivi', 4], ['posta', 4], ['obblighi', 12]].map(([id, l]) => ({ id, l, on: true }));
+const vuoto = () => ({
+  v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
+  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0 }, stato: { nido: 'ok', volo: 'ok' }, widget: null
+});
 
 function datiEsempio() {
   const T = oggi(), Y = D(T).getFullYear(); let seme = 7;
   const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647, da = a => a[Math.floor(caso() * a.length)];
-  S = {
-    v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
-    imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0 }, stato: { nido: 'ok', volo: 'pulire' }, widget: null
-  };
+  S = vuoto(); S.stato.volo = 'pulire';
   const NOMI = ['Marco Bellini', 'Giulia Ferretti', 'Anna Moroni', 'Luca Sartori', 'Paolo Conti', 'Elena Galli', 'Sofia Marchetti', 'Davide Riva', 'Chiara Fontana', 'Stefano Villa', 'Laura Pagani', 'Andrea Monti', 'Federica Leone', 'Matteo Basile', 'Hanna Vogel', 'Jonas Keller', 'Claire Dumont', 'Pieter de Wit', 'Emma Lindgren', 'Tom Harris'];
   const PAESI = ['Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Italia', 'Germania', 'Svizzera', 'Francia', 'Paesi Bassi', 'Svezia', 'Regno Unito'];
   const metti = (i, canale, sol, dal, al, ospiti, stato = 'confermata', o = {}) => {
@@ -160,8 +173,33 @@ function datiEsempio() {
   msg(S.pren[3], true, ['ospite', 'Vi mando l\'acconto oggi. A che ora possiamo entrare?', 70], ['noi', 'Ricevuto, grazie! Dalle 13:00 la casa è vostra.', 68]);
 }
 
+// Differenze tra due stati, voce per voce: { pren: { id: prenotazione | null }, sito: { home: {…} }, widget: […] }.
+// Servono a salvare solo quello che è cambiato e ad annullare un'azione senza toccare il resto.
+const ELENCHI = ['pren', 'fare', 'spese', 'posta'], GRUPPI = ['sito', 'online', 'imp', 'stato'];
+const canone = x => JSON.stringify(x, (_, y) => y && typeof y === 'object' && !Array.isArray(y) ? Object.fromEntries(Object.entries(y).sort(([a], [b]) => a < b ? -1 : 1)) : y);
+function differenze(a, b) {
+  const m = {}, copia = x => x === undefined ? null : structuredClone(x), metti = (k, c, x) => (m[k] ??= {})[c] = copia(x);
+  for (const k of ELENCHI) {
+    const prima = new Map(a[k].map(x => [x.id, canone(x)])), dopo = new Set(b[k].map(x => x.id));
+    for (const x of b[k]) if (prima.get(x.id) !== canone(x)) metti(k, x.id, x);
+    for (const x of a[k]) if (!dopo.has(x.id)) metti(k, x.id);
+  }
+  for (const k of GRUPPI) for (const c in b[k]) if (canone(a[k][c]) !== canone(b[k][c])) metti(k, c, b[k][c]);
+  if (canone(a.widget) !== canone(b.widget)) m.widget = copia(b.widget);
+  return m;
+}
+function unisci(s, m) {
+  const r = structuredClone(s), y = structuredClone(m);
+  for (const k of ELENCHI) for (const id in y[k]) { const i = r[k].findIndex(x => x.id === id), x = y[k][id]; if (!x) { if (i >= 0) r[k].splice(i, 1); } else if (i >= 0) r[k][i] = x; else r[k].push(x); }
+  for (const k of GRUPPI) Object.assign(r[k], y[k]);
+  if ('widget' in y) r.widget = y.widget;
+  return r;
+}
+
+// La versione di prova tiene dati inventati nel browser; quella vera usa archivio.js e non lascia nulla sul dispositivo.
+const PROVA = 'prova' in document.body.dataset;
 const CHIAVE = 'rondini-gestionale-prova';
-function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { /* spazio pieno o memoria spenta: si continua senza salvare */ } }
+function salva() { if (!PROVA) return Archivio.salva(); try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { /* spazio pieno o memoria spenta: si continua senza salvare */ } }
 function carica() {
   try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; return; } } catch { /* si riparte dagli esempi */ }
   datiEsempio();
