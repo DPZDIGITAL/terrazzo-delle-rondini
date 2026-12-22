@@ -1,7 +1,16 @@
 {
   "name": "terrazzo-delle-rondini",
   "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "node scripts/costruisci.mjs",
+    "test": "node --test test/*.test.mjs",
+    "prova": "node test/server-prova.mjs"
+  },
   "dependencies": {
     "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "pg": "^8.16.0"
   }
 }

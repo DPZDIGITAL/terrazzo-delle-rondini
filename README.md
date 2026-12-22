@@ -2,4 +2,22 @@
 
 Sito web del B&B Il Terrazzo delle Rondini, Via Madonna Manù 51, Lapedona (FM).
 
-Sito statico: un solo file `index.html`, pubblicato su Netlify senza build.
+Sito statico su Netlify. `npm run build` copia le pagine in `dist`, la cartella pubblicata.
+
+Ogni modifica a `main` va online. Se la pubblicazione fallisce con `exit code: 4` è un errore interno di Netlify: il sito resta alla versione precedente. Le anteprime non registrano `battito` tra le funzioni programmate, quindi possono riuscire anche quando la produzione fallisce.
+
+## Gestionale
+
+`gestionale/` è l'app di gestione, all'indirizzo `/gestionale/`. Il codice è pubblico, i dati no: arrivano solo dopo l'accesso.
+
+- `dati.js` regole, prezzi e differenze tra stati; `app.js` schermate; `archivio.js` accesso e salvataggio; `casa3d.js` modellino 3D (con `lib/three.min.js`, licenza MIT); `stile.css` grafica.
+- `supabase/migrations/` tabelle e funzioni SQL. Lo schema `gestionale` non è esposto, e le funzioni `g_*` le può chiamare solo la Edge Function.
+- `supabase/functions/gestionale/` è l'API: accessi con Supabase Auth, permessi, controllo di ogni campo. Va installata con `verify_jwt` spento, perché verifica da sola la sessione nei cookie. Il sito la raggiunge da `/api/gestionale` (`netlify.toml`).
+- `netlify/functions/battito.mjs` fa una lettura ogni 4 ore, perché il piano gratuito di Supabase mette in pausa i progetti fermi.
+- Con `<body data-prova>` l'app usa dati inventati, tenuti solo nel browser, senza accesso.
+
+Gli utenti si gestiscono dalla sezione Utenti con link personali. Il primo amministratore si crea dal database con `g_persona_nuova` e `g_link`. Le email non vanno scritte in questo repository, che è pubblico.
+
+### Prove
+
+Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e database. `npm run build && npm run prova` apre tutto in locale con persone inventate.
