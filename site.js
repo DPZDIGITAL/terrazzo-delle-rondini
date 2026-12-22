@@ -170,3 +170,77 @@
   };
   if (!reduce) { b.classList.add('on'); requestAnimationFrame(tick); }
 }
+
+// Rondi, the little assistant: ready answers to common questions, WhatsApp when it doesn't know
+(() => {
+  const WA = [['Alex', '393923584154'], ['Graziella', '393475910138']];
+  const waLink = (num, text) => `https://wa.me/${num}?text=${encodeURIComponent(text || 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini.')}`;
+  const FAQ = [
+    { q: 'Quanto dista il mare?', k: ['mare', 'spiaggia', 'pedaso', 'porto san giorgio', 'distan', 'lontan'], a: 'Il mare è a circa 10 minuti in auto (8 km): le spiagge di Pedaso e Marina di Altidona. Porto San Giorgio è a circa 16 minuti.', link: ['Dove ci troviamo', 'dove-siamo.html'] },
+    { q: 'Quante persone ospitate?', k: ['person', 'ospit', 'quanti', 'gruppo', 'famiglia', 'letti', 'posti'], a: "L'appartamento ospita fino a 8 persone. Nel B&B la Stanza Nido è per massimo 4 persone e la Stanza Volo per 2.", link: ["Vedi l'appartamento", 'appartamento.html'] },
+    { q: "C'è il parcheggio?", k: ['parchegg', 'auto', 'macchina', 'posteggio'], a: 'Sì, la casa ha un parcheggio privato per gli ospiti.' },
+    { q: 'Quanto costa?', k: ['prezz', 'cost', 'tariff', 'quanto', 'euro', 'notte'], a: 'Il prezzo dipende da date, numero di ospiti e soluzione scelta. Mandaci una richiesta e ti rispondiamo con il preventivo.', link: ['Richiedi disponibilità', 'contatti.html#prenota'], wa: true },
+    { q: 'Siete aperti in inverno?', k: ['invern', 'apert', 'period', 'stagion', 'natale', 'autunno', 'chius'], a: "Lavoriamo soprattutto d'estate, ma fuori stagione la casa resta aperta su richiesta. Scrivici le tue date!", wa: true },
+    { q: 'Come si prenota?', k: ['prenot', 'disponib', 'libero', 'date'], a: 'Puoi compilare il modulo di prenotazione: ti rispondiamo noi per confermare. Oppure scrivici su WhatsApp.', link: ['Vai al modulo', 'contatti.html#prenota'], wa: true },
+    { q: "C'è l'aria condizionata?", k: ['aria', 'condizion', 'caldo', 'clima'], a: "Sì, c'è l'aria condizionata nelle stanze e nella sala cucina." },
+    { q: 'Si può cucinare?', k: ['cucin', 'frigo', 'mangiare', 'fornell'], a: "Sì, la sala cucina ha tavolo, frigorifero, cucina con fornelli e tutti gli utensili. Sul terrazzo ci sono tavolini per mangiare all'aperto." },
+    { q: 'Come si arriva?', k: ['arriv', 'autostrad', 'a14', 'casello', 'treno', 'stazion', 'aeroport', 'indirizzo', 'dove'], a: "Siamo in Via Madonna Manù 51 a Lapedona (FM). Il casello A14 di Pedaso e la stazione sono a circa 12 minuti, l'aeroporto di Ancona a circa un'ora.", link: ['Apri su Google Maps', 'https://www.google.com/maps/search/?api=1&query=Via+Madonna+Man%C3%B9+51+Lapedona+FM'] },
+  ];
+  if (sessionStorage.getItem('rondi-off')) return;
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const root = el('div', 'rondi');
+  const launch = el('button', 'r-launch'); launch.type = 'button'; launch.setAttribute('aria-label', 'Apri l\'assistente');
+  launch.innerHTML = '<img src="img/rondine-mid.png" alt="" width="40" height="40">';
+  const hint = el('span', 'r-hint', 'Ciao! Serve aiuto?');
+  const hide = el('button', 'r-hide', '×'); hide.type = 'button'; hide.setAttribute('aria-label', "Nascondi l'assistente");
+  const panel = el('section', 'r-panel'); panel.hidden = true; panel.setAttribute('aria-label', 'Assistente');
+  const head = el('div', 'r-head');
+  head.innerHTML = '<img src="img/rondine-mid.png" alt="" width="34" height="34">';
+  const ht = el('div'); ht.append(el('b', '', 'Rondi'), el('small', '', 'Assistente del Terrazzo delle Rondini'));
+  const close = el('button', 'r-x', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Chiudi');
+  head.append(ht, close);
+  const log = el('div', 'r-log'); log.setAttribute('aria-live', 'polite');
+  const chips = el('div', 'r-chips');
+  const form = el('form', 'r-form');
+  const input = el('input'); input.placeholder = 'Scrivi una domanda...'; input.setAttribute('aria-label', 'La tua domanda'); input.autocomplete = 'off';
+  const send = el('button', '', 'Invia'); send.type = 'submit';
+  form.append(input, send);
+  panel.append(head, log, chips, form);
+  root.append(panel, hint, launch, hide);
+  document.body.appendChild(root);
+
+  const say = (text, who = 'bot') => { const m = el('div', 'r-msg ' + who, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; };
+  const waButtons = (m, text) => { const row = el('div', 'r-wa'); WA.forEach(([n, num]) => { const a = el('a', '', 'WhatsApp ' + n); a.href = waLink(num, text); a.target = '_blank'; a.rel = 'noopener'; row.appendChild(a); }); m.appendChild(row); log.scrollTop = log.scrollHeight; };
+  const answer = f => {
+    const m = say(f.a);
+    if (f.link) { const a = el('a', 'r-link', f.link[0] + ' →'); a.href = f.link[1]; if (/^https/.test(f.link[1])) { a.target = '_blank'; a.rel = 'noopener'; } m.appendChild(a); }
+    if (f.wa) waButtons(m);
+    log.scrollTop = log.scrollHeight;
+  };
+  FAQ.forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = input.value.trim(); if (!q) return;
+    say(q, 'me'); input.value = '';
+    const t = q.toLowerCase();
+    let best = null, score = 0;
+    FAQ.forEach(f => { const s = f.k.filter(k => t.includes(k)).length; if (s > score) { score = s; best = f; } });
+    if (best) answer(best);
+    else waButtons(say('Questa non la so, ma Alex e Graziella ti rispondono volentieri su WhatsApp:'), 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini: ' + q);
+  });
+
+  let greeted = false;
+  const open = o => {
+    panel.hidden = !o; root.classList.toggle('open', o); hint.hidden = true;
+    launch.setAttribute('aria-expanded', o);
+    if (o && !greeted) { greeted = true; say('Ciao, sono Rondi, il tuo assistente! Se hai bisogno di qualche informazione chiedimi pure. Tocca una domanda qui sotto o scrivi la tua.'); }
+    if (o && matchMedia('(min-width: 760px)').matches) input.focus();
+  };
+  launch.addEventListener('click', () => open(panel.hidden));
+  close.addEventListener('click', () => { open(false); launch.focus(); });
+  hide.addEventListener('click', () => { sessionStorage.setItem('rondi-off', '1'); root.remove(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) open(false); });
+  setTimeout(() => { if (panel.hidden) hint.classList.add('show'); }, 2500);
+  setTimeout(() => hint.classList.remove('show'), 9000);
+})();
