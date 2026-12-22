@@ -7,6 +7,9 @@
     "test": "node --test test/*.test.mjs",
     "prova": "node test/server-prova.mjs"
   },
+  "dependencies": {
+    "nodemailer": "^7.0.0"
+  },
   "devDependencies": {
     "pg": "^8.16.0"
   }
