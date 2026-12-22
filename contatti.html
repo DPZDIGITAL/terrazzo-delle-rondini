@@ -46,13 +46,15 @@
   <form class="bform" id="bf" name="prenotazione" method="POST" data-netlify="true" netlify-honeypot="sito" action="/grazie.html">
     <input type="hidden" name="form-name" value="prenotazione">
     <p class="hp"><label>Non compilare <input name="sito" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="riepilogo" id="b-sum-field">
+    <input type="hidden" name="whatsapp" id="b-wa-field">
     <div class="full"><label for="b-sol">Soluzione</label><select id="b-sol" name="soluzione" required><option value="Appartamento">Appartamento</option><option value="B&amp;B, Stanza Nido (quadrupla)">B&amp;B, Stanza Nido (quadrupla)</option><option value="B&amp;B, Stanza Volo (matrimoniale)">B&amp;B, Stanza Volo (matrimoniale)</option><option value="B&amp;B, entrambe le stanze">B&amp;B, entrambe le stanze</option></select></div>
     <div><label for="b-arr">Arrivo</label><input type="date" id="b-arr" name="arrivo" required></div>
     <div><label for="b-par">Partenza</label><input type="date" id="b-par" name="partenza" required></div>
     <div><label for="b-osp">Ospiti</label><select id="b-osp" name="ospiti" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
     <div><label for="b-bam">Di cui bambini</label><select id="b-bam" name="bambini"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
     <div class="full pbox" id="b-price" aria-live="polite" hidden></div>
-    <input type="hidden" name="prezzo_a_notte" id="b-pfield">
+    <input type="hidden" name="prezzo" id="b-pfield">
     <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
     <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required></div>
     <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required></div>

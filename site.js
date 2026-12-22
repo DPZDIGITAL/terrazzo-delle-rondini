@@ -108,6 +108,14 @@
     $('bf').addEventListener('submit', async e => {
       e.preventDefault();
       if ($('b-par').value <= $('b-arr').value) { $('b-st').textContent = "La partenza deve essere dopo l'arrivo."; $('b-par').focus(); return; }
+      // a readable summary first in the notification email, plus a WhatsApp link to answer the guest
+      const nights = Math.round((new Date($('b-par').value + 'T12:00') - new Date($('b-arr').value + 'T12:00')) / 864e5);
+      const kids = +$('b-bam').value;
+      $('b-sum-field').value = `${$('b-nome').value} · ${$('b-sol').value} · dal ${fmt($('b-arr').value)} al ${fmt($('b-par').value)} (${nights} ${nights === 1 ? 'notte' : 'notti'}) · ${$('b-osp').value} ospiti${kids ? `, di cui ${kids} bambini` : ''} · ${$('b-pfield').value || 'prezzo da confermare'} · tel. ${$('b-tel').value}`;
+      let digits = $('b-tel').value.replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      else if (digits.length === 10 && digits.startsWith('3')) digits = '39' + digits;
+      $('b-wa-field').value = digits.length >= 9 ? `https://wa.me/${digits}` : '';
       const btn = $('b-send'); btn.disabled = true; $('b-st').textContent = 'Invio in corso...';
       try {
         const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)).toString() });
