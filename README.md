@@ -21,3 +21,10 @@ Gli utenti si gestiscono dalla sezione Utenti con link personali. Il primo ammin
 ### Prove
 
 Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e database. `npm run build && npm run prova` apre tutto in locale con persone inventate.
+
+## Collegamenti del gestionale
+
+- **Canali e attività**: stanno in `impostazioni` (gruppo `imp`, chiavi `canali`, `comm`, `attivita`). Nessun dato personale va scritto in questo repository.
+- **Calendari**: `calendari.mjs` legge i link iCal dei portali e scrive i nostri, serviti da `/api/calendario/<segreto>.ics`. La lettura parte ogni 20 minuti da `pg_cron` e, di scorta, ogni 4 ore da `battito`. Le regole di importazione sono in `g_calendario_importa`, le prove in `test/calendari.test.mjs`.
+- **Modulo del sito**: `site.js` invia la richiesta sia a Netlify (email) sia al gestionale, dove entra come "Da confermare".
+- **Documenti**: file in un archivio privato di Supabase (`documenti`), aperti con un link di un minuto, solo per chi amministra.

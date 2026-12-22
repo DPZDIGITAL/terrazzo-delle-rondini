@@ -1,10 +1,13 @@
 // Dati e regole del gestionale: prezzi, disponibilità, conti. Nessun disegno qui.
-const CANALI = {
-  sito: { nome: 'Sito web', col: 'var(--c-sito)' },
-  booking: { nome: 'Booking', col: 'var(--c-booking)' },
-  airbnb: { nome: 'Airbnb', col: 'var(--c-airbnb)' },
-  telefono: { nome: 'Telefono', col: 'var(--c-tel)' }
-};
+// I canali si creano e si cambiano dalle impostazioni; qui ci sono quelli di partenza. CANALI è l'indice di quelli da mostrare, rifatto a ogni disegno.
+const TINTE = { verde: ['Verde', '--c-sito'], menta: ['Menta', '--c-booking'], corallo: ['Corallo', '--c-airbnb'], oro: ['Oro', '--c-tel'], blu: ['Blu', '--c-blu'], viola: ['Viola', '--c-viola'], arancio: ['Arancio', '--c-arancio'], vino: ['Vino', '--c-vino'], grigio: ['Grigio', '--c-grigio'], notte: ['Notte', '--c-notte'] };
+const canaliBase = () => [['sito', 'Sito web', 'verde'], ['booking', 'Booking', 'menta'], ['airbnb', 'Airbnb', 'corallo'], ['telefono', 'Telefono', 'oro']].map(([id, nome, col]) => ({ id, nome, col, link: '', gestione: '', spento: false }));
+const CANALI = {};
+function indicizza() {
+  for (const k in CANALI) delete CANALI[k]; const usati = new Set(S.pren.map(b => b.canale)); usati.delete('');
+  for (const c of S.imp.canali) if (!c.spento || usati.has(c.id)) CANALI[c.id] = { nome: c.nome, col: `var(${TINTE[c.col]?.[1] ?? '--soft'})`, spento: c.spento };
+  for (const id of usati) CANALI[id] ??= { nome: id, col: 'var(--soft)', spento: true };
+}
 const STANZE = { nido: 'Stanza Nido', volo: 'Stanza Volo' };
 const SOLUZIONI = {
   app: { nome: 'Appartamento', stanze: ['nido', 'volo'], max: 8 },
@@ -131,7 +134,7 @@ const COLORI = { bianco: 'Bianco', sabbia: 'Sabbia', salvia: 'Salvia', acqua: 'A
 const completa = l => [...l.filter(x => PRIMI.some(p => p.id === x.id)), ...structuredClone(PRIMI.filter(p => !l.some(x => x.id === p.id)))];
 const vuoto = () => ({
   v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
-  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0 }, stato: { nido: 'ok', volo: 'ok' }, widget: null
+  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0, canali: canaliBase(), attivita: { nome: 'Il Terrazzo delle Rondini', via: 'Via Madonna Manù 51', comune: 'Lapedona', provincia: 'FM', tel1: SITO.contatti.tel1, tel2: SITO.contatti.tel2, email: SITO.contatti.email, altro: [] } }, stato: { nido: 'ok', volo: 'ok' }, widget: null
 });
 
 function datiEsempio() {
@@ -220,6 +223,6 @@ const PROVA = 'prova' in document.body.dataset;
 const CHIAVE = 'rondini-gestionale-prova';
 function salva() { if (!PROVA) return Archivio.salva(); try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { /* spazio pieno o memoria spenta: si continua senza salvare */ } }
 function carica() {
-  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; return; } } catch { /* si riparte dagli esempi */ }
+  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; S.imp = { ...vuoto().imp, ...S.imp }; return; } } catch { /* si riparte dagli esempi */ }
   datiEsempio();
 }
