@@ -262,3 +262,15 @@ nav .w{min-height:72px}
 .band h2::after{content:"";display:block;width:56px;height:2px;background:#045050;opacity:.55;margin:14px 0 0;border-radius:2px}
 .band .center h2::after,.band.center h2::after,.cta h2::after,.center>h2::after{margin:14px auto 0}
 .band:has(.stz) {background:var(--beige)}
+
+/* price tables */
+.ptab{max-width:760px;margin:30px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(20,60,58,.07);overflow-x:auto}
+.ptab table{width:100%;border-collapse:collapse;font-size:16px}
+.ptab th,.ptab td{padding:15px 18px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ptab tbody tr:last-child>*{border-bottom:0}
+.ptab thead th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:700}
+.ptab tbody th{text-align:left;font-weight:700;white-space:normal}
+.ptab tbody th small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.ptab td{font-family:"Gilda Display",Georgia,serif;font-size:24px;color:var(--brand)}
+.pn{max-width:60ch;margin:12px auto 0}
+@media(max-width:520px){.ptab th,.ptab td{padding:12px 10px}.ptab td{font-size:20px}}
