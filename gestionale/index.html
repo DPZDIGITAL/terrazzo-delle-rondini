@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestionale Terrazzo delle Rondini</title>
-<meta name="claude:search" content="Gestionale di un bed and breakfast, con dati di esempio: panoramica a widget, calendario delle stanze, prenotazioni per canale, ospiti, messaggi, cose da fare, contabilità ed editor del sito web con anteprima. Verde e crema, con il logo della rondine e un assistente che risponde sulle prenotazioni.">
+<meta name="claude:search" content="Gestionale di un bed and breakfast, con dati di esempio: panoramica a widget, calendario delle stanze, prenotazioni per canale, ospiti, messaggi, cose da fare, contabilità ed editor del sito web con anteprima. In verde salvia e crema, con un modellino 3D della casa che si gira, il menu a tendina, il logo della rondine e un assistente che risponde sulle prenotazioni.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,21 +12,23 @@
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
-<aside id="lato">
-  <a class="logo" href="#panoramica"><img src="img/logo-chiaro.png" alt="Il Terrazzo delle Rondini, B&amp;B Lapedona" width="142" height="131"></a>
-  <nav id="menu" aria-label="Sezioni"></nav>
-  <p class="esempio">Versione di prova: ospiti, prenotazioni e importi sono inventati.</p>
-</aside>
 <div id="corpo">
   <header id="testata">
-    <a class="torna" href="#panoramica" aria-label="Panoramica"><img src="img/rondine.png" alt="" width="34" height="36"></a>
-    <h1 id="titolo">Panoramica</h1>
+    <div class="menuw">
+      <button id="menu-apri" type="button" aria-expanded="false" aria-controls="tendina"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Menu</span><b id="quanti" hidden></b></button>
+      <div id="tendina" inert>
+        <img src="img/logo.png" alt="Il Terrazzo delle Rondini, B&amp;B Lapedona" width="150" height="139">
+        <nav id="menu" aria-label="Sezioni"></nav>
+        <p class="nota">Versione di prova: ospiti, prenotazioni e importi sono inventati.</p>
+      </div>
+    </div>
+    <a class="marchio" href="#panoramica"><img src="img/rondine.png" alt="" width="38" height="40"><span>Il Terrazzo delle Rondini</span></a>
     <label class="cerca"><span class="vh">Cerca un ospite</span><input id="cerca" type="search" placeholder="Cerca un ospite" autocomplete="off"></label>
     <button class="btn" id="nuova" type="button">Nuova<span>&nbsp;prenotazione</span></button>
   </header>
+  <h1 id="titolo">Panoramica</h1>
   <main id="vista" tabindex="-1"></main>
 </div>
-<nav id="sotto" aria-label="Sezioni principali"></nav>
 <button id="rondi-apri" type="button" aria-label="Apri Rondi, l'assistente" aria-expanded="false"><img src="img/rondine.png" alt="" width="32" height="34"></button>
 <section id="rondi" hidden aria-label="Rondi, l'assistente del gestionale">
   <header><img src="img/rondine.png" alt="" width="26" height="28"><div><b>Rondi</b><small>Assistente del gestionale</small></div><button type="button" id="rondi-chiudi" aria-label="Chiudi">✕</button></header>
@@ -36,6 +38,8 @@
 </section>
 <dialog id="finestra" aria-labelledby="f-titolo"></dialog>
 <div id="avviso" role="status"></div>
+<script src="lib/three.min.js"></script>
+<script src="casa3d.js"></script>
 <script src="dati.js"></script>
 <script src="app.js"></script>
 </body>
