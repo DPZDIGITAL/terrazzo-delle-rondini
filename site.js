@@ -1,5 +1,3 @@
-// I link delle email di accesso al gestionale arrivano sulla home: si inoltrano alla pagina giusta
-if (/^#(invite|recovery|confirmation)_token=/.test(location.hash)) location.replace('/gestionale/' + location.hash);
 {
   const $ = i => document.getElementById(i);
 

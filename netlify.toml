@@ -5,6 +5,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Stesso indirizzo del sito, così i cookie di accesso restano suoi e il browser non parla direttamente con Supabase
+[[redirects]]
+  from = "/api/gestionale"
+  to = "https://zpaemtdifpvqjifncfcd.supabase.co/functions/v1/gestionale"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/gestionale/*"
   [headers.values]

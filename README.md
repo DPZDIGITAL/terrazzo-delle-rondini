@@ -2,23 +2,20 @@
 
 Sito web del B&B Il Terrazzo delle Rondini, Via Madonna Manù 51, Lapedona (FM).
 
-Sito statico su Netlify. `npm run build` copia le pagine in `dist` (la cartella pubblicata) e prepara la libreria di accesso del gestionale.
+Sito statico su Netlify. `npm run build` copia le pagine in `dist`, la cartella pubblicata.
 
 ## Gestionale
 
 `gestionale/` è l'app di gestione, all'indirizzo `/gestionale/`. Il codice è pubblico, i dati no: arrivano solo dopo l'accesso.
 
 - `dati.js` regole, prezzi e differenze tra stati; `app.js` schermate; `archivio.js` accesso e salvataggio; `casa3d.js` modellino 3D (con `lib/three.min.js`, licenza MIT); `stile.css` grafica.
-- `netlify/functions/gestionale.mjs` è l'API: verifica la persona con Netlify Identity, controlla ogni campo, rifiuta le doppie prenotazioni e salva su Netlify Blobs a Francoforte, con una copia al giorno per 60 giorni.
-- `netlify/functions/identity.mjs` rifiuta le iscrizioni di chi non è in elenco.
+- `supabase/migrations/` tabelle e funzioni SQL. Lo schema `gestionale` non è esposto, e le funzioni `g_*` le può chiamare solo la Edge Function.
+- `supabase/functions/gestionale/` è l'API: accessi con Supabase Auth, permessi, controllo di ogni campo. Va installata con `verify_jwt` spento, perché verifica da sola la sessione nei cookie. Il sito la raggiunge da `/api/gestionale` (`netlify.toml`).
+- `netlify/functions/battito.mjs` fa una lettura ogni 4 ore, perché il piano gratuito di Supabase mette in pausa i progetti fermi.
 - Con `<body data-prova>` l'app usa dati inventati, tenuti solo nel browser, senza accesso.
 
-### Per accenderlo su Netlify
-
-1. Variabile `GESTIONALE_UTENTI`, ambito Functions: `email=Alex, email=Graziella`. Se manca non entra nessuno. Le email non vanno scritte in questo repository, che è pubblico.
-2. Project configuration, Identity: attivare e impostare la registrazione su **Invite only**. Se è aperta, l'API resta chiusa.
-3. Invitare le due persone da Identity: ognuna sceglie la propria password dal link ricevuto.
+Gli utenti si gestiscono dalla sezione Utenti con link personali. Il primo amministratore si crea dal database con `g_persona_nuova` e `g_link`. Le email non vanno scritte in questo repository, che è pubblico.
 
 ### Prove
 
-`npm test` controlla l'API. `npm run build && npm run prova` apre tutto in locale con persone inventate.
+Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e database. `npm run build && npm run prova` apre tutto in locale con persone inventate.

@@ -1,0 +1,27 @@
+// Edge Function del gestionale, a Francoforte accanto ai dati. Il sito la raggiunge da /api/gestionale (vedi netlify.toml).
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import { crea } from './servizio.mjs';
+
+const url = Deno.env.get('SUPABASE_URL')!;
+const chiave = (nuove: string, vecchia: string) => { try { const k = JSON.parse(Deno.env.get(nuove) ?? '{}').default; if (k) return k; } catch { /* si usa la chiave precedente */ } return Deno.env.get(vecchia)!; };
+const segreta = chiave('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), pubblica = chiave('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+const opzioni = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const capo = createClient(url, segreta, opzioni), nuovo = () => createClient(url, pubblica, opzioni);
+
+// deno-lint-ignore no-explicit-any
+const sessione = (d: any) => d.session && { accesso: d.session.access_token, rinnovo: d.session.refresh_token, utente: d.session.user.id };
+// deno-lint-ignore no-explicit-any
+const oNulla = (e: any) => { if (e && (!e.status || e.status === 429 || e.status >= 500)) throw e; };
+
+const accessi = {
+  async entra(email: string, password: string) { const { data, error } = await nuovo().auth.signInWithPassword({ email, password }); oNulla(error); return error ? null : sessione(data); },
+  async rinnova(refresh_token: string) { const { data, error } = await nuovo().auth.refreshSession({ refresh_token }); oNulla(error); return error ? null : sessione(data); },
+  async chi(accesso: string) { const { data, error } = await nuovo().auth.getUser(accesso); oNulla(error); return error ? null : data.user.id; },
+  async crea(email: string, password: string) { const { data, error } = await capo.auth.admin.createUser({ email, password, email_confirm: true }); if (error) throw error; return data.user.id; },
+  async cambia(id: string, password: string) { const { error } = await capo.auth.admin.updateUserById(id, { password, email_confirm: true }); if (error) throw error; },
+  async esci(accesso: string, quali: 'global' | 'local' | 'others' = 'local') { const { error } = await capo.auth.admin.signOut(accesso, quali); if (error) throw error; },
+  async elimina(id: string) { const { error } = await capo.auth.admin.deleteUser(id); if (error) throw error; }
+};
+const db = async (nome: string, dati: Record<string, unknown>) => { const { data, error } = await capo.rpc(nome, dati); if (error) throw error; return data; };
+
+Deno.serve(crea({ accessi, db, origini: /^https:\/\/(deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app$/ }));

@@ -180,5 +180,6 @@ dialog[open]{animation:nasce .28s cubic-bezier(.2,.9,.3,1.1)}#rondi{transform-or
 /* Entrata con password: finché non si entra la pagina resta vuota */
 body:not([data-prova]):not(.dentro)>:is(#corpo,#rondi-apri){display:none}body:not([data-prova]) .solo-prova{display:none}
 #ingresso{width:min(420px,calc(100vw - 24px));padding:30px 26px;text-align:center}#ingresso::backdrop{background:var(--verde)}#ingresso form{display:grid;gap:14px;margin:16px 0 14px;text-align:left}#ingresso img{display:block;margin:0 auto 10px;background:light-dark(transparent,#f7f4ee);border-radius:14px}
-#in-esito,#cp-esito{color:var(--male);margin:0}#in-esito:empty,#cp-esito:empty{display:none}
+#in-esito,#cp-esito,#u-esito{color:var(--male);margin:0}#in-esito:empty,#cp-esito:empty,#u-esito:empty{display:none}
 #rete{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;margin:0;padding:10px 16px;border-radius:12px;background:var(--male);color:var(--card);font-weight:600;width:max-content;max-width:calc(100vw - 24px)}#rete[hidden]{display:none}
+#un,#um,#cp{display:grid;gap:14px}#utenti .stanza>div{flex:1;min-width:0;overflow-wrap:anywhere}#utenti .stanza{flex-wrap:wrap}

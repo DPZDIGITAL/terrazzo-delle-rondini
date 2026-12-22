@@ -10,12 +10,11 @@ const giorno = (x, nome) => typeof x === 'string' && /^20\d\d-\d\d-\d\d$/.test(x
 const oggetto = (x, nome) => x && typeof x === 'object' && !Array.isArray(x) ? x : no(`Dati non validi: ${nome}`);
 export const idValido = x => typeof x === 'string' && /^x[a-z0-9]{4,40}$/.test(x);
 
-export const STANZE = { app: ['nido', 'volo'], due: ['nido', 'volo'], nido: ['nido'], volo: ['volo'] };
 const MAX = { app: 8, due: 6, nido: 4, volo: 2 }, CANALI = ['sito', 'booking', 'airbnb', 'telefono'];
 const CATEGORIE = ['Pulizie e lavanderia', 'Utenze', 'Manutenzione', 'Spesa per gli ospiti', 'Tasse e commercialista', 'Altro'];
 const WIDGET = ['oggi', 'richieste', 'giorni', 'fare', 'incassi', 'canali', 'stanze', 'arrivi', 'posta', 'obblighi'];
 
-export const VOCI = {
+const VOCI = {
   pren(x) {
     const stato = uno(x.stato, ['richiesta', 'confermata', 'annullata', 'chiuso'], 'stato'), chiuso = stato === 'chiuso', sol = uno(x.sol, Object.keys(MAX), 'soluzione');
     const b = {
@@ -25,7 +24,7 @@ export const VOCI = {
     };
     return b.al > b.dal ? b : no('La partenza deve essere dopo l\'arrivo');
   },
-  fare: x => ({ id: x.id, testo: testo(x.testo, 300, 'cosa da fare').trim() || no('Manca il testo'), chi: uno(x.chi ?? '', ['Alex', 'Graziella', ''], 'chi'), quando: giorno(x.quando, 'quando'), fatto: x.fatto === true, ...(idValido(x.pren) && { pren: x.pren }), ...(['schedina', 'istat'].includes(x.tipo) && { tipo: x.tipo }) }),
+  fare: x => ({ id: x.id, testo: testo(x.testo, 300, 'cosa da fare').trim() || no('Manca il testo'), chi: testo(x.chi ?? '', 60, 'chi'), quando: giorno(x.quando, 'quando'), fatto: x.fatto === true, ...(idValido(x.pren) && { pren: x.pren }), ...(['schedina', 'istat'].includes(x.tipo) && { tipo: x.tipo }) }),
   spese: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, CATEGORIE, 'categoria'), desc: testo(x.desc, 200, 'descrizione').trim() || no('Manca la descrizione'), importo: numero(x.importo, 0.01, 1e6, 'importo') })
 };
 
@@ -40,35 +39,31 @@ const SITO = {
   prezzi: x => Object.fromEntries(['c2', 'c3', 'c4', 'app'].map(k => [k, Array.isArray(oggetto(x, 'prezzi')[k]) && x[k].length === 3 ? x[k].map(n => numero(n, 0, 10000, 'prezzo')) : no('Prezzi non validi')])),
   rondi: x => Array.isArray(x) && x.length <= 80 ? x.map(r => ({ q: testo(oggetto(r, 'domanda').q, 300, 'domanda'), a: testo(r.a, 2000, 'risposta') })) : no('Risposte non valide')
 };
-export const SEZIONI = {
+const SEZIONI = {
   sito: SITO,
   imp: { comm: x => Object.fromEntries(CANALI.map(c => [c, numero(oggetto(x, 'commissioni')[c], 0, 50, 'commissione')])) },
   stato: Object.fromEntries(['nido', 'volo'].map(s => [s, x => uno(x, ['ok', 'pulire'], 'stanza')]))
 };
-export const widget = x => x === null ? null : Array.isArray(x) && x.length <= WIDGET.length ? x.map(w => ({ id: uno(oggetto(w, 'widget').id, WIDGET, 'widget'), l: uno(w.l, [4, 6, 8, 12], 'larghezza'), on: w.on === true })) : no('Widget non validi');
+const widget = x => x === null ? null : Array.isArray(x) && x.length <= WIDGET.length ? x.map(w => ({ id: uno(oggetto(w, 'widget').id, WIDGET, 'widget'), l: uno(w.l, [4, 6, 8, 12], 'larghezza'), on: w.on === true })) : no('Widget non validi');
 
-export const iniziale = () => ({ v: 1, pren: [], fare: [], spese: [], sito: {}, imp: {}, stato: {}, utenti: {} });
-
-// Applica le modifiche di una persona all'archivio e restituisce il nuovo stato, oppure rifiuta tutto.
-export function applica(prima, m, email) {
-  oggetto(m, 'modifiche'); const s = structuredClone(prima), toccate = [];
-  for (const k in m) if (!VOCI[k] && !SEZIONI[k] && k !== 'widget') no('Modifica non prevista');
-  for (const k in VOCI) {
-    if (m[k] === undefined) continue; const righe = Object.entries(oggetto(m[k], k)); if (righe.length > 500) no('Troppe modifiche insieme');
-    const mappa = new Map(s[k].map(x => [x.id, x]));
-    for (const [id, x] of righe) {
-      if (!idValido(id)) no('Codice non valido');
-      if (x === null) mappa.delete(id); else { const y = VOCI[k]({ ...oggetto(x, k), id }); mappa.set(id, y); if (k === 'pren') toccate.push(y); }
-    }
-    s[k] = [...mappa.values()];
+// Restituisce le modifiche ripulite, pronte per il database, oppure rifiuta tutto.
+export function convalida(m) {
+  oggetto(m, 'modifiche'); const r = {};
+  for (const k of Object.keys(m)) if (!Object.hasOwn(VOCI, k) && !Object.hasOwn(SEZIONI, k) && k !== 'widget') no('Modifica non prevista');
+  for (const k in VOCI) if (m[k] !== undefined) {
+    const righe = Object.entries(oggetto(m[k], k)); if (righe.length > 500) no('Troppe modifiche insieme'); r[k] = {};
+    for (const [id, x] of righe) { if (!idValido(id)) no('Codice non valido'); if (x === null) r[k][id] = null; else { const { id: _, ...y } = VOCI[k]({ ...oggetto(x, k), id }); r[k][id] = y; } }
   }
-  for (const k in SEZIONI) if (m[k] !== undefined) for (const [c, x] of Object.entries(oggetto(m[k], k))) { if (!Object.hasOwn(SEZIONI[k], c)) no('Modifica non prevista'); s[k][c] = SEZIONI[k][c](x); }
-  if (m.widget !== undefined) s.utenti[email] = { widget: widget(m.widget) };
-  // L'appartamento e le due stanze sono gli stessi spazi: due soggiorni confermati non possono sovrapporsi.
-  const occupa = b => b.stato === 'confermata' || b.stato === 'chiuso';
-  for (const b of toccate.filter(occupa)) {
-    const c = s.pren.find(x => x.id !== b.id && occupa(x) && x.dal < b.al && x.al > b.dal && STANZE[x.sol].some(r => STANZE[b.sol].includes(r)));
-    if (c) throw new Rifiuto(409, `Date già occupate da ${c.nome}`);
-  }
-  return s;
+  for (const k in SEZIONI) if (m[k] !== undefined) { r[k] = {}; for (const [c, x] of Object.entries(oggetto(m[k], k))) { if (!Object.hasOwn(SEZIONI[k], c)) no('Modifica non prevista'); r[k][c] = SEZIONI[k][c](x); } }
+  if (m.widget !== undefined) r.widget = widget(m.widget);
+  return r;
 }
+
+export const RUOLI = ['amministratore', 'collaboratore'];
+export const persona = x => {
+  const nome = testo(x.nome, 60, 'nome').trim() || no('Manca il nome'), email = testo(x.email ?? '', 200, 'email').trim().toLowerCase();
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) no('Email non valida');
+  return { nome, email, ruolo: uno(x.ruolo, RUOLI, 'ruolo') };
+};
+export const password = x => typeof x === 'string' && x.length >= 12 && new TextEncoder().encode(x).length <= 72 ? x : no('La password deve avere almeno 12 caratteri, e non più di 72.');
+export const uuid = x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x) ? x : no('Persona non valida');

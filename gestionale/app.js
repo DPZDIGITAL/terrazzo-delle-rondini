@@ -13,11 +13,14 @@ const TRATTI = {
   fare: '<path d="m4 6 1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6.500h8M12 13.500h8M12 20.500h8"/>',
   conti: '<path d="M4 21V11M10 21V4M16 21v-7M21 21H3"/>',
   sito: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9S15 18 12 21c-3-3-3.500-6-3.500-9S9 6 12 3"/>',
+  utenti: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.500 4-6.500 8-6.500s7.200 2 8 6.500"/>',
   impostazioni: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',
   altro: '<path d="M4 7h16M4 12h16M4 17h16"/>'
 };
 const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRATTI[n]}</svg>`;
-const SEZIONI = [['panoramica', 'Panoramica'], ['calendario', 'Calendario'], ['prenotazioni', 'Prenotazioni'], ['ospiti', 'Ospiti'], ['messaggi', 'Messaggi'], ['fare', 'Cose da fare'], ['conti', 'Contabilità'], ['sito', 'Sito web'], ['impostazioni', 'Impostazioni']];
+const SEZIONI = [['panoramica', 'Panoramica'], ['calendario', 'Calendario'], ['prenotazioni', 'Prenotazioni'], ['ospiti', 'Ospiti'], ['messaggi', 'Messaggi'], ['fare', 'Cose da fare'], ['conti', 'Contabilità'], ['sito', 'Sito web'], ['utenti', 'Utenti'], ['impostazioni', 'Impostazioni']];
+const GENTE = () => PROVA ? ['Alex', 'Graziella'] : Archivio.gente();
+const capo = () => PROVA || Archivio.utente()?.ruolo === 'amministratore';
 const punto = c => c ? `<span class="can"><i style="background:${CANALI[c].col}"></i>${CANALI[c].nome}</span>` : '';
 const stato = b => { const s = situazione(b); return `<span class="stato s-${{ 'Da confermare': 'attesa', 'In casa': 'casa', Confermata: 'ok', Conclusa: 'fine', Annullata: 'no', Chiuso: 'fine' }[s]}">${s}</span>`; };
 const cerca = id => S.pren.find(b => b.id === id);
@@ -170,8 +173,8 @@ const cosa = f => `<div class="cosa${f.fatto ? ' ok' : ''}"><button class="spunt
 function fare() {
   const T = oggi(), l = S.fare.filter(f => !v.chi || f.chi === v.chi).sort((a, b) => a.quando < b.quando ? -1 : 1), a = l.filter(f => !f.fatto);
   const col = [['Oggi e in ritardo', 'oro', a.filter(f => f.quando <= T)], ['Prossimi 7 giorni', 'cielo', a.filter(f => f.quando > T && f.quando <= piu(T, 7))], ['Più avanti', 'salvia', a.filter(f => f.quando > piu(T, 7))], ['Fatte', '', l.filter(f => f.fatto).reverse().slice(0, 8)]];
-  return `<form class="w agg" id="agg"><label class="c lungo" for="t-testo"><span>Cosa c'è da fare</span><input id="t-testo" required placeholder="Per esempio: cambiare la lampadina in terrazzo"></label>${campo('t-quando', 'Quando', T, 'date', 'required')}<label class="c" for="t-chi"><span>Chi</span>${sel('t-chi', [['Alex', 'Alex'], ['Graziella', 'Graziella'], ['', 'Chiunque']], 'Alex')}</label><button class="btn" type="submit">Aggiungi</button></form>
-  <div class="barraf"><div class="chips">${[['', 'Tutti'], ['Alex', 'Alex'], ['Graziella', 'Graziella']].map(([k, n]) => `<button class="chip" aria-pressed="${v.chi === k}" data-a="chi" data-k="${k}">${n}</button>`).join('')}</div><span class="nota">Pulizie, preparazione e documenti si aggiungono da soli quando confermi una prenotazione.</span></div>
+  return `<form class="w agg" id="agg"><label class="c lungo" for="t-testo"><span>Cosa c'è da fare</span><input id="t-testo" required placeholder="Per esempio: cambiare la lampadina in terrazzo"></label>${campo('t-quando', 'Quando', T, 'date', 'required')}<label class="c" for="t-chi"><span>Chi</span>${sel('t-chi', [...GENTE().map(n => [n, n]), ['', 'Chiunque']], PROVA ? 'Alex' : Archivio.utente().nome)}</label><button class="btn" type="submit">Aggiungi</button></form>
+  <div class="barraf"><div class="chips">${[['', 'Tutti'], ...GENTE().map(n => [n, n])].map(([k, n]) => `<button class="chip" aria-pressed="${v.chi === k}" data-a="chi" data-k="${k}">${n}</button>`).join('')}</div><span class="nota">Pulizie, preparazione e documenti si aggiungono da soli quando confermi una prenotazione.</span></div>
   <div class="griglia">${col.map(([n, c, x]) => `<section class="w l6 ${c}"><h2>${n}${n === 'Fatte' ? '' : ` (${x.length})`}</h2>${x.map(cosa).join('') || '<p class="vuoto">Niente qui.</p>'}</section>`).join('')}</div>`;
 }
 
@@ -213,9 +216,28 @@ const sito = () => `<section class="w salvia barrasito" id="barrasito">${barraSi
 /* ---------- Impostazioni ---------- */
 const COLLEG = [['Email del B&B', 'Per leggere e rispondere agli ospiti da qui'], ['Calendario di Airbnb', 'Le date occupate si aggiornano da sole'], ['Calendario di Booking', 'Le date occupate si aggiornano da sole'], ['Google Calendar', 'Arrivi e pulizie sul telefono di Alex e Graziella'], ['Modulo del sito', 'Le richieste entrano da sole tra quelle da confermare']];
 const impostazioni = () => `<div class="griglia"><section class="w l7"><h2>Collegamenti</h2>${COLLEG.map(([n, t]) => `<div class="stanza"><div><b>${n}</b><small>${t}</small></div><span class="stato s-attesa">Da collegare</span></div>`).join('')}</section>
-  <section class="w l5 cielo"><h2>Chi entra</h2>${['Alex', 'Graziella'].map(n => `<div class="stanza"><div><b>${n}</b><small>Vede e modifica tutto</small></div></div>`).join('')}${PROVA ? '<p>Nella versione vera si entra con email e password, perché ci saranno i dati degli ospiti.</p>' : `<p>Accesso di <b>${e(Archivio.utente().nome)}</b>, ${e(Archivio.utente().email)}.</p><div class="barraf"><button class="btn g" data-a="password">Cambia password</button><button class="btn" data-a="esci">Esci</button></div>`}</section>
+  <section class="w l5 cielo"><h2>Il tuo accesso</h2>${PROVA ? '<p>Nella versione vera si entra con email e password, perché ci saranno i dati degli ospiti.</p>' : `<p><b>${e(Archivio.utente().nome)}</b><br>${e(Archivio.utente().email)}</p><div class="barraf"><button class="btn g" data-a="password">Cambia password</button><button class="btn" data-a="esci">Esci</button></div>`}${capo() ? '<p><a href="#utenti">Gestisci chi può entrare</a></p>' : ''}</section>
   <section class="w l7"><h2>Commissioni dei canali</h2><p>Servono a calcolare quanto resta. Controllate quelle di Booking nel vostro contratto.</p><div class="riga4">${Object.entries(CANALI).map(([k, c]) => campo(`i-${k}`, `${c.nome}, %`, S.imp.comm[k], 'number', `min="0" max="50" step="0.1" data-comm="${k}"`)).join('')}</div></section>
   ${PROVA ? '<section class="w l5"><h2>Dati di esempio</h2><p>Tutto quello che provi resta solo in questo browser.</p><button class="btn g" data-a="azzera">Rimetti gli esempi iniziali</button></section>' : '<section class="w l5"><h2>Copia dei dati</h2><p>Ogni giorno in cui cambi qualcosa si conserva una copia, per 60 giorni. Puoi anche scaricarne una tu: contiene i dati degli ospiti, tienila al sicuro.</p><button class="btn g" data-a="scarica">Scarica una copia</button></section>'}</div>`;
+
+/* ---------- Utenti ---------- */
+const RUOLI = { amministratore: ['Amministratore', 'Vede e modifica tutto, e decide chi entra'], collaboratore: ['Collaboratore', 'Vede e modifica tutto, tranne gli utenti'] };
+const quando = t => { const d = new Date(t); return `${d.getDate()} ${MESI[d.getMonth()]}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let persone = PROVA ? [{ id: 'a', nome: 'Alex', email: 'alex@esempio.it', ruolo: 'amministratore', attiva: true, entrata: true, ultimo: Date.now() - 6e5, io: true }, { id: 'g', nome: 'Graziella', email: 'graziella@esempio.it', ruolo: 'amministratore', attiva: true, entrata: true, ultimo: Date.now() - 864e5 }] : null;
+const vociUtenti = () => persone ? persone.map(p => `<div class="stanza"><div><b>${e(p.nome)}${p.io ? ' (tu)' : ''}</b><small>${e(p.email)}</small><small>${RUOLI[p.ruolo][0]}, ${!p.entrata ? p.link ? `invito valido fino al ${quando(p.link)}` : 'invito scaduto' : p.ultimo ? `ultimo accesso ${quando(p.ultimo)}` : 'nessun accesso finora'}</small></div><span class="stato s-${!p.attiva ? 'no' : p.entrata ? 'ok' : 'attesa'}">${!p.attiva ? 'Sospeso' : p.entrata ? 'Attivo' : 'Invitato'}</span><button class="btn g" data-a="u-apri" data-id="${p.id}" aria-label="Gestisci ${e(p.nome)}">Gestisci</button></div>`).join('') : '<p class="vuoto">Carico gli utenti…</p>';
+function utenti() {
+  if (!capo()) return '<section class="w"><p class="vuoto">Solo chi amministra può gestire gli utenti.</p></section>';
+  if (!PROVA) Archivio.chiedi({ azione: 'persone' }).then(r => { persone = r.persone; if ($('utenti')) $('utenti').innerHTML = vociUtenti(); }, err => { if ($('utenti') && !persone) $('utenti').innerHTML = `<p class="vuoto">${e(err.message)}</p>`; });
+  return `<div class="barraf fine"><button class="btn" data-a="u-nuovo">Aggiungi una persona</button></div><div class="griglia"><section class="w l8"><h2>Chi può entrare</h2><div id="utenti">${vociUtenti()}</div></section>
+  <section class="w l4 salvia"><h2>Come funziona</h2><p>Aggiungi una persona e mandale il link personale, per esempio su WhatsApp. Con quel link sceglie la sua password.</p><p>L'invito vale 7 giorni e si usa una volta sola. Chi lo riceve entra al posto suo, quindi mandalo solo alla persona giusta.</p><p>Se qualcuno dimentica la password, apri Gestisci e crea un nuovo link.</p></section></div>`;
+}
+const ruoli = val => `<label class="c" for="u-ruolo"><span>Ruolo</span>${sel('u-ruolo', Object.entries(RUOLI).map(([k, [n, t]]) => [k, `${n}: ${t.toLowerCase()}`]), val)}</label>`;
+const linkPronto = (nome, r) => apriF(`${testaF(`Link per ${nome}`)}<p>Mandalo solo a ${e(nome)}. Vale fino al ${quando(r.scade)} e si usa una volta sola. Dopo che chiudi questa finestra non si può rivedere, ma puoi crearne un altro.</p><label class="c" for="u-link"><span>Link personale</span><input id="u-link" readonly value="${e(location.origin + r.link)}"></label><footer><button class="btn g" data-a="via">Chiudi</button><button class="btn" data-a="u-copia">Copia il link</button></footer>`);
+async function utente(azione, bene) {
+  if (PROVA) { chiudiF(); return avviso('Nella versione di prova gli utenti non si cambiano'); }
+  const tasti = $('finestra').querySelectorAll('button'); tasti.forEach(b => b.disabled = true);
+  try { const r = await Archivio.chiedi(azione); persone = r.persone; if ($('utenti')) $('utenti').innerHTML = vociUtenti(); bene(r); } catch (err) { if ($('u-esito')) $('u-esito').textContent = err.message; else avviso(err.message); tasti.forEach(b => b.disabled = false); }
+}
 
 /* ---------- Finestre ---------- */
 const apriF = h => { $('finestra').innerHTML = h; if (!$('finestra').open) $('finestra').showModal(); };
@@ -294,8 +316,18 @@ const AZIONI = {
   azzera: () => muta('Esempi rimessi', datiEsempio),
   indietro() { if (avviso.prima) { S = unisci(S, avviso.prima); avviso.prima = null; salva(); disegna(); } $('avviso').className = ''; },
   idea: d => chiedi(d.t), esci: () => Archivio.esci(),
+  'u-nuovo': () => apriF(`${testaF('Aggiungi una persona')}<form id="un">${campo('u-nome', 'Nome', '', 'text', 'required maxlength="60" autocomplete="off"')}${campo('u-email', 'Email', '', 'email', 'required autocomplete="off"')}${ruoli('collaboratore')}<p id="u-esito" role="alert"></p><footer><button class="btn">Crea il link di invito</button></footer></form>`),
+  'u-apri'(d) {
+    const p = persone.find(x => x.id === d.id); if (!p) return; const t = (a, n) => `<button class="btn g" type="button" data-a="${a}" data-id="${p.id}">${n}</button>`;
+    apriF(`${testaF(p.nome)}<p>${e(p.email)}</p><form id="um" data-id="${p.id}">${campo('u-nome', 'Nome', p.nome, 'text', 'required maxlength="60"')}${p.io ? '' : ruoli(p.ruolo)}<p id="u-esito" role="alert"></p><footer>${p.io ? '' : `${t('u-via', 'Elimina')}${t('u-ferma', p.attiva ? 'Sospendi' : 'Riattiva')}${p.attiva ? t('u-link', p.entrata ? 'Nuova password' : 'Nuovo invito') : ''}`}<button class="btn">Salva</button></footer></form>`);
+  },
+  'u-ferma'(d) { const p = persone.find(x => x.id === d.id); utente({ azione: 'persona-cambia', id: p.id, nome: p.nome, ruolo: p.ruolo, attiva: !p.attiva }, () => { chiudiF(); avviso(p.attiva ? `${p.nome} non può più entrare` : `${p.nome} può di nuovo entrare`); }); },
+  'u-link'(d) { const p = persone.find(x => x.id === d.id); utente({ azione: 'persona-link', id: p.id }, r => linkPronto(p.nome, r)); },
+  'u-via'(d) { const p = persone.find(x => x.id === d.id); apriF(`${testaF(`Eliminare ${p.nome}?`)}<p>Non potrà più entrare. Prenotazioni e cose da fare restano.</p><p id="u-esito" role="alert"></p><footer><button class="btn g" data-a="via">Annulla</button><button class="btn" data-a="u-viasi" data-id="${p.id}">Elimina</button></footer>`); },
+  'u-viasi': d => utente({ azione: 'persona-elimina', id: d.id }, () => { chiudiF(); avviso('Persona eliminata'); }),
+  async 'u-copia'() { try { await navigator.clipboard.writeText($('u-link').value); avviso('Link copiato'); } catch { $('u-link').select(); } },
   scarica() { const { widget, grafica, online, posta, ...dati } = S, a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' })); a.download = `gestionale-${oggi()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
-  password: () => apriF(`${testaF('Cambia password')}<form id="cp">${campo('cp-1', 'Nuova password, almeno 12 caratteri', '', 'password', 'required minlength="12" autocomplete="new-password"')}${campo('cp-2', 'Ripeti la password', '', 'password', 'required minlength="12" autocomplete="new-password"')}<p id="cp-esito" role="alert"></p><footer><button class="btn">Salva password</button></footer></form>`)
+  password: () => apriF(`${testaF('Cambia password')}<form id="cp">${campo('cp-0', 'Password attuale', '', 'password', 'required autocomplete="current-password"')}${campo('cp-1', 'Nuova password, almeno 12 caratteri', '', 'password', 'required minlength="12" autocomplete="new-password"')}${campo('cp-2', 'Ripeti la password', '', 'password', 'required minlength="12" autocomplete="new-password"')}<p id="cp-esito" role="alert"></p><footer><button class="btn">Salva password</button></footer></form>`)
 };
 // Le azioni su una voce che l'altra persona ha appena eliminato non fanno nulla
 const DIPENDE = { apri: 'pren', modifica: 'pren', conferma: 'pren', annulla: 'pren', saldo: 'pren', schedina: 'pren', fatto: 'fare' };
@@ -304,9 +336,11 @@ document.addEventListener('submit', ev => {
   ev.preventDefault(); const f = ev.target.id;
   if (f === 'agg') muta('Aggiunta', () => S.fare.push({ id: nid(), testo: $('t-testo').value.trim(), quando: $('t-quando').value, chi: $('t-chi').value, fatto: false }));
   if (f === 'sp') { const x = { id: nid(), desc: $('p-desc').value.trim(), importo: +$('p-imp').value, data: $('p-data').value, cat: $('p-cat').value }; chiudiF(); muta('Spesa salvata', () => S.spese.push(x)); }
+  if (f === 'un') { const nome = $('u-nome').value.trim(); utente({ azione: 'persona-nuova', nome, email: $('u-email').value, ruolo: $('u-ruolo').value }, r => linkPronto(nome, r)); }
+  if (f === 'um') { const p = persone.find(x => x.id === ev.target.dataset.id); utente({ azione: 'persona-cambia', id: p.id, nome: $('u-nome').value, ruolo: $('u-ruolo')?.value ?? p.ruolo, attiva: p.attiva }, () => { chiudiF(); avviso('Salvato'); }); }
   if (f === 'cp') {
     const p = $('cp-1').value, es = $('cp-esito'); if (p !== $('cp-2').value) { es.textContent = 'Le due password sono diverse.'; return; }
-    Archivio.cambiaPassword(p).then(() => { chiudiF(); avviso('Password cambiata'); }, () => { if ($('cp-esito')) $('cp-esito').textContent = 'Non riesco a cambiarla: riprova, magari con una password diversa.'; });
+    Archivio.chiedi({ azione: 'password', attuale: $('cp-0').value, nuova: p }).then(() => { chiudiF(); avviso('Password cambiata'); }, err => { if ($('cp-esito')) $('cp-esito').textContent = err.message; });
   }
   if (f === 'chiu') {
     const dal = $('k-dal').value, al = $('k-al').value, k = $('k-sol').value, c = al > dal ? conflitti(k, dal, al) : [];
@@ -352,7 +386,7 @@ const STRUM = [
   { name: 'disponibilita', description: 'Dice quali soluzioni sono libere in un periodo e il prezzo totale.', inputSchema: { type: 'object', properties: { arrivo: { type: 'string' }, partenza: { type: 'string' }, ospiti: { type: 'number' } }, required: ['arrivo', 'partenza', 'ospiti'] }, execute: i => { data(i.arrivo); data(i.partenza); if (i.partenza <= i.arrivo) throw new Error('La partenza deve essere dopo l\'arrivo'); return Object.entries(SOLUZIONI).filter(([, s]) => s.max >= i.ospiti).map(([k, s]) => ({ soluzione: s.nome, libera: !conflitti(k, i.arrivo, i.partenza).length, totale: prezzoTotale(k, i.ospiti, i.arrivo, i.partenza) })); } },
   { name: 'conti', description: 'Entrate, commissioni, spese e resto di un anno o di un mese (1-12).', inputSchema: { type: 'object', properties: { anno: { type: 'number' }, mese: { type: 'number' } }, required: ['anno'] }, execute: i => { const { pr, sp, ...c } = conti(i.anno, i.mese ? i.mese - 1 : null); return { ...c, prenotazioni: pr.length }; } },
   { name: 'cose_da_fare', description: 'Elenco delle cose ancora da fare.', inputSchema: { type: 'object', properties: {} }, execute: () => S.fare.filter(f => !f.fatto).map(({ testo, chi, quando }) => ({ testo, chi, quando })) },
-  { name: 'aggiungi_cosa_da_fare', description: 'Aggiunge un promemoria. Solo se la persona lo chiede.', inputSchema: { type: 'object', properties: { testo: { type: 'string' }, quando: { type: 'string' }, chi: { type: 'string', enum: ['Alex', 'Graziella', ''] } }, required: ['testo', 'quando'] }, execute: i => { data(i.quando); muta('Rondi ha aggiunto una cosa da fare', () => S.fare.push({ id: nid(), testo: String(i.testo), quando: i.quando, chi: i.chi || '', fatto: false })); return 'fatto'; } },
+  { name: 'aggiungi_cosa_da_fare', description: 'Aggiunge un promemoria. Solo se la persona lo chiede.', inputSchema: { type: 'object', properties: { testo: { type: 'string' }, quando: { type: 'string' }, chi: { type: 'string', description: 'nome di chi se ne occupa, vuoto se chiunque' } }, required: ['testo', 'quando'] }, execute: i => { data(i.quando); muta('Rondi ha aggiunto una cosa da fare', () => S.fare.push({ id: nid(), testo: String(i.testo), quando: i.quando, chi: GENTE().includes(i.chi) ? i.chi : '', fatto: false })); return 'fatto'; } },
   { name: 'prepara_prenotazione', description: 'Apre il modulo di nuova prenotazione già compilato. La persona controlla e salva.', inputSchema: { type: 'object', properties: { soluzione: { type: 'string', enum: ['app', 'nido', 'volo', 'due'] }, arrivo: { type: 'string' }, partenza: { type: 'string' }, ospiti: { type: 'number' }, nome: { type: 'string' } }, required: ['soluzione', 'arrivo', 'partenza', 'ospiti'] }, execute: i => { if (!SOLUZIONI[i.soluzione]) throw new Error('Soluzione non valida'); modulo(null, { sol: i.soluzione, dal: data(i.arrivo), al: data(i.partenza), osp: i.ospiti }); if (i.nome) $('m-nome').value = i.nome; return 'modulo aperto, da salvare a mano'; } },
   { name: 'apri_sezione', description: 'Apre una sezione del gestionale.', inputSchema: { type: 'object', properties: { sezione: { type: 'string', enum: SEZIONI.map(s => s[0]) } }, required: ['sezione'] }, execute: i => { if (!VISTE[i.sezione]) throw new Error('Sezione non valida'); location.hash = i.sezione; return 'aperta'; } }
 ];
@@ -422,13 +456,13 @@ document.addEventListener('click', ev => { if (!ev.target.closest('.menuw') || e
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('tendina').classList.contains('aperta')) { tendina(false); $('menu-apri').focus(); } });
 
 /* ---------- Avvio ---------- */
-const VISTE = { panoramica, calendario, prenotazioni, ospiti, messaggi, fare, conti: contab, sito, impostazioni };
+const VISTE = { panoramica, calendario, prenotazioni, ospiti, messaggi, fare, conti: contab, sito, utenti, impostazioni };
 let dove;
 function disegna() {
   const k = VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'panoramica', nuova = k !== dove; dove = k;
   const attesa = S.pren.filter(b => b.stato === 'richiesta').length, letti = S.posta.filter(c => !c.letto).length, n = { prenotazioni: attesa, messaggi: letti, fare: S.fare.filter(f => !f.fatto && f.quando <= oggi()).length };
   const voce = ([s, t]) => `<a href="#${s}" ${s === k ? 'aria-current="page"' : ''}>${ico(s)}<span>${t}</span>${n[s] ? `<b>${n[s]}</b>` : ''}</a>`;
-  $('menu').innerHTML = SEZIONI.map(voce).join(''); const tot = Object.values(n).reduce((a, b) => a + b, 0); $('quanti').textContent = tot || ''; $('quanti').hidden = !tot;
+  $('menu').innerHTML = SEZIONI.filter(([s]) => s !== 'utenti' || capo()).map(voce).join(''); const tot = Object.values(n).reduce((a, b) => a + b, 0); $('quanti').textContent = tot || ''; $('quanti').hidden = !tot;
   $('titolo').textContent = SEZIONI.find(s => s[0] === k)[1];
   const f = document.activeElement?.dataset, chiave = f?.a && V.contains(document.activeElement) ? `[data-a="${f.a}"]${['id', 'k', 'w', 'g', 's', 'n', 'i'].filter(x => f[x]).map(x => `[data-${x}="${CSS.escape(f[x])}"]`).join('')}` : '';
   V.className = nuova ? 'entra' : ''; V.innerHTML = VISTE[k](); if (chiave) V.querySelector(chiave)?.focus({ preventScroll: true });
