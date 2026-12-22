@@ -65,6 +65,45 @@
     const set = (id, v) => { if (!v) return; const el = $(id); if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v)) el.value = v; };
     set('b-sol', q.get('s')); set('b-arr', q.get('arr')); set('b-par', q.get('par')); set('b-osp', q.get('osp'));
     if ($('b-arr').value) $('b-par').min = $('b-arr').value;
+    // price per night for the chosen dates, solution and guests (no stay total, as Alex asked)
+    const SEASON = m => (m === 7 || m === 8) ? 2 : (m === 6 || m === 9) ? 1 : 0;
+    const SNAME = ['bassa stagione', 'media stagione', 'alta stagione'];
+    const ROOM = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, APT = [90, 120, 160];
+    const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    const nightly = (sol, g, k) => {
+      if (/^Appartamento/.test(sol)) return g > 8 ? null : APT[k];
+      if (/Nido/.test(sol)) return g > 4 ? null : ROOM[Math.max(2, g)][k];
+      if (/Volo/.test(sol)) return g > 2 ? null : ROOM[2][k];
+      if (/entrambe/.test(sol)) return g > 6 ? null : ROOM[2][k] + ROOM[Math.max(2, g - 2)][k];
+      return null;
+    };
+    const limit = sol => /^Appartamento/.test(sol) ? 8 : /Nido/.test(sol) ? 4 : /Volo/.test(sol) ? 2 : 6;
+    const showPrice = () => {
+      const box = $('b-price'), sol = $('b-sol').value, g = +$('b-osp').value, a = $('b-arr').value, b = $('b-par').value;
+      box.classList.remove('warn'); $('b-pfield').value = '';
+      if (!a || !b || b <= a) { box.hidden = true; return; }
+      if (nightly(sol, g, 0) == null) {
+        box.hidden = false; box.classList.add('warn');
+        box.textContent = `Questa soluzione ospita al massimo ${limit(sol)} persone: scegliete un'altra soluzione o meno ospiti.`;
+        return;
+      }
+      // one line per season touched by the stay, in date order
+      const parts = []; let d = new Date(a + 'T12:00'); const end = new Date(b + 'T12:00');
+      while (d < end) {
+        const k = SEASON(d.getMonth() + 1), last = parts[parts.length - 1];
+        if (!last || last.k !== k) parts.push({ k, from: new Date(d) });
+        d.setDate(d.getDate() + 1);
+      }
+      box.hidden = false; box.textContent = '';
+      const lines = parts.map((p, i) => `${nightly(sol, g, p.k)} € a notte` + (parts.length > 1 ? ` dal ${p.from.getDate()} ${MONTHS[p.from.getMonth()]}` : '') + ` (${SNAME[p.k]})`);
+      lines.forEach((l, i) => { const row = document.createElement('div'); const m = l.match(/^(\d+ €)(.*)$/); const bb = document.createElement('b'); bb.textContent = m[1]; row.append(bb, m[2]); box.appendChild(row); });
+      const note = document.createElement('small');
+      note.textContent = (/^Appartamento/.test(sol) ? 'Più 50 € di pulizie finali a soggiorno. ' : '') + 'Colazione non inclusa. Confermiamo noi disponibilità e prezzo.';
+      box.appendChild(note);
+      $('b-pfield').value = lines.join('; ') + (/^Appartamento/.test(sol) ? '; pulizie finali 50 €' : '');
+    };
+    ['b-sol', 'b-osp', 'b-arr', 'b-par'].forEach(id => $(id).addEventListener('change', showPrice));
+    showPrice();
     const fmt = s => s ? new Date(s + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     $('bf').addEventListener('submit', async e => {
       e.preventDefault();

@@ -282,3 +282,8 @@ nav .w{min-height:72px}
  .book{margin-top:0;padding-top:22px}
  .book form{background:#fff;border:1px solid var(--line);box-shadow:0 14px 36px rgba(20,60,58,.1)}
 }
+
+.pbox{background:#f3f7f6;border:1px solid #cfe0dc;border-left:4px solid #045050;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.5}
+.pbox b{font-family:"Gilda Display",Georgia,serif;font-size:24px;font-weight:400;color:#045050}
+.pbox small{display:block;color:var(--soft);margin-top:4px}
+.pbox.warn{border-left-color:#b45309;background:#fff8f1;border-color:#f3d9bf}
