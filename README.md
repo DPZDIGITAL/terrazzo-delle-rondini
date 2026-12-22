@@ -4,7 +4,7 @@ Sito web del B&B Il Terrazzo delle Rondini, Via Madonna Manù 51, Lapedona (FM).
 
 Sito statico su Netlify. `npm run build` copia le pagine in `dist`, la cartella pubblicata.
 
-Ogni modifica a `main` va online. Se la pubblicazione fallisce con `exit code: 4` è un errore interno di Netlify: il sito resta alla versione precedente. Le anteprime non registrano `battito` tra le funzioni programmate, quindi possono riuscire anche quando la produzione fallisce.
+Ogni modifica a `main` va online. Se la pubblicazione fallisce con `exit code: 4` è un errore interno di Netlify: il sito resta alla versione precedente. È successo il 22 dicembre 2026 con un'anteprima dello stesso codice riuscita: la pubblicazione successiva è andata a buon fine.
 
 ## Gestionale
 
