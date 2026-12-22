@@ -175,17 +175,34 @@
 (() => {
   const WA = [['Alex', '393923584154'], ['Graziella', '393475910138']];
   const waLink = (num, text) => `https://wa.me/${num}?text=${encodeURIComponent(text || 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini.')}`;
+  const MAPS = 'https://www.google.com/maps/search/?api=1&query=Via+Madonna+Man%C3%B9+51+Lapedona+FM';
+  // everything known about the house; k = words that point to the answer (accents removed)
   const FAQ = [
-    { q: 'Quanto dista il mare?', k: ['mare', 'spiaggia', 'pedaso', 'porto san giorgio', 'distan', 'lontan'], a: 'Il mare è a circa 10 minuti in auto (8 km): le spiagge di Pedaso e Marina di Altidona. Porto San Giorgio è a circa 16 minuti.', link: ['Dove ci troviamo', 'dove-siamo.html'] },
-    { q: 'Quante persone ospitate?', k: ['person', 'ospit', 'quanti', 'gruppo', 'famiglia', 'letti', 'posti'], a: "L'appartamento ospita fino a 8 persone. Nel B&B la Stanza Nido è per massimo 4 persone e la Stanza Volo per 2.", link: ["Vedi l'appartamento", 'appartamento.html'] },
-    { q: "C'è il parcheggio?", k: ['parchegg', 'auto', 'macchina', 'posteggio'], a: 'Sì, la casa ha un parcheggio privato per gli ospiti.' },
-    { q: 'Quanto costa?', k: ['prezz', 'cost', 'tariff', 'quanto', 'euro', 'notte'], a: 'Il prezzo dipende da date, numero di ospiti e soluzione scelta. Mandaci una richiesta e ti rispondiamo con il preventivo.', link: ['Richiedi disponibilità', 'contatti.html#prenota'], wa: true },
-    { q: 'Siete aperti in inverno?', k: ['invern', 'apert', 'period', 'stagion', 'natale', 'autunno', 'chius'], a: "Lavoriamo soprattutto d'estate, ma fuori stagione la casa resta aperta su richiesta. Scrivici le tue date!", wa: true },
-    { q: 'Come si prenota?', k: ['prenot', 'disponib', 'libero', 'date'], a: 'Puoi compilare il modulo di prenotazione: ti rispondiamo noi per confermare. Oppure scrivici su WhatsApp.', link: ['Vai al modulo', 'contatti.html#prenota'], wa: true },
-    { q: "C'è l'aria condizionata?", k: ['aria', 'condizion', 'caldo', 'clima'], a: "Sì, c'è l'aria condizionata nelle stanze e nella sala cucina." },
-    { q: 'Si può cucinare?', k: ['cucin', 'frigo', 'mangiare', 'fornell'], a: "Sì, la sala cucina ha tavolo, frigorifero, cucina con fornelli e tutti gli utensili. Sul terrazzo ci sono tavolini per mangiare all'aperto." },
-    { q: 'Come si arriva?', k: ['arriv', 'autostrad', 'a14', 'casello', 'treno', 'stazion', 'aeroport', 'indirizzo', 'dove'], a: "Siamo in Via Madonna Manù 51 a Lapedona (FM). Il casello A14 di Pedaso e la stazione sono a circa 12 minuti, l'aeroporto di Ancona a circa un'ora.", link: ['Apri su Google Maps', 'https://www.google.com/maps/search/?api=1&query=Via+Madonna+Man%C3%B9+51+Lapedona+FM'] },
+    { q: 'Sono ammessi animali?', chip: 1, k: ['animal', 'cane', 'cani', 'gatto', 'gatti', 'cagnolin', 'pet', 'dog', 'amici a quattro zampe'], a: 'Sì, gli animali sono ammessi, anche i cani. Scrivici pure che animale porti, così ci organizziamo.', wa: true },
+    { q: 'Quanto dista il mare?', chip: 1, k: ['mare', 'spiagg', 'lido', 'stabiliment', 'marina', 'altidona', 'bagno al mare', 'costa'], a: 'Il mare è a circa 10 minuti in auto (8 km): le spiagge più vicine sono quelle di Pedaso e Marina di Altidona.', link: ['Dove ci troviamo', 'dove-siamo.html'] },
+    { q: 'Quante persone ospitate?', chip: 1, k: ['person', 'ospit', 'quanti', 'quante', 'gruppo', 'amici', 'posti letto', 'capienza', 'massimo'], a: "L'appartamento ospita fino a 8 persone. Nel B&B la Stanza Nido è per massimo 4 persone e la Stanza Volo per 2." },
+    { q: 'Che differenza c\'è tra appartamento e B&B?', chip: 1, k: ['differenza', 'appartamento', 'tutta la casa', 'intera', 'soluzion', 'formula', 'b&b', 'bed'], a: "Con l'appartamento avete tutta la casa solo per voi: due stanze, divano letto, sala cucina, due bagni e terrazzo, fino a 8 persone. Con il B&B prenotate una singola stanza (Nido o Volo), ognuna con il suo bagno privato.", link: ["Vedi l'appartamento", 'appartamento.html'] },
+    { q: 'Com\'è la Stanza Nido?', k: ['nido', 'quadrupla', 'stanza grande', 'castello'], a: 'La Stanza Nido è la più grande: letto matrimoniale e letto a castello, fino a 4 persone, con bagno privato e aria condizionata. Perfetta per le famiglie.', link: ['Vedi la Stanza Nido', 'bnb.html#nido'] },
+    { q: 'Com\'è la Stanza Volo?', k: ['volo', 'matrimonial', 'doppia', 'singol', 'coppia', 'due letti', 'letti separati'], a: 'La Stanza Volo è per 2 persone: letto matrimoniale oppure due letti singoli, a vostra scelta, con bagno privato e aria condizionata.', link: ['Vedi la Stanza Volo', 'bnb.html#volo'] },
+    { q: 'Che letti ci sono?', k: ['letto', 'letti', 'dormire', 'divano letto', 'divano', 'materass'], a: "Stanza Nido: letto matrimoniale e letto a castello. Stanza Volo: matrimoniale oppure due singoli, a scelta. Nell'appartamento c'è in più un divano letto matrimoniale." },
+    { q: 'Come sono i bagni?', k: ['bagn', 'doccia', 'vasca', 'bidet', 'bide', 'wc', 'toilette', 'servizi igienici'], a: "Ci sono due bagni: uno con vasca e uno con doccia, entrambi con water, bidè e lavandino. Nel B&B ogni stanza ha il suo bagno privato." },
+    { q: 'Si può cucinare?', chip: 1, k: ['cucin', 'frigo', 'fornell', 'pentol', 'piatti', 'utensil', 'cena', 'pranzo', 'mangiare'], a: "Sì, la sala cucina ha tavolo da pranzo, frigorifero, cucina con fornelli, utensili e tutto il necessario per cucinare. Sul terrazzo ci sono tavolini e sedie per mangiare all'aperto." },
+    { q: 'Com\'è il terrazzo?', k: ['terrazz', 'balcon', 'esterno', 'aperto', 'sdraio', 'sole', 'panoram', 'vista'], a: "Il terrazzo è panoramico, sulle colline: ci sono tavolini e sedie per mangiare all'aperto e sdraio per rilassarsi o prendere il sole." },
+    { q: "C'è il parcheggio?", chip: 1, k: ['parchegg', 'auto', 'macchina', 'posteggi', 'garage', 'moto', 'camper'], a: 'Sì, la casa ha un parcheggio privato per gli ospiti.' },
+    { q: "C'è l'aria condizionata?", k: ['aria', 'condizionat', 'climatizz', 'caldo', 'clima', 'fresco'], a: "Sì, c'è l'aria condizionata nelle stanze e nella sala cucina." },
+    { q: "C'è il Wi-Fi?", k: ['wifi', 'wi-fi', 'internet', 'rete', 'connession', 'lavorare'], a: 'Sì, il Wi-Fi è gratuito per gli ospiti.' },
+    { q: 'Ci sono spazi comuni?', k: ['salotto', 'salottino', 'saletta', 'soggiorno', 'comun', 'relax', 'tv', 'televis'], a: 'Sì: un salottino con divano per rilassarsi, la sala cucina e il terrazzo.' },
+    { q: 'Va bene per i bambini?', k: ['bambin', 'figli', 'neonat', 'culla', 'famigli', 'ragazz', 'piccol'], a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Per culla o esigenze particolari scrivici.', wa: true },
+    { q: 'Quanto costa?', chip: 1, k: ['prezz', 'cost', 'tariff', 'quanto viene', 'euro', 'a notte', 'pagare', 'preventiv', 'offert', 'sconto'], a: 'Il prezzo dipende da date, numero di ospiti e soluzione scelta. Mandaci una richiesta e ti rispondiamo con il preventivo.', link: ['Richiedi disponibilità', 'contatti.html#prenota'], wa: true },
+    { q: 'Come si prenota?', chip: 1, k: ['prenot', 'disponib', 'libero', 'libera', 'riserv', 'date'], a: 'Compila il modulo di prenotazione con date, ospiti e soluzione: ti rispondiamo noi per confermare. Oppure scrivici su WhatsApp.', link: ['Vai al modulo', 'contatti.html#prenota'], wa: true },
+    { q: 'Siete aperti in inverno?', k: ['invern', 'apert', 'period', 'stagion', 'natale', 'capodanno', 'pasqua', 'autunno', 'primavera', 'chius', 'tutto l\'anno', 'mesi', 'agosto', 'luglio', 'giugno', 'settembre'], a: "Lavoriamo soprattutto d'estate, da giugno a settembre, che è il periodo da prenotare prima. Fuori stagione la casa resta aperta su richiesta: scrivici le tue date!", wa: true },
+    { q: 'Dove si trova la casa?', chip: 1, k: ['dove', 'indirizz', 'posizion', 'lapedona', 'via', 'mappa', 'maps', 'zona'], a: 'Siamo in Via Madonna Manù 51 a Lapedona (FM), un borgo sulle colline del Fermano, nelle Marche.', link: ['Apri su Google Maps', MAPS] },
+    { q: 'Come si arriva in auto?', k: ['autostrad', 'a14', 'casello', 'uscita', 'arriv', 'strada', 'guidare'], a: "Dall'autostrada A14 si esce al casello di Pedaso (circa 9 km, 12 minuti) e si sale verso Lapedona.", link: ['Apri su Google Maps', MAPS] },
+    { q: 'Si arriva in treno o in aereo?', k: ['treno', 'stazion', 'ferrovi', 'aereo', 'aeroport', 'volo per', 'ancona', 'falconara', 'bus', 'autobus'], a: "La stazione più vicina è Pedaso, sulla linea adriatica (circa 9 km, 11 minuti in auto). L'aeroporto più vicino è Ancona Falconara, a circa 90 km (un'ora)." },
+    { q: 'Cosa c\'è da vedere vicino?', k: ['fermo', 'porto san giorgio', 'vedere', 'visitare', 'gita', 'borgh', 'dintorni', 'vicino', 'pedaso', 'escursion', 'ristorant'], a: 'Fermo con il suo centro storico è a circa 15 minuti, Porto San Giorgio con porto e lungomare a circa 16, Pedaso a 11. In estate i borghi intorno sono pieni di feste e sagre. Per consigli su ristoranti e gite chiedi pure ad Alex e Graziella.', wa: true },
+    { q: 'Come vi contatto?', k: ['contatt', 'telefon', 'numero', 'chiamar', 'email', 'mail', 'whatsapp', 'scriver', 'parlare'], a: 'Alex: 392 358 4154. Graziella: 347 591 0138. Email: ilterrazzodellerondini@gmail.com. Oppure scrivici direttamente su WhatsApp:', wa: true },
   ];
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (sessionStorage.getItem('rondi-off')) return;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -218,16 +235,16 @@
     if (f.wa) waButtons(m);
     log.scrollTop = log.scrollHeight;
   };
-  FAQ.forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); });
+  FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); });
   form.addEventListener('submit', e => {
     e.preventDefault();
     const q = input.value.trim(); if (!q) return;
     say(q, 'me'); input.value = '';
-    const t = q.toLowerCase();
+    const t = norm(q);
     let best = null, score = 0;
-    FAQ.forEach(f => { const s = f.k.filter(k => t.includes(k)).length; if (s > score) { score = s; best = f; } });
+    FAQ.forEach(f => { const s = f.k.filter(k => t.includes(norm(k))).reduce((n, k) => n + 1 + k.length / 100, 0); if (s > score) { score = s; best = f; } });
     if (best) answer(best);
-    else waButtons(say('Questa non la so, ma Alex e Graziella ti rispondono volentieri su WhatsApp:'), 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini: ' + q);
+    else waButtons(say('Su questo non ho ancora la risposta, ma Alex e Graziella ti rispondono volentieri su WhatsApp:'), 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini: ' + q);
   });
 
   let greeted = false;
