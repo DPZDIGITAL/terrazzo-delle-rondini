@@ -1,10 +1,13 @@
 // Dati e regole del gestionale: prezzi, disponibilità, conti. Nessun disegno qui.
-const CANALI = {
-  sito: { nome: 'Sito web', col: 'var(--c-sito)' },
-  booking: { nome: 'Booking', col: 'var(--c-booking)' },
-  airbnb: { nome: 'Airbnb', col: 'var(--c-airbnb)' },
-  telefono: { nome: 'Telefono', col: 'var(--c-tel)' }
-};
+// I canali si creano e si cambiano dalle impostazioni; qui ci sono quelli di partenza. CANALI è l'indice di quelli da mostrare, rifatto a ogni disegno.
+const TINTE = { verde: ['Verde', '--c-sito'], menta: ['Menta', '--c-booking'], corallo: ['Corallo', '--c-airbnb'], oro: ['Oro', '--c-tel'], blu: ['Blu', '--c-blu'], viola: ['Viola', '--c-viola'], arancio: ['Arancio', '--c-arancio'], vino: ['Vino', '--c-vino'], grigio: ['Grigio', '--c-grigio'], notte: ['Notte', '--c-notte'] };
+const canaliBase = () => [['sito', 'Sito web', 'verde'], ['booking', 'Booking', 'menta'], ['airbnb', 'Airbnb', 'corallo'], ['telefono', 'Telefono', 'oro']].map(([id, nome, col]) => ({ id, nome, col, link: '', gestione: '', spento: false }));
+const CANALI = {};
+function indicizza() {
+  for (const k in CANALI) delete CANALI[k]; const usati = new Set(S.pren.map(b => b.canale)); usati.delete('');
+  for (const c of S.imp.canali) if (!c.spento || usati.has(c.id)) CANALI[c.id] = { nome: c.nome, col: `var(${TINTE[c.col]?.[1] ?? '--soft'})`, spento: c.spento };
+  for (const id of usati) CANALI[id] ??= { nome: id, col: 'var(--soft)', spento: true };
+}
 const STANZE = { nido: 'Stanza Nido', volo: 'Stanza Volo' };
 const SOLUZIONI = {
   app: { nome: 'Appartamento', stanze: ['nido', 'volo'], max: 8 },
@@ -52,6 +55,21 @@ const confermate = () => S.pren.filter(b => b.stato === 'confermata');
 const situazione = b => b.stato === 'richiesta' ? 'Da confermare' : b.stato === 'annullata' ? 'Annullata' : b.stato === 'chiuso' ? 'Chiuso' :
   b.al < oggi() ? 'Conclusa' : b.dal <= oggi() ? 'In casa' : 'Confermata';
 const commissione = b => b.totale * (S.imp.comm[b.canale] || 0) / 100;
+
+// Quota di notti occupate in un mese (AAAA-MM), contando le due stanze
+function occupazione(mese) {
+  const [Y, M] = mese.split('-').map(Number), n = new Date(Y, M, 0).getDate(); let occ = 0;
+  for (let i = 0; i < n; i++) { const g = piu(`${mese}-01`, i); for (const b of confermate()) if (b.dal <= g && b.al > g) occ += stanzeDi(b).length; }
+  return { notti: occ, libere: n * 2 - occ, quota: Math.round(occ / n / 2 * 100) };
+}
+// Alba e tramonto a Lapedona (43.11 N, 13.77 E) e fase della luna, calcolati qui senza servizi esterni. Scarto di un paio di minuti.
+function cieloDi(g) {
+  const d = D(g), N = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), rad = Math.PI / 180, a = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (.000075 + .001868 * Math.cos(a) - .032077 * Math.sin(a) - .014615 * Math.cos(2 * a) - .040849 * Math.sin(2 * a));
+  const dec = .006918 - .399912 * Math.cos(a) + .070257 * Math.sin(a) - .006758 * Math.cos(2 * a) + .000907 * Math.sin(2 * a) - .002697 * Math.cos(3 * a) + .00148 * Math.sin(3 * a);
+  const ora = Math.acos(Math.cos(90.833 * rad) / (Math.cos(43.11 * rad) * Math.cos(dec)) - Math.tan(43.11 * rad) * Math.tan(dec)) / rad, t = m => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) + m * 6e4;
+  return { alba: t(720 - 4 * (13.77 + ora) - eq), tramonto: t(720 - 4 * (13.77 - ora) - eq), luna: ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588 % 1 + 1) % 1 };
+}
 
 function conti(anno, mese) {
   const pre = mese == null ? String(anno) : `${anno}-${String(mese + 1).padStart(2, '0')}`;
@@ -109,10 +127,14 @@ const MODELLI = [
 const nid = () => 'x' + [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
 let S;
 // Disposizione iniziale dei widget nella panoramica
-const PRIMI = [['oggi', 12], ['richieste', 4], ['giorni', 8], ['fare', 4], ['incassi', 4], ['canali', 4], ['stanze', 4], ['arrivi', 4], ['posta', 4], ['obblighi', 12]].map(([id, l]) => ({ id, l, on: true }));
+const PRIMI = [['oggi', 12], ['richieste', 4], ['giorni', 8], ['fare', 4], ['incassi', 4], ['canali', 4], ['stanze', 4], ['arrivi', 4], ['posta', 4], ['cielo', 6], ['occupazione', 6], ['obblighi', 12]].map(([id, l]) => ({ id, l, on: true }));
+// Colori che si possono dare ai widget: i primi sei chiari, gli altri pieni
+const COLORI = { bianco: 'Bianco', sabbia: 'Sabbia', salvia: 'Salvia', acqua: 'Acqua', rosa: 'Rosa', lilla: 'Lilla', verde: 'Verde logo', mare: 'Blu mare', terra: 'Terracotta', notte: 'Notte' };
+// I widget aggiunti dopo che una persona ha già sistemato i suoi finiscono in fondo
+const completa = l => [...l.filter(x => PRIMI.some(p => p.id === x.id)), ...structuredClone(PRIMI.filter(p => !l.some(x => x.id === p.id)))];
 const vuoto = () => ({
   v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
-  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0 }, stato: { nido: 'ok', volo: 'ok' }, widget: null
+  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0, canali: canaliBase(), attivita: { nome: 'Il Terrazzo delle Rondini', via: 'Via Madonna Manù 51', comune: 'Lapedona', provincia: 'FM', tel1: SITO.contatti.tel1, tel2: SITO.contatti.tel2, email: SITO.contatti.email, altro: [] } }, stato: { nido: 'ok', volo: 'ok' }, widget: null
 });
 
 function datiEsempio() {
@@ -201,6 +223,6 @@ const PROVA = 'prova' in document.body.dataset;
 const CHIAVE = 'rondini-gestionale-prova';
 function salva() { if (!PROVA) return Archivio.salva(); try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { /* spazio pieno o memoria spenta: si continua senza salvare */ } }
 function carica() {
-  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; return; } } catch { /* si riparte dagli esempi */ }
+  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; S.imp = { ...vuoto().imp, ...S.imp }; return; } } catch { /* si riparte dagli esempi */ }
   datiEsempio();
 }

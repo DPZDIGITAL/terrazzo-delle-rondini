@@ -118,8 +118,10 @@
       $('b-wa-field').value = digits.length >= 9 ? `https://wa.me/${digits}` : '';
       const btn = $('b-send'); btn.disabled = true; $('b-st').textContent = 'Invio in corso...';
       try {
-        const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)).toString() });
-        if (!r.ok) throw new Error(r.status);
+        const campi = Object.fromEntries(new FormData(e.target));
+        // La richiesta va per email (Netlify) e nel gestionale: basta che ne arrivi una
+        const [r, g] = await Promise.all([fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)).toString() }), fetch('/api/gestionale', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...campi, azione: 'richiesta' }), signal: AbortSignal.timeout(15000) })].map(p => p.catch(() => ({}))));
+        if (!r.ok && !g.ok) throw new Error(r.status);
         $('b-sum').textContent = `${$('b-sol').value}, dal ${fmt($('b-arr').value)} al ${fmt($('b-par').value)}, ${$('b-osp').value} ospiti. Riceverete risposta a ${$('b-mail').value}.`;
         e.target.reset(); e.target.hidden = true; $('b-ok-box').hidden = false; $('b-ok-box').scrollIntoView({ block: 'center' });
       } catch {

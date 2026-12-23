@@ -4,7 +4,7 @@ Sito web del B&B Il Terrazzo delle Rondini, Via Madonna Manù 51, Lapedona (FM).
 
 Sito statico su Netlify. `npm run build` copia le pagine in `dist`, la cartella pubblicata.
 
-Ogni modifica a `main` va online. Se la pubblicazione fallisce con `exit code: 4` è un errore interno di Netlify: il sito resta alla versione precedente. Le anteprime non registrano `battito` tra le funzioni programmate, quindi possono riuscire anche quando la produzione fallisce.
+Ogni modifica a `main` va online. Se la pubblicazione fallisce con `exit code: 4` è un errore interno di Netlify: il sito resta alla versione precedente. È successo il 22 dicembre 2026 con un'anteprima dello stesso codice riuscita: la pubblicazione successiva è andata a buon fine.
 
 ## Gestionale
 
@@ -21,3 +21,10 @@ Gli utenti si gestiscono dalla sezione Utenti con link personali. Il primo ammin
 ### Prove
 
 Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e database. `npm run build && npm run prova` apre tutto in locale con persone inventate.
+
+## Collegamenti del gestionale
+
+- **Canali e attività**: stanno in `impostazioni` (gruppo `imp`, chiavi `canali`, `comm`, `attivita`). Nessun dato personale va scritto in questo repository.
+- **Calendari**: `calendari.mjs` legge i link iCal dei portali e scrive i nostri, serviti da `/api/calendario/<segreto>.ics`. La lettura parte ogni 20 minuti da `pg_cron` e, di scorta, ogni 4 ore da `battito`. Le regole di importazione sono in `g_calendario_importa`, le prove in `test/calendari.test.mjs`.
+- **Modulo del sito**: `site.js` invia la richiesta sia a Netlify (email) sia al gestionale, dove entra come "Da confermare".
+- **Documenti**: file in un archivio privato di Supabase (`documenti`), aperti con un link di un minuto, solo per chi amministra.

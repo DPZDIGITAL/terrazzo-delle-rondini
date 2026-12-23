@@ -14,7 +14,7 @@ export async function database(nome) {
   // Come la Edge Function: si agisce con il ruolo service_role, una transazione per chiamata
   const db = async (f, d) => {
     const c = await pool.connect(); try {
-      await c.query('begin; set local role service_role'); const k = Object.keys(d), r = await c.query(`select to_jsonb(public.${f}(${k.map((n, i) => `${n} => $${i + 1}`).join(', ')})) as x`, k.map(n => n === 'p_mod' ? JSON.stringify(d[n]) : d[n]));
+      await c.query('begin; set local role service_role'); const k = Object.keys(d), r = await c.query(`select to_jsonb(public.${f}(${k.map((n, i) => `${n} => $${i + 1}`).join(', ')})) as x`, k.map(n => d[n] && typeof d[n] === 'object' ? JSON.stringify(d[n]) : d[n]));
       await c.query('commit'); return r.rows[0].x;
     } catch (e) { await c.query('rollback'); throw e; } finally { c.release(); }
   };
@@ -37,3 +37,5 @@ export function accessiFinti(pool) {
 export async function primo(db, accessi, nome = 'Alex', email = 'alex@esempio.it', pw = 'password-di-prova-1') {
   const id = await db('g_persona_nuova', { p_nome: nome, p_email: email, p_ruolo: 'amministratore' }); await db('g_link', { p_id: id, p_impronta: 'prima', p_ore: 1 }); await db('g_invito_usa', { p_impronta: 'prima', p_utente: await accessi.crea(email, pw) }); return id;
 }
+// Archivio dei documenti in memoria
+export function cassettoFinto() { const m = new Map(); return { m, async metti(f, b, t) { m.set(f, { b, t }); }, async link(f) { return `/__doc/${f}`; }, async togli(f) { m.delete(f); } }; }

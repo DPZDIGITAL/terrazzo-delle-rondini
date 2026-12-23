@@ -7,14 +7,14 @@ const Archivio = (() => {
   const prepara = d => {
     const s = vuoto(); for (const k of ['pren', 'fare', 'spese']) s[k] = d[k];
     for (const k of ['sito', 'imp', 'stato']) Object.assign(s[k], d[k]);
-    s.widget = d.widget ?? structuredClone(PRIMI); s.grafica = 2; return s;
+    s.widget = completa(d.widget ?? []); s.grafica = 2; return s;
   };
   const pendenti = () => { if (!base) return {}; const { posta, online, ...m } = differenze(base, S); return m; };
   const sospeso = () => !!invio || Object.keys(pendenti()).length > 0;
   const rete = t => { el('rete').textContent = t; el('rete').hidden = !t; };
 
   async function chiama(corpo) {
-    const r = await fetch(API + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    const r = await fetch(API + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(/^(calendario|documento)-/.test(corpo?.azione) ? 60000 : 20000) });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.errore || 'Il server non risponde.'), { stato: r.status }); return d;
   }
   // Riparte dai dati del server e ci rimette sopra le modifiche fatte qui e non ancora salvate.
@@ -52,7 +52,7 @@ const Archivio = (() => {
 
   /* ---------- Entrata ---------- */
   const campo = (id, nome, tipo, auto, extra = '') => `<label class="c" for="${id}"><span>${nome}</span><input id="${id}" type="${tipo}" autocomplete="${auto}" required ${extra}></label>`;
-  const nuovaPw = campo('in-pw', 'Nuova password, almeno 12 caratteri', 'password', 'new-password', 'minlength="12"') + campo('in-pw2', 'Ripeti la password', 'password', 'new-password', 'minlength="12"');
+  const nuovaPw = campo('in-pw', 'Nuova password, almeno 8 caratteri', 'password', 'new-password', 'minlength="8"') + campo('in-pw2', 'Ripeti la password', 'password', 'new-password', 'minlength="8"');
   const PASSI = {
     entra: ['Entra nel gestionale', campo('in-email', 'Email', 'email', 'username') + campo('in-pw', 'Password', 'password', 'current-password'), 'Entra', '<button type="button" class="link" data-passo="dimenticata">Password dimenticata?</button>'],
     dimenticata: ['Password dimenticata', '<p>Chiedi un nuovo link all\'altro amministratore: lo crea dalla sezione Utenti e te lo manda. Vale 24 ore.</p>', '', '<button type="button" class="link" data-passo="entra">Torna indietro</button>'],
@@ -61,7 +61,7 @@ const Archivio = (() => {
   let passo = 'entra', gettone = null;
   function mostraIngresso(p, nota = '') {
     passo = p; const [t, campi, tasto, sotto] = PASSI[p], d = el('ingresso');
-    d.innerHTML = `<img src="img/logo.png" alt="Il Terrazzo delle Rondini" width="150" height="139"><h2 id="in-titolo">${t}</h2><form id="in-form">${campi}<p id="in-esito" role="alert"></p>${tasto ? `<button class="btn" type="submit">${tasto}</button>` : ''}</form>${sotto}`;
+    d.innerHTML = `<div class="cielo-in" aria-hidden="true">${'<span><img src="img/rondine-up.png" alt=""><img src="img/rondine-mid.png" alt=""><img src="img/rondine-down.png" alt=""></span>'.repeat(3)}${el('mare').innerHTML}</div><div class="carta"><img class="di-giorno" src="img/logo.png" alt="Il Terrazzo delle Rondini" width="150" height="139"><img class="di-notte" src="img/logo-chiaro.png" alt="Il Terrazzo delle Rondini" width="150" height="139"><h2 id="in-titolo">${t}</h2><form id="in-form">${campi}<p id="in-esito" role="alert"></p>${tasto ? `<button class="btn" type="submit">${tasto}</button>` : ''}</form>${sotto}</div>`;
     el('in-esito').textContent = nota; if (!d.open) d.showModal(); d.querySelector('input')?.focus();
   }
   const spiega = err => err.stato ? err.message : 'Non riesco a collegarmi. Controlla la connessione e riprova.';
@@ -69,7 +69,7 @@ const Archivio = (() => {
     const chi = utente?.email, mie = pendenti();
     // Le modifiche rimaste in sospeso valgono solo se rientra la stessa persona.
     accogli(d, chi === d.utente.email ? mie : {}); if (chi && chi !== d.utente.email) S = structuredClone(base);
-    document.body.classList.add('dentro'); el('ingresso').innerHTML = ''; el('ingresso').close(); ridisegna(); if (Object.keys(pendenti()).length) salva();
+    document.body.classList.add('dentro'); el('ingresso').innerHTML = ''; el('ingresso').close(); ridisegna(true); if (Object.keys(pendenti()).length) salva();
   }
   async function invia(ev) {
     ev.preventDefault(); const tasto = ev.target.querySelector('[type=submit]'), esito = el('in-esito'), pw = el('in-pw')?.value, email = el('in-email')?.value.trim(); esito.textContent = '';
@@ -104,5 +104,5 @@ const Archivio = (() => {
   }
   // Azioni sugli utenti e sulla password; se la sessione è scaduta si ripassa dall'entrata
   const chiedi = async c => { try { return await chiama(c); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } };
-  return { avvia, salva, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
+  return { avvia, salva, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
 })();
