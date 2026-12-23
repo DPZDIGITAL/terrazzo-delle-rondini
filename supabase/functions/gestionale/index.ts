@@ -24,4 +24,12 @@ const accessi = {
 };
 const db = async (nome: string, dati: Record<string, unknown>) => { const { data, error } = await capo.rpc(nome, dati); if (error) throw error; return data; };
 
-Deno.serve(crea({ accessi, db, origini: /^https:\/\/(deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app$/ }));
+// Documenti dell'attività: archivio privato, si aprono con un link che dura un minuto
+const armadio = capo.storage.from('documenti');
+const cassetto = {
+  async metti(file: string, byte: Uint8Array, contentType: string) { const { error } = await armadio.upload(file, byte, { contentType }); if (error) throw error; },
+  async link(file: string) { const { data, error } = await armadio.createSignedUrl(file, 60); if (error) throw error; return data.signedUrl; },
+  async togli(file: string) { const { error } = await armadio.remove([file]); if (error) throw error; }
+};
+
+Deno.serve(crea({ accessi, db, cassetto, origini: /^https:\/\/(deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app$/ }));

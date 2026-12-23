@@ -41,7 +41,7 @@ test('salvataggi contemporanei', async () => {
 });
 test('dati sbagliati rifiutati', async () => {
   const casi = [[], 'x', null, { altro: {} }, { pren: { x__: pren() } }, { pren: { xeeee1: pren({ dal: '2027-02-30' }) } }, { pren: { xeeee1: pren({ al: '2027-07-01' }) } }, { pren: { xeeee1: pren({ ospiti: 9 }) } }, { pren: { xeeee1: pren({ canale: 'x' }) } }, { pren: { xeeee1: pren({ totale: '1' }) } }, { pren: { xeeee1: pren({ nome: ' ' }) } }, { sito: { home: { titolo: '', testo: '', foto: 'data:image/svg+xml;base64,AAAA' } } }, { sito: { toString: 1 } }, { imp: { tassa: 1 } }, { widget: [{ id: 'x', l: 4, on: true }] }];
-  for (const c of casi) assert.equal((await salva(c)).s, 400, JSON.stringify(c)); assert.equal((await chiama('non json')).s, 400); assert.equal((await chiama('{"azione":"constructor"}')).s, 400); assert.equal((await chiama('x'.repeat(5_000_001))).s, 413);
+  for (const c of casi) assert.equal((await salva(c)).s, 400, JSON.stringify(c)); assert.equal((await chiama('non json')).s, 400); assert.equal((await chiama('{"azione":"constructor"}')).s, 400); assert.equal((await chiama('x'.repeat(6_000_001))).s, 413);
 });
 test('invito, password, ruoli, sospensione', async () => {
   const n = await fai('persona-nuova', { nome: 'Graziella', email: 'Graziella@esempio.it', ruolo: 'collaboratore' }), gettone = n.d.link.split('=')[1], g = n.d.persone[1]; assert.equal(g.entrata, false); assert.ok(!JSON.stringify((await pool.query('select * from gestionale.inviti')).rows).includes(gettone));

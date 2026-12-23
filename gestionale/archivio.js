@@ -14,7 +14,7 @@ const Archivio = (() => {
   const rete = t => { el('rete').textContent = t; el('rete').hidden = !t; };
 
   async function chiama(corpo) {
-    const r = await fetch(API + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    const r = await fetch(API + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(/^(calendario|documento)-/.test(corpo?.azione) ? 60000 : 20000) });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.errore || 'Il server non risponde.'), { stato: r.status }); return d;
   }
   // Riparte dai dati del server e ci rimette sopra le modifiche fatte qui e non ancora salvate.
@@ -104,5 +104,5 @@ const Archivio = (() => {
   }
   // Azioni sugli utenti e sulla password; se la sessione è scaduta si ripassa dall'entrata
   const chiedi = async c => { try { return await chiama(c); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } };
-  return { avvia, salva, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
+  return { avvia, salva, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
 })();

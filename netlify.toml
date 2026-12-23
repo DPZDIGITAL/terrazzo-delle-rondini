@@ -15,6 +15,15 @@
   [redirects.headers]
     x-region = "eu-central-1"
 
+# I nostri calendari, da incollare su Airbnb, Booking o nel telefono: il pezzo finale è segreto
+[[redirects]]
+  from = "/api/calendario/:gettone"
+  to = "https://zpaemtdifpvqjifncfcd.supabase.co/functions/v1/gestionale?ics=:gettone"
+  status = 200
+  force = true
+  [redirects.headers]
+    x-region = "eu-central-1"
+
 [[headers]]
   for = "/gestionale/*"
   [headers.values]
