@@ -38,19 +38,20 @@
       wifi: '<path d="M6 19a26 26 0 0 1 36 0M12 26a17 17 0 0 1 24 0M18 33a8 8 0 0 1 12 0"/><circle cx="24" cy="39" r="1.5"/>',
       snow: '<path d="M24 4v40M7 14l34 20M41 14L7 34"/>',
       sun: '<path d="M8 36l10-20h12l10 20M14 36v6M34 36v6"/><circle cx="36" cy="10" r="4"/>',
+      wash: '<rect x="8" y="4" width="32" height="40" rx="4"/><circle cx="24" cy="27" r="9"/><path d="M8 12h32M14 8h4"/>',
       paw: '<circle cx="14" cy="18" r="4"/><circle cx="24" cy="12" r="4"/><circle cx="34" cy="18" r="4"/><path d="M14 36c0-8 5-12 10-12s10 4 10 12c0 4-5 4-10 2-5 2-10 2-10-2z"/>'
     };
     const svg = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
     $('ag').innerHTML = [
       ['terr', 'Terrazzo panoramico'], ['sun', 'Sdraio per il sole'], ['park', 'Parcheggio privato'], ['bath', 'Due bagni'], ['kit', 'Sala cucina attrezzata'],
-      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['beach', 'Mare a 10 minuti']
+      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['wash', 'Lavatrice su richiesta'], ['beach', 'Mare a 5 minuti']
     ].map(([k, t]) => `<div>${svg(k)}${t}</div>`).join('');
   }
 
   // where: distances
   if ($('dl')) {
     $('dl').innerHTML = [
-      ['Mare', 'Spiagge di Pedaso e Marina di Altidona', '8 km · 10 min'],
+      ['Mare', 'Spiagge di Pedaso e Marina di Altidona', '5 min'],
       ['Autostrada A14', 'Casello di Pedaso', '9 km · 12 min'],
       ['Pedaso', 'Centro e stazione ferroviaria', '9 km · 11 min'],
       ['Fermo', 'Centro storico', '11 km · 15 min'],
@@ -220,7 +221,7 @@
   // everything known about the house; k = words that point to the answer (accents removed)
   const FAQ = [
     { q: 'Sono ammessi animali?', chip: 1, k: ['animal', 'cane', 'cani', 'gatto', 'gatti', 'cagnolin', 'pet', 'dog', 'amici a quattro zampe'], a: 'Sì, gli animali sono ammessi, anche i cani, senza supplementi e senza limiti di taglia.' },
-    { q: 'Quanto dista il mare?', chip: 1, k: ['mare', 'spiagg', 'lido', 'stabiliment', 'marina', 'altidona', 'bagno al mare', 'costa'], a: 'Il mare è a circa 10 minuti in auto (8 km): le spiagge più vicine sono quelle di Pedaso e Marina di Altidona.', link: ['Dove ci troviamo', 'dove-siamo.html'] },
+    { q: 'Quanto dista il mare?', chip: 1, k: ['mare', 'spiagg', 'lido', 'stabiliment', 'marina', 'altidona', 'bagno al mare', 'costa'], a: 'Il mare è a circa 5 minuti in auto: le spiagge più vicine sono quelle di Pedaso e Marina di Altidona.', link: ['Dove ci troviamo', 'dove-siamo.html'] },
     { q: 'Quante persone ospitate?', chip: 1, k: ['person', 'ospit', 'quanti', 'quante', 'gruppo', 'amici', 'posti letto', 'capienza', 'massimo'], a: "L'appartamento ospita fino a 8 persone. Nel B&B la Stanza Nido è per massimo 4 persone e la Stanza Volo per 2." },
     { q: 'Che differenza c\'è tra appartamento e B&B?', chip: 1, k: ['differenza', 'appartamento', 'tutta la casa', 'intera', 'soluzion', 'formula', 'b&b', 'bed'], a: "Con l'appartamento avete tutta la casa solo per voi: due stanze, divano letto, sala cucina, due bagni e terrazzo, fino a 8 persone. Con il B&B prenotate una singola stanza (Nido o Volo), ognuna con il suo bagno privato.", link: ["Vedi l'appartamento", 'appartamento.html'] },
     { q: 'Com\'è la Stanza Nido?', k: ['nido', 'quadrupla', 'stanza grande', 'castello'], a: 'La Stanza Nido è la più grande: letto matrimoniale e letto a castello, fino a 4 persone, con bagno privato e aria condizionata. Perfetta per le famiglie.', link: ['Vedi la Stanza Nido', 'bnb.html#nido'] },
@@ -236,6 +237,7 @@
     { q: 'Va bene per i bambini?', k: ['bambin', 'figli', 'neonat', 'culla', 'famigli', 'ragazz', 'piccol'], a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
     { q: "C'è la colazione?", chip: 1, k: ['colazion', 'breakfast', 'cornett', 'caffe', 'brioche', 'mattina'], a: 'La colazione per ora non è inclusa, ma troverete qualche piccola cosa da mangiare. Potete comunque usare la sala cucina.' },
     { q: 'A che ora sono check-in e check-out?', chip: 1, k: ['check', 'orari', 'orario', 'a che ora', 'entrare', 'arrivo', 'partenza', 'lasciare', 'chiavi', 'uscire'], a: "Il check-in è dalle 13:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.", wa: true },
+    { q: "C'è la lavatrice?", k: ['lavatric', 'lavare', 'lavaggio', 'bucato', 'panni', 'vestiti'], a: 'Sì, se ne avete bisogno la lavatrice c\'è: chiedetecela pure.' },
     { q: 'Asciugamani e lenzuola sono inclusi?', k: ['asciugaman', 'lenzuol', 'biancheria', 'teli', 'coperte', 'cuscin'], a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: "C'è un minimo di notti?", k: ['minimo', 'notti', 'notte sola', 'una notte', 'weekend', 'soggiorno breve', 'quanti giorni'], a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.', link: ['Richiedi disponibilità', 'contatti.html#prenota'] },
     { q: 'Quanto costa?', chip: 1, k: ['prezz', 'cost', 'tariff', 'quanto viene', 'euro', 'a notte', 'pagare', 'preventiv', 'offert', 'sconto'], a: 'Prezzi a notte. Camera per 2: 50 € in bassa stagione, 60 € in media, 75 € in alta. Camera per 3 (Stanza Nido): 70, 80 o 95 €. Camera per 4 (Stanza Nido): 85, 100 o 115 €. Appartamento intero: 90, 120 o 160 €. Bassa stagione da ottobre a maggio, media giugno e settembre, alta luglio e agosto. Colazione non inclusa.', link: ['Vedi i prezzi del B&B', 'bnb.html#prezzi'] },
