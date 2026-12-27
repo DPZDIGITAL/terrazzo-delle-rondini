@@ -76,3 +76,8 @@ test('canali, informazioni e documenti', async () => {
   assert.match((await fai('documento-apri', { id: r.d.documenti[0].id })).d.link, /__doc/); assert.equal((await fai('documento-nuovo', { nome: 'x', tipo: 'x', file: Buffer.from('<script>').toString('base64') })).s, 400); assert.equal((await fai('documenti', {}, '')).s, 401);
   assert.equal((await fai('documento-elimina', { id: r.d.documenti[0].id })).d.documenti.length, 0); assert.equal(cassetto.m.size, 0);
 });
+test('la notte di oggi chiusa dal preavviso di Airbnb non conta', () => {
+  const uno = (dal, al, s) => leggi(`BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART;VALUE=DATE:${dal}\r\nDTEND;VALUE=DATE:${al}\r\nSUMMARY:${s}\r\nEND:VEVENT\r\nEND:VCALENDAR`, 'airbnb', '2027-01-01').length, no = 'Airbnb (Not available)';
+  assert.equal(uno('20270101', '20270102', no), 0); assert.equal(uno('20270101', '20270102', 'Reserved'), 1);
+  assert.equal(uno('20270101', '20270105', no), 1); assert.equal(uno('20270102', '20270103', no), 1);
+});

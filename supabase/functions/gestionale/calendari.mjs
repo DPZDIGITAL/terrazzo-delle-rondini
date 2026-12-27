@@ -35,7 +35,8 @@ export function leggi(testo, canale, oggi = roma.format(new Date())) {
     const fine = al && al > dal ? al : dopo(dal, 1), chiusa = /not available|unavailable|blocked|closed|chius|non disponibil|bloccat/.test(s);
     // Booking scrive "CLOSED - Not available" sia per le prenotazioni sia per le chiusure
     return { uid: (x.UID || `${dal}-${fine}`).slice(0, 300), dal, al: fine > dopo(oggi, 550) ? dopo(oggi, 550) : fine, tipo: canale === 'booking' && chiusa ? 'incerto' : chiusa ? 'blocco' : 'reale' };
-  }).filter(x => x && x.al > oggi && x.dal < x.al && x.dal > dopo(oggi, -400)).slice(0, 500);
+    // Airbnb chiude da solo la notte di oggi per il preavviso: non è una chiusura vera, e una telefonata dell'ultimo minuto deve poter entrare
+  }).filter(x => x && x.al > oggi && x.dal < x.al && x.dal > dopo(oggi, -400) && !(canale === 'airbnb' && x.tipo === 'blocco' && x.dal === oggi && x.al === dopo(oggi, 1))).slice(0, 500);
 }
 const SOL = { app: 'Appartamento', nido: 'Stanza Nido', volo: 'Stanza Volo', due: 'Nido e Volo' };
 export function scrivi(u) {
