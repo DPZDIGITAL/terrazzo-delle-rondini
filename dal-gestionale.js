@@ -25,8 +25,8 @@
   function applica(s) {
     window.SITO = s; const pagina = location.pathname.match(/(appartamento|bnb|contatti)(\.html)?$/)?.[1] ?? ($('header.hero') ? 'home' : ''), p = s.prezzi;
     if (s.home && pagina === 'home') { scrivi('header.hero h1', s.home.titolo); scrivi('header.hero p', s.home.testo); foto('home', s.home.foto, $('header.hero img.photo')); }
-    if (s.app && pagina === 'appartamento') { scrivi('header.phead h1', s.app.titolo); scrivi('header.phead h1 + p', s.app.testo); const a = $('.pg a.ph'); foto('app', s.app.foto, a?.querySelector('img'), a); }
-    if (pagina === 'bnb') for (const k of ['nido', 'volo']) if (s[k]) { scrivi(`#${k} h2`, s[k].titolo); scrivi(`#${k} h2 + p`, s[k].testo); const a = $(`#${k} a.ph.big`); foto(k, s[k].foto, a?.querySelector('img'), a); }
+    if (s.app && pagina === 'appartamento') { scrivi('header.phead h1', s.app.titolo); scrivi('header.phead h1 + p', s.app.testo); const a = $('.pg a:is(.ph, .foto)'); foto('app', s.app.foto, a?.querySelector('img'), a); }
+    if (pagina === 'bnb') for (const k of ['nido', 'volo']) if (s[k]) { scrivi(`#${k} h2`, s[k].titolo); scrivi(`#${k} h2 + p`, s[k].testo); const a = $(`#${k} a:is(.ph, .foto).big`); foto(k, s[k].foto, a?.querySelector('img'), a); }
     if (s.contatti) { if (pagina === 'contatti') { scrivi('header.phead h1', s.contatti.titolo); scrivi('header.phead h1 + p', s.contatti.testo); } contatti(s.contatti); }
     if (p) {
       const righe = pagina === 'appartamento' ? ['app'] : pagina === 'bnb' ? ['c2', 'c3', 'c4'] : []; document.querySelectorAll('#prezzi tbody tr').forEach((r, i) => { if (righe[i]) r.querySelectorAll('td').forEach((c, j) => c.textContent = `${p[righe[i]][j]} €`); });
