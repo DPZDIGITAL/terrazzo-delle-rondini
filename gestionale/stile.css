@@ -49,7 +49,7 @@ textarea{resize:vertical;display:block}
 .chip{min-height:38px;padding:0 15px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--verde);color:#fff;box-shadow:none}
 .chip.si{background:var(--btn);color:#fff;box-shadow:none}.chip.no{background:var(--card);color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}dialog .chips{margin-bottom:12px}
 .seg{display:flex;background:var(--card);border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
 .seg button{border:0;background:none;border-radius:99px;min-height:38px;padding:0 16px;font-weight:600;font-size:14.5px}.seg [aria-pressed=true]{background:var(--verde);color:#fff}
 .barraf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.barraf>.nota{margin:0 auto 0 0}.barraf.fine{justify-content:flex-end}.accanto{margin-top:-58px}.barraf select{width:auto}
@@ -163,7 +163,7 @@ h1{font-size:32px}.marchio span{display:none}.cartolina{min-height:560px}.scena{
 .conto{grid-template-columns:1fr 1fr;padding:20px}.barraf{gap:8px}.due{grid-template-columns:1fr 1fr;gap:10px}
 .graf{padding-left:0;margin-top:14px}.asse span{z-index:0}.asse span::after{left:0;top:100%}.asse{display:none}.col u{display:none}.conv>header{flex-wrap:wrap}.conv{padding:16px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;text-align:left}.stack td:nth-child(3)::before{content:"Soggiorni: "}.stack td:nth-child(4)::before{content:"Ultimo arrivo: "}.stack td:nth-child(5)::before{content:"Totale: "}
-#nuova span{display:none}dialog:not(#ingresso){padding:18px}dialog footer .btn{flex:1}.passi h2{min-width:150px}}
+#nuova span{display:none}dialog:not(#ingresso){padding:18px}dialog footer .btn{flex:1 1 auto}.stanza:has(.azioni .chip+.chip){flex-wrap:wrap}.stanza:has(.azioni .chip+.chip)>div{flex:1 1 100%}.passi h2{min-width:150px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Animazioni: partono solo all'apertura di una sezione, non a ogni tocco */

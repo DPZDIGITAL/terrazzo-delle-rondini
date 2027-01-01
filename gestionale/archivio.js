@@ -6,7 +6,7 @@ const Archivio = (() => {
 
   const prepara = d => {
     const s = vuoto(); for (const k of ['pren', 'fare', 'spese']) s[k] = d[k];
-    for (const k of ['sito', 'imp', 'stato']) Object.assign(s[k], d[k]);
+    for (const k of ['sito', 'online', 'imp', 'stato']) Object.assign(s[k], d[k]);
     s.widget = completa(d.widget ?? []); s.grafica = 2; return s;
   };
   const pendenti = () => { if (!base) return {}; const { posta, online, ...m } = differenze(base, S); return m; };
@@ -104,5 +104,7 @@ const Archivio = (() => {
   }
   // Azioni sugli utenti e sulla password; se la sessione è scaduta si ripassa dall'entrata
   const chiedi = async c => { try { return await chiama(c); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } };
-  return { avvia, salva, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
+  // Prima si salva la bozza, poi il server la copia sul sito
+  async function pubblica() { if (!await spedisci() || Object.keys(pendenti()).length) throw new Error('Le ultime modifiche non sono ancora salvate: riprova tra poco.'); accogli(await chiedi({ azione: 'pubblica' }), pendenti()); }
+  return { avvia, salva, pubblica, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
 })();

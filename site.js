@@ -69,9 +69,11 @@
     // price per night for the chosen dates, solution and guests (no stay total, as Alex asked)
     const SEASON = m => (m === 7 || m === 8) ? 2 : (m === 6 || m === 9) ? 1 : 0;
     const SNAME = ['bassa stagione', 'media stagione', 'alta stagione'];
-    const ROOM = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, APT = [90, 120, 160];
+    const LIST = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, LISTAPT = [90, 120, 160];
     const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
     const nightly = (sol, g, k) => {
+      // prices published from the gestionale, if any (dal-gestionale.js)
+      const P = window.SITO?.prezzi, ROOM = P ? { 2: P.c2, 3: P.c3, 4: P.c4 } : LIST, APT = P ? P.app : LISTAPT;
       if (/^Appartamento/.test(sol)) return g > 8 ? null : APT[k];
       if (/Nido/.test(sol)) return g > 4 ? null : ROOM[Math.max(2, g)][k];
       if (/Volo/.test(sol)) return g > 2 ? null : ROOM[2][k];
@@ -283,7 +285,8 @@
     if (f.wa) waButtons(m);
     log.scrollTop = log.scrollHeight;
   };
-  FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); });
+  const domande = () => { chips.textContent = ''; FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); }); };
+  domande(); window.RONDI = { FAQ, WA, domande }; window.rondiPronta?.(); // answers edited in the gestionale
   form.addEventListener('submit', e => {
     e.preventDefault();
     const q = input.value.trim(); if (!q) return;

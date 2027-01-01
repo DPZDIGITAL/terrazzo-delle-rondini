@@ -50,7 +50,7 @@ function canali(x) {
   const l = elenco(x, 30, 'canali', c => ({ id: canale(c.id), nome: testo(c.nome, 40, 'nome del canale').trim() || no('Manca il nome del canale'), col: uno(c.col, TINTE, 'colore'), link: collegamento(c.link, 'annuncio'), gestione: collegamento(c.gestione, 'gestione'), spento: c.spento === true }));
   return l.length && new Set(l.map(c => c.id)).size === l.length ? l : no('Canali non validi');
 }
-export const INFO = ['nome', 'tipologia', 'cin', 'cir', 'scia', 'categoria', 'proprietario', 'cf', 'piva', 'nascita', 'residenza', 'via', 'cap', 'comune', 'provincia', 'catasto', 'tel1', 'tel2', 'email', 'pec', 'sito', 'iban', 'banca', 'assicurazione', 'polizza', 'commercialista', 'wifi', 'emergenze', 'note'];
+export const INFO = ['nome', 'tipologia', 'cin', 'cir', 'scia', 'categoria', 'ross', 'camere', 'letti', 'proprietario', 'cf', 'piva', 'nascita', 'residenza', 'via', 'cap', 'comune', 'provincia', 'catasto', 'tel1', 'tel2', 'email', 'pec', 'sito', 'iban', 'banca', 'assicurazione', 'polizza', 'commercialista', 'wifi', 'emergenze', 'note'];
 function attivita(x) {
   oggetto(x, 'attività'); const r = {}; for (const k of INFO) if (x[k]) r[k] = testo(x[k], k === 'note' ? 4000 : 300, k);
   r.altro = elenco(x.altro ?? [], 40, 'altre informazioni', a => ({ n: testo(a.n, 80, 'nome'), v: testo(a.v, 1000, 'valore') })); return r;

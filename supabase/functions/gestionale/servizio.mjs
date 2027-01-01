@@ -1,6 +1,7 @@
 // Regole di accesso e azioni del gestionale. "accessi" parla con Supabase Auth, "db" chiama le funzioni SQL g_*.
-import { RUOLI, Rifiuto, canale, convalida, documento, password, persona, richiesta, soluzione, uuid } from './regole.mjs';
+import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, password, persona, richiesta, soluzione, uuid } from './regole.mjs';
 import { indirizzo, leggi, scarica, scrivi } from './calendari.mjs';
+import { DOCUMENTI, MEZZI, MOTIVI, ora, ospiti, questura, regione, scelta } from './schedine.mjs';
 
 const MAX_CORPO = 6_000_000, ORE_INVITO = 24 * 7, ORE_PASSWORD = 24, ACCESSO = 'rondini_accesso', RINNOVO = 'rondini_rinnovo';
 const impronta = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -33,10 +34,30 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
     async function link(id, ore) { const t = segreto(), scade = await db('g_link', { p_id: id, p_impronta: await impronta(t), p_ore: ore }); if (!scade) throw new Rifiuto(400, 'Questo accesso è sospeso.'); return { link: `/gestionale/#invito=${t}`, scade }; }
     const invito = async t => { const i = typeof t === 'string' && /^[\w-]{40,60}$/.test(t) && await db('g_invito', { p_impronta: await impronta(t) }); if (!i) throw new Rifiuto(404, 'Il link non è più valido: fattene mandare uno nuovo.'); return i; };
 
+    // Check-in online: il link è la chiave, e fa vedere solo nome, date e soluzione
+    const arrivo = async t => { const a = typeof t === 'string' && /^[\w-]{40,60}$/.test(t) && await db('g_arrivo', { p_gettone: t }); if (!a) throw new Rifiuto(404, 'Questo link non è più valido: chiedetene uno nuovo ad Alex e Graziella.'); return a; };
+    const prenotazione = x => { if (!idValido(x)) throw new Rifiuto(400, 'Prenotazione non valida'); return x; };
+    const arrivoDi = async id => { const a = await db('g_arrivo_apri', { p_pren: prenotazione(id), p_gettone: segreto() }); if (!a) throw new Rifiuto(400, 'Il check-in online si usa con le prenotazioni confermate.'); return a; };
     const calendari = async () => ({ calendari: await db('g_calendari', {}) }), carte = async () => ({ documenti: await db('g_documenti', {}) });
     const AZIONI = {
-      battito: async () => { await db('g_battito', {}); await aggiorna(); return { ok: true }; },
+      battito: async () => { await db('g_battito', {}); await db('g_arrivi_pulizia', {}); await aggiorna(); return { ok: true }; },
       richiesta: async c => { const { id, ...b } = richiesta(c, await db('g_prezzi', {})); await db('g_richiesta', { p_id: 'x' + crypto.randomUUID().replaceAll('-', ''), p: b }); return { ok: true }; },
+      async arrivo(c) { const a = await arrivo(c.gettone); return { ...a, max: MASSIMO[a.sol], stati: await db('g_stati', {}), documenti: DOCUMENTI, motivi: MOTIVI, mezzi: MEZZI }; },
+      async luoghi(c) { await arrivo(c.gettone); return { luoghi: typeof c.cerca === 'string' && c.cerca.length <= 60 ? await db('g_luoghi', { p_cerca: c.cerca }) : [] }; },
+      async 'arrivo-invia'(c) {
+        const a = await arrivo(c.gettone); if (a.chiuso) throw new Rifiuto(400, 'La registrazione è già stata fatta. Per correggere qualcosa scriveteci.'); if (c.consenso !== true) throw new Rifiuto(400, 'Manca la conferma di aver letto l\'informativa.');
+        const l = await ospiti(c, MASSIMO[a.sol], a.dal, x => db('g_luoghi_codici', { p_codici: x }));
+        if (!await db('g_arrivo_invia', { p_gettone: c.gettone, p_ospiti: l, p_ora: ora(c.ora), p_motivo: scelta(c.motivo, MOTIVI), p_mezzo: scelta(c.mezzo, MEZZI) })) throw new Rifiuto(404, 'Questo link non è più valido.'); return { ok: true, ospiti: l.length };
+      },
+      async 'arrivo-apri'(c) { await chi(); return arrivoDi(c.id); },
+      async 'arrivo-questura'(c) { await chi(); const a = await arrivoDi(c.id); if (!a.ospiti.length) throw new Rifiuto(400, 'Gli ospiti non hanno ancora compilato il check-in.'); return { nome: `questura-${a.dal}-${a.pren.slice(1, 6)}.txt`, testo: questura(a) }; },
+      async 'arrivi-regione'(c) {
+        const p = await chi(); if (typeof c.mese !== 'string' || !/^20\d\d-(0[1-9]|1[0-2])$/.test(c.mese)) throw new Rifiuto(400, 'Mese non valido');
+        const i = (await dati(p)).stato.imp.attivita ?? {}, n = k => /^[1-9]\d{0,2}$/.test(i[k] ?? '') ? +i[k] : 0; if (!/^[\w-]{2,30}$/.test(i.ross ?? '') || !n('camere') || !n('letti')) throw new Rifiuto(400, 'Prima scrivi in Attività il codice della struttura su Ross1000, le camere e i letti: li trovi nel portale della Regione.');
+        const l = await db('g_arrivi_mese', { p_da: c.mese + '-01' }), pronti = l.filter(a => a.ospiti.length);
+        return { nome: `${i.ross}_${c.mese}.txt`, testo: regione(l, { camere: n('camere'), letti: n('letti') }), ospiti: pronti.reduce((t, a) => t + a.ospiti.length, 0), mancano: l.filter(a => !a.ospiti.length).map(a => a.nome) };
+      },
+      async pubblica() { const p = await chi(); await db('g_pubblica', { p_persona: p.id }); return dati(p); },
       calendari: async () => { await chi(); return calendari(); },
       async 'calendario-salva'(c) {
         await chi(); const agenda = c.canale === 'agenda', url = agenda || !c.url ? '' : indirizzo(c.url), id = c.id ? uuid(c.id) : null;
@@ -87,6 +108,13 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
     try {
       const ics = req.method === 'GET' && new URL(req.url).searchParams.get('ics');
       if (ics) { const u = /^[\w-]{40,60}(\.ics)?$/.test(ics) && await db('g_uscita', { p_gettone: ics.replace(/\.ics$/, '') }); return u ? new Response(scrivi(u), { headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store', 'content-disposition': 'inline; filename="calendario.ics"', 'x-robots-tag': 'noindex' } }) : new Response('Calendario non trovato', { status: 404 }); }
+      const q = req.method === 'GET' && new URL(req.url).searchParams;
+      // Quello che il sito pubblico mostra: testi, prezzi e foto pubblicati dal gestionale
+      if (q && q.has('sito')) return new Response(JSON.stringify(await db('g_sito', {})), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' } });
+      if (q && q.has('foto')) {
+        const f = ['home', 'app', 'nido', 'volo'].includes(q.get('foto')) && await db('g_sito_foto', { p_pagina: q.get('foto') }), m = f && f.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+        return m ? new Response(Uint8Array.from(atob(m[2]), x => x.charCodeAt(0)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }) : new Response('Foto non trovata', { status: 404 });
+      }
       if (req.method === 'GET') return risposta(200, await dati(await chi(), new URL(req.url).searchParams.get('versione')));
       if (req.method !== 'POST') throw new Rifiuto(405, 'Metodo non previsto');
       const corpo = await req.text(); if (corpo.length > MAX_CORPO) throw new Rifiuto(413, 'Troppi dati: prova con una foto più piccola.');
