@@ -340,3 +340,6 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .data>i{position:absolute;left:13px;bottom:0;height:46px;display:flex;align-items:center;font-style:normal;color:#8a9a97;pointer-events:none;font-size:16px}
 .data.piena>i,.data:focus-within>i{display:none}
 .data:not(.piena) input[type=date]:not(:focus)::-webkit-datetime-edit{color:transparent}
+@media(max-width:900px){.book select{padding:0 2px 0 10px;text-overflow:clip}}
+@media(max-width:420px){.book form>div:has(select){grid-column:1/-1}}
+.data>i{right:38px;overflow:hidden;white-space:nowrap}
