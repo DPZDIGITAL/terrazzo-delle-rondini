@@ -2,11 +2,11 @@
 // S è quello che si vede; "base" è l'ultimo stato confermato dal server. Si inviano solo le differenze tra i due.
 const Archivio = (() => {
   const API = '/api/gestionale', el = id => document.getElementById(id);
-  let base = null, versione = null, utente = null, gente = [], timer = null, invio = null, attesa = 0, ridisegna = () => {}, dillo = () => {}, daDisegnare = false;
+  let base = null, versione = null, utente = null, gente = [], muse = 0, timer = null, invio = null, attesa = 0, ridisegna = () => {}, dillo = () => {}, daDisegnare = false;
 
   const prepara = d => {
-    const s = vuoto(); for (const k of ['pren', 'fare', 'spese']) s[k] = d[k];
-    for (const k of ['sito', 'imp', 'stato']) Object.assign(s[k], d[k]);
+    const s = vuoto(); for (const k of ['pren', 'fare', 'spese', 'guadagni']) s[k] = d[k] ?? [];
+    for (const k of ['sito', 'online', 'imp', 'stato']) Object.assign(s[k], d[k]);
     s.widget = completa(d.widget ?? []); s.grafica = 2; return s;
   };
   const pendenti = () => { if (!base) return {}; const { posta, online, ...m } = differenze(base, S); return m; };
@@ -19,7 +19,7 @@ const Archivio = (() => {
   }
   // Riparte dai dati del server e ci rimette sopra le modifiche fatte qui e non ancora salvate.
   function accogli(d, mie) {
-    if (d.uguale) return; const prima = S && canone(S); base = prepara(d.stato); versione = d.versione; utente = d.utente; gente = d.gente; S = unisci(base, mie); presenze();
+    if (d.uguale) return; if (muse !== (muse = d.muse ?? 0)) daDisegnare = true; const prima = S && canone(S); base = prepara(d.stato); versione = d.versione; utente = d.utente; gente = d.gente; S = unisci(base, mie); presenze();
     if (prima !== canone(S)) daDisegnare = true; mostra();
   }
   // Mentre qualcuno sta scrivendo in una pagina il ridisegno aspetta, altrimenti perderebbe il testo.
@@ -104,5 +104,7 @@ const Archivio = (() => {
   }
   // Azioni sugli utenti e sulla password; se la sessione è scaduta si ripassa dall'entrata
   const chiedi = async c => { try { return await chiama(c); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } };
-  return { avvia, salva, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente };
+  // Prima si salva la bozza, poi il server la copia sul sito
+  async function pubblica() { if (!await spedisci() || Object.keys(pendenti()).length) throw new Error('Le ultime modifiche non sono ancora salvate: riprova tra poco.'); accogli(await chiedi({ azione: 'pubblica' }), pendenti()); }
+  return { avvia, salva, pubblica, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente, muse: () => muse };
 })();

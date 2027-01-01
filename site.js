@@ -69,9 +69,11 @@
     // price per night for the chosen dates, solution and guests (no stay total, as Alex asked)
     const SEASON = m => (m === 7 || m === 8) ? 2 : (m === 6 || m === 9) ? 1 : 0;
     const SNAME = ['bassa stagione', 'media stagione', 'alta stagione'];
-    const ROOM = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, APT = [90, 120, 160];
+    const LIST = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, LISTAPT = [90, 120, 160];
     const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
     const nightly = (sol, g, k) => {
+      // prices published from the gestionale, if any (dal-gestionale.js)
+      const P = window.SITO?.prezzi, ROOM = P ? { 2: P.c2, 3: P.c3, 4: P.c4 } : LIST, APT = P ? P.app : LISTAPT;
       if (/^Appartamento/.test(sol)) return g > 8 ? null : APT[k];
       if (/Nido/.test(sol)) return g > 4 ? null : ROOM[Math.max(2, g)][k];
       if (/Volo/.test(sol)) return g > 2 ? null : ROOM[2][k];
@@ -237,7 +239,7 @@
     { q: 'Ci sono spazi comuni?', k: ['salotto', 'salottino', 'saletta', 'soggiorno', 'comun', 'relax', 'tv', 'televis'], a: 'Sì: un salottino con divano per rilassarsi, la sala cucina e il terrazzo.' },
     { q: 'Va bene per i bambini?', k: ['bambin', 'figli', 'neonat', 'culla', 'famigli', 'ragazz', 'piccol'], a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
     { q: "C'è la colazione?", chip: 1, k: ['colazion', 'breakfast', 'cornett', 'caffe', 'brioche', 'mattina'], a: 'La colazione per ora non è inclusa, ma troverete qualche piccola cosa da mangiare. Potete comunque usare la sala cucina.' },
-    { q: 'A che ora sono check-in e check-out?', chip: 1, k: ['check', 'orari', 'orario', 'a che ora', 'entrare', 'arrivo', 'partenza', 'lasciare', 'chiavi', 'uscire'], a: "Il check-in è dalle 13:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.", wa: true },
+    { q: 'A che ora sono check-in e check-out?', chip: 1, k: ['check', 'orari', 'orario', 'a che ora', 'entrare', 'arrivo', 'partenza', 'lasciare', 'chiavi', 'uscire'], a: "Il check-in è dalle 15:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.", wa: true },
     { q: "C'è la lavatrice?", k: ['lavatric', 'lavare', 'lavaggio', 'bucato', 'panni', 'vestiti'], a: 'Sì, se ne avete bisogno la lavatrice c\'è: chiedetecela pure.' },
     { q: 'Asciugamani e lenzuola sono inclusi?', k: ['asciugaman', 'lenzuol', 'biancheria', 'teli', 'coperte', 'cuscin'], a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: "C'è un minimo di notti?", k: ['minimo', 'notti', 'notte sola', 'una notte', 'weekend', 'soggiorno breve', 'quanti giorni'], a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.', link: ['Richiedi disponibilità', 'contatti.html#prenota'] },
@@ -251,6 +253,7 @@
     { q: 'Come vi contatto?', k: ['contatt', 'telefon', 'numero', 'chiamar', 'email', 'mail', 'whatsapp', 'scriver', 'parlare'], a: 'Alex: 392 358 4154. Graziella: 347 591 0138. Email: ilterrazzodellerondini@gmail.com. Oppure scrivici direttamente su WhatsApp:', wa: true },
   ];
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited in the gestionale; aggiorna = what to redraw when they change
   if (sessionStorage.getItem('rondi-off')) return;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -283,7 +286,8 @@
     if (f.wa) waButtons(m);
     log.scrollTop = log.scrollHeight;
   };
-  FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); });
+  const domande = () => { chips.textContent = ''; FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); }); };
+  domande(); RONDI.aggiorna.push(domande);
   form.addEventListener('submit', e => {
     e.preventDefault();
     const q = input.value.trim(); if (!q) return;
