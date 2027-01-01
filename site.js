@@ -39,12 +39,14 @@
       snow: '<path d="M24 4v40M7 14l34 20M41 14L7 34"/>',
       sun: '<path d="M8 36l10-20h12l10 20M14 36v6M34 36v6"/><circle cx="36" cy="10" r="4"/>',
       wash: '<rect x="8" y="4" width="32" height="40" rx="4"/><circle cx="24" cy="27" r="9"/><path d="M8 12h32M14 8h4"/>',
+      grill: '<path d="M10 18h28a14 14 0 0 1-28 0zM17 32l-4 12M31 32l4 12M24 32v12M18 6c-2 3 2 5 0 8M26 6c-2 3 2 5 0 8M34 6c-2 3 2 5 0 8"/>',
+      ev: '<rect x="10" y="6" width="20" height="36" rx="3"/><path d="M22 14l-5 9h6l-5 9M30 18h4a4 4 0 0 1 4 4v12a3 3 0 0 0 6 0V16l-4-4"/>',
       paw: '<circle cx="14" cy="18" r="4"/><circle cx="24" cy="12" r="4"/><circle cx="34" cy="18" r="4"/><path d="M14 36c0-8 5-12 10-12s10 4 10 12c0 4-5 4-10 2-5 2-10 2-10-2z"/>'
     };
     const svg = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
     $('ag').innerHTML = [
-      ['terr', 'Terrazzo panoramico'], ['sun', 'Sdraio per il sole'], ['park', 'Parcheggio privato'], ['bath', 'Due bagni'], ['kit', 'Sala cucina attrezzata'],
-      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata calda e fredda'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['wash', 'Lavatrice su richiesta'], ['beach', 'Mare a 5 minuti']
+      ['terr', 'Terrazzo panoramico con sdraio'], ['park', 'Parcheggio privato'], ['bath', 'Due bagni'], ['kit', 'Sala cucina attrezzata'],
+      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata calda e fredda'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['wash', 'Lavatrice su richiesta'], ['beach', 'Mare a 5 minuti'], ['grill', 'Giardino recintato e barbecue'], ['ev', 'Colonnina per auto elettrica']
     ].map(([k, t]) => `<div>${svg(k)}${t}</div>`).join('');
   }
 
@@ -240,6 +242,8 @@
     { q: 'Va bene per i bambini?', k: ['bambin', 'figli', 'neonat', 'culla', 'famigli', 'ragazz', 'piccol'], a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
     { q: "C'è la colazione?", chip: 1, k: ['colazion', 'breakfast', 'cornett', 'caffe', 'brioche', 'mattina'], a: 'La colazione per ora non è inclusa, ma troverete qualche piccola cosa da mangiare. Potete comunque usare la sala cucina.' },
     { q: 'A che ora sono check-in e check-out?', chip: 1, k: ['check', 'orari', 'orario', 'a che ora', 'entrare', 'arrivo', 'partenza', 'lasciare', 'chiavi', 'uscire'], a: "Il check-in è dalle 15:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.", wa: true },
+    { q: "C'è il barbecue?", k: ['barbecue', 'bbq', 'griglia', 'brace', 'grigliata', 'giardino', 'prato'], a: "Sì, c'è il barbecue e c'è anche un giardino recintato, comodo per pranzi e cene all'aperto e per chi viaggia con il cane." },
+    { q: "Posso ricaricare l'auto elettrica?", k: ['elettric', 'ricaric', 'colonnina', 'tesla', 'wallbox', 'ibrida'], a: "Sì, c'è una colonnina per ricaricare l'auto elettrica." },
     { q: "C'è la lavatrice?", k: ['lavatric', 'lavare', 'lavaggio', 'bucato', 'panni', 'vestiti'], a: 'Sì, se ne avete bisogno la lavatrice c\'è: chiedetecela pure.' },
     { q: 'Asciugamani e lenzuola sono inclusi?', k: ['asciugaman', 'lenzuol', 'biancheria', 'teli', 'coperte', 'cuscin'], a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: "C'è un minimo di notti?", k: ['minimo', 'notti', 'notte sola', 'una notte', 'weekend', 'soggiorno breve', 'quanti giorni'], a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.', link: ['Richiedi disponibilità', 'contatti.html#prenota'] },
@@ -254,6 +258,8 @@
   ];
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited in the gestionale; aggiorna = what to redraw when they change
+  const disegnaFaq = () => { const fl = document.getElementById('faq-list'); if (fl) fl.innerHTML = RONDI.FAQ.map(f => `<details><summary>${f.q}</summary><p>${f.a}${f.link ? ` <a href="${f.link[1]}">${f.link[0]}</a>` : ''}</p></details>`).join(''); };
+  disegnaFaq(); RONDI.aggiorna.push(disegnaFaq);
   if (sessionStorage.getItem('rondi-off')) return;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
