@@ -2,7 +2,7 @@
 // S è quello che si vede; "base" è l'ultimo stato confermato dal server. Si inviano solo le differenze tra i due.
 const Archivio = (() => {
   const API = '/api/gestionale', el = id => document.getElementById(id);
-  let base = null, versione = null, utente = null, gente = [], muse = 0, timer = null, invio = null, attesa = 0, ridisegna = () => {}, dillo = () => {}, daDisegnare = false;
+  let base = null, versione = null, utente = null, gente = [], muse = 0, auto = null, timer = null, invio = null, attesa = 0, ridisegna = () => {}, dillo = () => {}, daDisegnare = false;
 
   const prepara = d => {
     const s = vuoto(); for (const k of ['pren', 'fare', 'spese', 'guadagni']) s[k] = d[k] ?? [];
@@ -13,13 +13,13 @@ const Archivio = (() => {
   const sospeso = () => !!invio || Object.keys(pendenti()).length > 0;
   const rete = t => { el('rete').textContent = t; el('rete').hidden = !t; };
 
-  async function chiama(corpo) {
-    const r = await fetch(API + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(/^(calendario|documento)-/.test(corpo?.azione) ? 60000 : 20000) });
+  async function chiama(corpo, dove = API) {
+    const r = await fetch(dove + (corpo || !versione ? '' : `?versione=${encodeURIComponent(versione)}`), { method: corpo ? 'POST' : 'GET', body: corpo && JSON.stringify(corpo), headers: corpo ? { 'content-type': 'application/json' } : {}, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(/^(calendario|documento)-|^(invia|auto)$/.test(corpo?.azione) ? 60000 : 20000) });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.errore || 'Il server non risponde.'), { stato: r.status }); return d;
   }
   // Riparte dai dati del server e ci rimette sopra le modifiche fatte qui e non ancora salvate.
   function accogli(d, mie) {
-    if (d.uguale) return; if (muse !== (muse = d.muse ?? 0)) daDisegnare = true; const prima = S && canone(S); base = prepara(d.stato); versione = d.versione; utente = d.utente; gente = d.gente; S = unisci(base, mie); presenze();
+    if (d.uguale) return; if (muse !== (muse = d.muse ?? 0)) daDisegnare = true; if (auto !== (auto = d.auto ?? null)) daDisegnare = true; const prima = S && canone(S); base = prepara(d.stato); versione = d.versione; utente = d.utente; gente = d.gente; S = unisci(base, mie); presenze();
     if (prima !== canone(S)) daDisegnare = true; mostra();
   }
   // Mentre qualcuno sta scrivendo in una pagina il ridisegno aspetta, altrimenti perderebbe il testo.
@@ -104,7 +104,9 @@ const Archivio = (() => {
   }
   // Azioni sugli utenti e sulla password; se la sessione è scaduta si ripassa dall'entrata
   const chiedi = async c => { try { return await chiama(c); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } };
+  // Email: il server scrive i dati della prenotazione presi dall'archivio, quindi prima si salva
+  async function posta(c) { if (!await spedisci() || Object.keys(pendenti()).length) throw new Error('Le ultime modifiche non sono ancora salvate: riprova tra poco.'); try { return await chiama(c, '/api/email'); } catch (err) { if (err.stato === 401) await guasto(err, {}); throw Object.assign(err, { message: spiega(err) }); } finally { aggiorna(); } }
   // Prima si salva la bozza, poi il server la copia sul sito
   async function pubblica() { if (!await spedisci() || Object.keys(pendenti()).length) throw new Error('Le ultime modifiche non sono ancora salvate: riprova tra poco.'); accogli(await chiedi({ azione: 'pubblica' }), pendenti()); }
-  return { avvia, salva, pubblica, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente, muse: () => muse };
+  return { avvia, salva, pubblica, posta, auto: () => auto, rileggi: aggiorna, esci, chiedi, pendenti, utente: () => utente, gente: () => gente, muse: () => muse };
 })();

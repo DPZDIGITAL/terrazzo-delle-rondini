@@ -28,3 +28,5 @@ Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e dat
 - **Calendari**: `calendari.mjs` legge i link iCal dei portali e scrive i nostri, serviti da `/api/calendario/<segreto>.ics`. La lettura parte ogni 20 minuti da `pg_cron` e, di scorta, ogni 4 ore da `battito`. Le regole di importazione sono in `g_calendario_importa`, le prove in `test/calendari.test.mjs`.
 - **Modulo del sito**: `site.js` invia la richiesta sia a Netlify (email) sia al gestionale, dove entra come "Da confermare".
 - **Documenti**: file in un archivio privato di Supabase (`documenti`), aperti con un link di un minuto, solo per chi amministra.
+- **Voci**: `spese` e `guadagni` hanno `voci` (commissioni e righe libere); `importo` resta la cifra finale, quella di partenza si ricava.
+- **Email**: testi e grafica in `gestionale/email.js`, usato sia per l'anteprima sia per spedire. Il gestionale chiama `/api/email` (`netlify/functions/email.mjs`, `lib/posta.mjs`): il permesso e lo storico li dà Supabase, a spedire è Gmail con `GMAIL_USER` e `GMAIL_APP_PASSWORD`. I saluti automatici partono con `battito.mjs`, solo se accesi nella sezione Saluti (serve `CONFIRM_SECRET`).

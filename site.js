@@ -345,3 +345,6 @@
   lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
   document.addEventListener('keydown',function(e){ if(lb.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') show(i-1); if(e.key==='ArrowRight') show(i+1); });
 })();
+
+// Date vuote: mostra "Scegli la data" finché non ne viene scelta una (su iPhone il campo vuoto resta bianco)
+(() => { const segna = i => i.closest('.data')?.classList.toggle('piena', !!i.value); document.querySelectorAll('.data input[type=date]').forEach(i => { segna(i); ['input', 'change', 'blur'].forEach(e => i.addEventListener(e, () => document.querySelectorAll('.data input[type=date]').forEach(segna))); }); })();

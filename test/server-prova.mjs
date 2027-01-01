@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { crea } from '../supabase/functions/gestionale/servizio.mjs';
+import { posta } from '../lib/posta.mjs';
 import { accessiFinti, cassettoFinto, database, primo } from './finta.mjs';
 
 const porta = 8130, dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist'), { db, pool } = await database('rondini_prova'), accessi = accessiFinti(pool);
@@ -14,6 +15,8 @@ await db('g_luoghi_importa', { p_testo: "411109016,LAPEDONA,FM,\n411109006,FERMO
 // Portale finto: risponde a ogni link con una prenotazione e una chiusura
 const prendi = async u => { const g = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10).replaceAll('-', ''); return u.includes('guasto') ? new Response('', { status: 404 }) : new Response(`BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:uno@airbnb.com\r\nDTSTART;VALUE=DATE:${g(40)}\r\nDTEND;VALUE=DATE:${g(43)}\r\nSUMMARY:Reserved\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`); };
 const api = crea({ accessi, db, cassetto, prendi, origini: /^http:\/\/localhost:8130$/ });
+// Casella finta: le email restano in memoria e si leggono da /__posta
+const spedite = [], caselle = posta({ env: { GMAIL_USER: 'casella@esempio.it', GMAIL_APP_PASSWORD: 'finta', CONFIRM_SECRET: 'finto' }, trasporto: () => ({ sendMail: async m => { if (m.to.includes('guasta')) throw Object.assign(new Error(), { code: 'EENVELOPE' }); spedite.push(m); } }), prendi: (u, o) => api(new Request(`http://localhost:${porta}/api/gestionale`, { ...o, headers: { ...o.headers, origin: o.headers.origin.startsWith('https://ilterr') ? `http://localhost:${porta}` : o.headers.origin } })) });
 const [cspG, cspC] = [...(await readFile(path.join(dist, '../netlify.toml'), 'utf8')).matchAll(/Content-Security-Policy = "(.+)"/g)].map(m => m[1]), csp = p => p.startsWith('/gestionale/') ? cspG : p.startsWith('/checkin/') ? cspC : null;
 const TIPI = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', ico: 'image/x-icon', webmanifest: 'application/json' };
 
@@ -22,6 +25,8 @@ createServer(async (q, r) => {
   if (u.pathname.startsWith('/__prova/')) { accessi[u.pathname.slice(9)](); return r.end('ok'); }
   if (u.pathname.startsWith('/__doc/')) { const d = cassetto.m.get(u.pathname.slice(7)); r.writeHead(d ? 200 : 404, { 'content-type': d?.t ?? 'text/plain' }); return r.end(d?.b); }
   if (u.pathname.startsWith('/api/calendario/')) { u.searchParams.set('ics', u.pathname.slice(16)); u.pathname = '/api/gestionale'; }
+  if (u.pathname === '/__posta') { if (u.searchParams.has('coda')) await caselle.automatici(); r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify(spedite)); }
+  if (u.pathname === '/api/email') { const x = await caselle.servi(new Request(u, { method: q.method, headers: q.headers, ...(pezzi.length && { body: Buffer.concat(pezzi) }) })); r.writeHead(x.status, { 'content-type': x.headers.get('content-type'), 'set-cookie': x.headers.getSetCookie() }); return r.end(await x.text()); }
   if (u.pathname === '/api/muse') { u.search = '?muse=1'; u.pathname = '/api/gestionale'; }
   if (u.pathname === '/api/gestionale') { const x = await api(new Request(u, { method: q.method, headers: q.headers, ...(pezzi.length && { body: Buffer.concat(pezzi) }) })); r.writeHead(x.status, { 'content-type': x.headers.get('content-type'), 'set-cookie': x.headers.getSetCookie() }); return r.end(Buffer.from(await x.arrayBuffer())); }
   try {

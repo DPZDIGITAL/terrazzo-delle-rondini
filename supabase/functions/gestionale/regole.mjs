@@ -19,6 +19,15 @@ export const GUADAGNI = ['Extra degli ospiti', 'Rimborso', 'Contributo', 'Altro'
 const WIDGET = ['oggi', 'richieste', 'giorni', 'fare', 'incassi', 'canali', 'stanze', 'arrivi', 'posta', 'obblighi', 'cielo', 'occupazione'];
 const COLORI = ['bianco', 'sabbia', 'salvia', 'acqua', 'rosa', 'lilla', 'verde', 'mare', 'terra', 'notte'];
 
+// "importo" è la cifra finale: in un guadagno le voci si tolgono dal lordo, in una spesa si aggiungono
+export const cent = n => Math.round(n * 100 + 1e-7) / 100;
+export const lordo = (x, segno) => cent(x.importo + segno * (x.voci ?? []).reduce((t, v) => t + v.i, 0));
+function movimento(x, categorie, segno) {
+  const r = { id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, categorie, 'categoria'), desc: testo(x.desc, 200, 'motivazione').trim() || no('Manca la motivazione'), importo: cent(numero(x.importo, 0.01, 1e6, 'importo')),
+    voci: elenco(x.voci ?? [], 20, 'voci', v => ({ n: testo(v.n, 60, 'nome della voce').trim() || no('Manca il nome di una voce'), p: v.p === null || v.p === undefined ? null : numero(v.p, 0, 100, 'percentuale'), i: cent(numero(v.i, 0, 1e6, 'importo della voce')) })) };
+  const base = lordo(r, segno); if (base < 0) no('Le voci superano il totale'); if (r.voci.some(v => v.p !== null && Math.abs(v.i - base * v.p / 100) > .0151)) no('Una percentuale non corrisponde al suo importo'); return r;
+}
+
 const VOCI = {
   pren(x) {
     const stato = uno(x.stato, ['richiesta', 'confermata', 'annullata', 'chiuso'], 'stato'), chiuso = stato === 'chiuso', sol = uno(x.sol, Object.keys(MAX), 'soluzione');
@@ -30,8 +39,8 @@ const VOCI = {
     return b.al > b.dal ? b : no('La partenza deve essere dopo l\'arrivo');
   },
   fare: x => ({ id: x.id, testo: testo(x.testo, 300, 'cosa da fare').trim() || no('Manca il testo'), chi: testo(x.chi ?? '', 60, 'chi'), quando: giorno(x.quando, 'quando'), fatto: x.fatto === true, ...(idValido(x.pren) && { pren: x.pren }), ...(['schedina', 'istat'].includes(x.tipo) && { tipo: x.tipo }) }),
-  guadagni: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, GUADAGNI, 'categoria'), desc: testo(x.desc, 200, 'motivazione').trim() || no('Manca la motivazione'), importo: numero(x.importo, 0.01, 1e6, 'importo') }),
-  spese: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, CATEGORIE, 'categoria'), desc: testo(x.desc, 200, 'motivazione').trim() || no('Manca la motivazione'), importo: numero(x.importo, 0.01, 1e6, 'importo') })
+  guadagni: x => movimento(x, GUADAGNI, 1),
+  spese: x => movimento(x, CATEGORIE, -1)
 };
 
 const pagina = (x, extra = []) => {
@@ -52,14 +61,14 @@ function canali(x) {
   const l = elenco(x, 30, 'canali', c => ({ id: canale(c.id), nome: testo(c.nome, 40, 'nome del canale').trim() || no('Manca il nome del canale'), col: uno(c.col, TINTE, 'colore'), link: collegamento(c.link, 'annuncio'), gestione: collegamento(c.gestione, 'gestione'), spento: c.spento === true }));
   return l.length && new Set(l.map(c => c.id)).size === l.length ? l : no('Canali non validi');
 }
-export const INFO = ['nome', 'tipologia', 'cin', 'cir', 'scia', 'categoria', 'ross', 'camere', 'letti', 'proprietario', 'cf', 'piva', 'nascita', 'residenza', 'via', 'cap', 'comune', 'provincia', 'catasto', 'tel1', 'tel2', 'email', 'pec', 'sito', 'iban', 'banca', 'assicurazione', 'polizza', 'commercialista', 'wifi', 'emergenze', 'note'];
+export const INFO = ['nome', 'tipologia', 'cin', 'cir', 'scia', 'categoria', 'ross', 'camere', 'letti', 'proprietario', 'cf', 'piva', 'nascita', 'residenza', 'via', 'cap', 'comune', 'provincia', 'catasto', 'tel1', 'tel2', 'email', 'pec', 'sito', 'intestatario', 'iban', 'banca', 'assicurazione', 'polizza', 'commercialista', 'wifi', 'emergenze', 'note'];
 function attivita(x) {
   oggetto(x, 'attività'); const r = {}; for (const k of INFO) if (x[k]) r[k] = testo(x[k], k === 'note' ? 4000 : 300, k);
   r.altro = elenco(x.altro ?? [], 40, 'altre informazioni', a => ({ n: testo(a.n, 80, 'nome'), v: testo(a.v, 1000, 'valore') })); return r;
 }
 const SEZIONI = {
   sito: SITO,
-  imp: { comm: x => Object.fromEntries(Object.entries(oggetto(x, 'commissioni')).slice(0, 60).map(([c, n]) => [canale(c), numero(n, 0, 50, 'commissione')])), canali, attivita },
+  imp: { comm: x => Object.fromEntries(Object.entries(oggetto(x, 'commissioni')).slice(0, 60).map(([c, n]) => [canale(c), numero(n, 0, 50, 'commissione')])), canali, attivita, saluti: x => ({ it: testo(oggetto(x, 'saluti').it, 1500, 'saluti'), en: testo(x.en, 1500, 'saluti in inglese'), link: collegamento(x.link, 'recensioni') }) },
   stato: Object.fromEntries(['nido', 'volo'].map(s => [s, x => uno(x, ['ok', 'pulire'], 'stanza')]))
 };
 const widget = x => x === null ? null : Array.isArray(x) && x.length <= WIDGET.length ? x.map(w => ({ id: uno(oggetto(w, 'widget').id, WIDGET, 'widget'), l: uno(w.l, [4, 6, 8, 12], 'larghezza'), on: w.on === true, ...(w.c !== undefined && { c: uno(w.c, COLORI, 'colore') }) })) : no('Widget non validi');
@@ -76,6 +85,11 @@ export function convalida(m) {
   if (m.widget !== undefined) r.widget = widget(m.widget);
   return r;
 }
+
+// Email dal gestionale: i tipi sono quelli di gestionale/email.js
+const EMAIL = ['ricevuta', 'conferma', 'modifica', 'rifiuto', 'annullata', 'bonifico', 'pagamento', 'rimborso', 'rimborsato', 'arrivo', 'saluti', 'libero'];
+export const lettera = x => ({ tipo: uno(x.tipo, EMAIL, 'tipo di email'), lingua: uno(x.lingua, ['it', 'en'], 'lingua'), oggetto: testo(x.oggetto, 200, 'oggetto').replace(/\s+/g, ' ').trim() || no('Manca l\'oggetto'), testo: testo(x.testo, 5000, 'testo').trim() || no('Manca il testo'), importo: x.importo === null || x.importo === undefined ? null : cent(numero(x.importo, 0.01, 1e6, 'importo')) });
+export const segno = x => ({ canale: uno(x.canale, ['whatsapp', 'nessuno'], 'canale'), tipo: uno(x.tipo, ['saluti', 'messaggio'], 'tipo'), oggetto: testo(x.oggetto ?? '', 120, 'oggetto'), testo: testo(x.testo ?? '', 5000, 'testo') });
 
 export const RUOLI = ['amministratore', 'collaboratore'];
 export const persona = x => {

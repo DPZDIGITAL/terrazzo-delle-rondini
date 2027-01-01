@@ -3,12 +3,12 @@
 (() => {
   const CHIAVE = 'sito-pubblicato', $ = q => document.querySelector(q), cifre = t => '39' + t.replace(/\D/g, '').replace(/^(00)?39(?=\d{9})/, '');
   // Come sono scritti oggi nelle pagine: si cercano questi per sostituirli
-  const ora = { tel1: '392 358 4154', tel2: '347 591 0138', email: 'ilterrazzodellerondini@gmail.com', cin: 'da inserire' };
+  const ora = { tel1: '392 358 4154', tel2: '347 591 0138', email: 'ilterrazzodellerondini@gmail.com', cin: 'IT109009C1W5B3SFXL' };
   const scrivi = (q, t) => { const x = $(q); if (x && t) x.textContent = t; };
   let cambi = [];
   const aggiorna = t => cambi.reduce((r, [a, b]) => r.split(a).join(b), t);
   function contatti(c) {
-    cambi = []; for (const k in ora) { const nuovo = (c[k] || '').trim(); if (!nuovo || nuovo === ora[k]) continue; if (k === 'cin') cambi.push([`CIN: ${ora.cin}`, `CIN: ${nuovo}`]); else { cambi.push([ora[k], nuovo]); if (k !== 'email') cambi.push([cifre(ora[k]), cifre(nuovo)]); } ora[k] = nuovo; }
+    cambi = []; for (const k in ora) { const nuovo = (c[k] || '').trim(); if (!nuovo || nuovo === ora[k] || /da inserire/i.test(nuovo)) continue; if (k === 'cin') cambi.push([`CIN: ${ora.cin}`, `CIN: ${nuovo}`]); else { cambi.push([ora[k], nuovo]); if (k !== 'email') cambi.push([cifre(ora[k]), cifre(nuovo)]); } ora[k] = nuovo; }
     if (!cambi.length) return;
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); while (w.nextNode()) { const t = aggiorna(w.currentNode.data); if (t !== w.currentNode.data) w.currentNode.data = t; }
     for (const a of document.querySelectorAll('a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me/"]')) { const h = a.getAttribute('href'), t = aggiorna(h); if (t !== h) { a.setAttribute('href', t); if (h.startsWith('mailto:')) a.textContent = c.email; } }

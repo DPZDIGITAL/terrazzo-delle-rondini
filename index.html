@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il Terrazzo delle Rondini</title>
 <meta name="claude:search" content="Sito del bed and breakfast Il Terrazzo delle Rondini sulle colline delle Marche, vicino al mare Adriatico: appartamento fino a 8 persone o due stanze in formula B&amp;B, con terrazzo e parcheggio privato. Foto della spiaggia in apertura, barra per scegliere date e ospiti, anteprime di appartamento e stanze, servizi e periodi di apertura.">
@@ -42,8 +43,8 @@
 
 <section class="book w" aria-label="Verifica disponibilità">
   <form id="f" action="contatti.html#prenota" method="get">
-    <div><label for="arr">Arrivo</label><input type="date" id="arr" name="arr" required></div>
-    <div><label for="par">Partenza</label><input type="date" id="par" name="par" required></div>
+    <div class="data"><label for="arr">Arrivo</label><i>Scegli<span> la data</span></i><input type="date" id="arr" name="arr" required></div>
+    <div class="data"><label for="par">Partenza</label><i>Scegli<span> la data</span></i><input type="date" id="par" name="par" required></div>
     <div><label for="osp">Ospiti</label><select id="osp" name="osp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
     <div><label for="cam">Soluzione</label><select id="cam" name="s"><option value="Appartamento">Appartamento</option><option value="B&amp;B, Stanza Nido (quadrupla)">B&amp;B, Stanza Nido (quadrupla)</option><option value="B&amp;B, Stanza Volo (matrimoniale)">B&amp;B, Stanza Volo (matrimoniale)</option><option value="B&amp;B, entrambe le stanze">B&amp;B, entrambe le stanze</option></select></div>
     <button class="btn" type="submit">Prenota</button>
