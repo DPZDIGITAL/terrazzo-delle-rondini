@@ -64,3 +64,8 @@ test('copia del giorno', async () => { assert.equal((await pool.query('select * 
 test('chi non passa dalla funzione non vede niente', async () => {
   for (const r of ['anon', 'authenticated']) for (const q of ['select public.g_persone()', 'select public.g_dati()', 'select * from gestionale.prenotazioni', "select public.g_invito('x')"]) { const c = await pool.connect(); await c.query(`set role ${r}`); await assert.rejects(c.query(q), /permission denied/, `${r}: ${q}`); await c.query('reset role'); c.release(); }
 });
+test('il gestionale risponde al dominio nuovo, al vecchio e alle anteprime', async () => {
+  const { readFile } = await import('node:fs/promises'), t = await readFile(new URL('../supabase/functions/gestionale/index.ts', import.meta.url), 'utf8'), o = new RegExp(t.match(/origini: \/(.+)\/ \}/)[1]);
+  for (const u of ['https://ilterrazzodellerondini.it', 'https://www.ilterrazzodellerondini.it', 'https://terrazzo-delle-rondini.netlify.app', 'https://deploy-preview-7--terrazzo-delle-rondini.netlify.app']) assert.ok(o.test(u), u);
+  for (const u of ['http://ilterrazzodellerondini.it', 'https://ilterrazzodellerondini.it.altro.it', 'https://finto-ilterrazzodellerondini.it', 'https://ilterrazzodellerondiniXit', '']) assert.ok(!o.test(u), u);
+});

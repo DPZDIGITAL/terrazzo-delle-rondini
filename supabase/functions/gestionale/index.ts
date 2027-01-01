@@ -32,4 +32,4 @@ const cassetto = {
   async togli(file: string) { const { error } = await armadio.remove([file]); if (error) throw error; }
 };
 
-Deno.serve(crea({ accessi, db, cassetto, origini: /^https:\/\/(deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app$/ }));
+Deno.serve(crea({ accessi, db, cassetto, origini: /^https:\/\/((deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app|(www\.)?ilterrazzodellerondini\.it)$/ }));
