@@ -127,6 +127,8 @@ const SITO = {
     { q: 'Va bene per i bambini?', a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
     { q: 'C\'è la colazione?', a: 'La colazione per ora non è inclusa, ma troverete qualche piccola cosa da mangiare. Potete comunque usare la sala cucina.' },
     { q: 'A che ora sono check-in e check-out?', a: 'Il check-in è dalle 15:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.' },
+    { q: 'C\'è il barbecue?', a: 'Sì, c\'è il barbecue e c\'è anche un giardino recintato, comodo per pranzi e cene all\'aperto e per chi viaggia con il cane.' },
+    { q: 'Posso ricaricare l\'auto elettrica?', a: 'Sì, c\'è una colonnina per ricaricare l\'auto elettrica.' },
     { q: 'C\'è la lavatrice?', a: 'Sì, se ne avete bisogno la lavatrice c\'è: chiedetecela pure.' },
     { q: 'Asciugamani e lenzuola sono inclusi?', a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: 'C\'è un minimo di notti?', a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.' },

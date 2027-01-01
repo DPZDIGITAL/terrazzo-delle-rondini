@@ -253,6 +253,7 @@
     { q: 'Come vi contatto?', k: ['contatt', 'telefon', 'numero', 'chiamar', 'email', 'mail', 'whatsapp', 'scriver', 'parlare'], a: 'Alex: 392 358 4154. Graziella: 347 591 0138. Email: ilterrazzodellerondini@gmail.com. Oppure scrivici direttamente su WhatsApp:', wa: true },
   ];
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited in the gestionale; aggiorna = what to redraw when they change
   if (sessionStorage.getItem('rondi-off')) return;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -286,7 +287,7 @@
     log.scrollTop = log.scrollHeight;
   };
   const domande = () => { chips.textContent = ''; FAQ.filter(f => f.chip).forEach(f => { const c = el('button', '', f.q); c.type = 'button'; c.addEventListener('click', () => { say(f.q, 'me'); answer(f); }); chips.appendChild(c); }); };
-  domande(); window.RONDI = { FAQ, WA, domande }; window.rondiPronta?.(); // answers edited in the gestionale
+  domande(); RONDI.aggiorna.push(domande);
   form.addEventListener('submit', e => {
     e.preventDefault();
     const q = input.value.trim(); if (!q) return;

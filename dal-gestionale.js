@@ -20,7 +20,7 @@
     if (s.prezzi) { const p = s.prezzi, f = l.find(x => x.q === 'Quanto costa?'); if (f) f.a = `Prezzi a notte. Camera per 2: ${p.c2[0]} € in bassa stagione, ${p.c2[1]} € in media, ${p.c2[2]} € in alta. Camera per 3 (Stanza Nido): ${p.c3[0]}, ${p.c3[1]} o ${p.c3[2]} €. Camera per 4 (Stanza Nido): ${p.c4[0]}, ${p.c4[1]} o ${p.c4[2]} €. Appartamento intero: ${p.app[0]}, ${p.app[1]} o ${p.app[2]} €. Bassa stagione da ottobre a maggio, media giugno e settembre, alta luglio e agosto. Colazione non inclusa.`; }
     const prima = { tel1: '392 358 4154', tel2: '347 591 0138', email: 'ilterrazzodellerondini@gmail.com' };
     for (const f of l) for (const k in prima) f.a = f.a.split(prima[k]).join(ora[k]);
-    r.FAQ.splice(0, r.FAQ.length, ...l); r.WA[0][1] = cifre(ora.tel1); r.WA[1][1] = cifre(ora.tel2); r.domande();
+    r.FAQ.splice(0, r.FAQ.length, ...l); r.WA[0][1] = cifre(ora.tel1); r.WA[1][1] = cifre(ora.tel2); r.aggiorna.forEach(f => f());
   }
   function applica(s) {
     window.SITO = s; const pagina = location.pathname.match(/(appartamento|bnb|contatti)(\.html)?$/)?.[1] ?? ($('header.hero') ? 'home' : ''), p = s.prezzi;
