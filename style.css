@@ -1,5 +1,5 @@
 
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#ffffff,#121d1c);
 --card:light-dark(#ffffff,#1a2928);
 --beige:light-dark(#f7f4ee,#162322);
@@ -331,3 +331,12 @@ nav .w{min-height:72px}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{margin:0 0 16px;color:var(--soft);line-height:1.7}
 .faq details a{color:#045050}
+
+/* Date su iPhone: stessa larghezza della colonna e suggerimento quando sono vuote */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0}
+.data{position:relative}
+.data>i{position:absolute;left:13px;bottom:0;height:46px;display:flex;align-items:center;font-style:normal;color:#8a9a97;pointer-events:none;font-size:16px}
+.data.piena>i,.data:focus-within>i{display:none}
+.data:not(.piena) input[type=date]:not(:focus)::-webkit-datetime-edit{color:transparent}
