@@ -219,7 +219,7 @@
 (() => {
   const WA = [['Alex', '393923584154'], ['Graziella', '393475910138']];
   const waLink = (num, text) => `https://wa.me/${num}?text=${encodeURIComponent(text || 'Ciao, vi scrivo dal sito del Terrazzo delle Rondini.')}`;
-  const MAPS = 'https://www.google.com/maps/search/?api=1&query=Via+Madonna+Man%C3%B9+51+Lapedona+FM';
+  const MAPS = 'https://www.google.com/maps/search/?api=1&query=43.1209,13.8059';
   // everything known about the house; k = words that point to the answer (accents removed)
   const FAQ = [
     { q: 'Sono ammessi animali?', chip: 1, k: ['animal', 'cane', 'cani', 'gatto', 'gatti', 'cagnolin', 'pet', 'dog', 'amici a quattro zampe'], a: 'Sì, gli animali sono ammessi, anche i cani, senza supplementi e senza limiti di taglia.' },
