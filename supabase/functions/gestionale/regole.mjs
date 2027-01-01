@@ -6,7 +6,7 @@ const testo = (x, max, nome) => typeof x === 'string' && x.length <= max ? x : n
 const numero = (x, min, max, nome) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? x : no(`Numero non valido: ${nome}`);
 const intero = (x, min, max, nome) => Number.isInteger(x) ? numero(x, min, max, nome) : no(`Numero non valido: ${nome}`);
 const uno = (x, lista, nome) => lista.includes(x) ? x : no(`Valore non valido: ${nome}`);
-const giorno = (x, nome) => typeof x === 'string' && /^20\d\d-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x ? x : no(`Data non valida: ${nome}`);
+export const giorno = (x, nome) => typeof x === 'string' && /^20\d\d-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x ? x : no(`Data non valida: ${nome}`);
 const oggetto = (x, nome) => x && typeof x === 'object' && !Array.isArray(x) ? x : no(`Dati non validi: ${nome}`);
 export const idValido = x => typeof x === 'string' && /^x[a-z0-9]{4,40}$/.test(x);
 
@@ -14,7 +14,8 @@ const MAX = { app: 8, due: 6, nido: 4, volo: 2 };
 export const canale = x => typeof x === 'string' && /^[a-z][a-z0-9]{2,19}$/.test(x) ? x : no('Canale non valido');
 export const soluzione = x => uno(x, Object.keys(MAX), 'soluzione');
 export const MASSIMO = MAX;
-const CATEGORIE = ['Pulizie e lavanderia', 'Utenze', 'Manutenzione', 'Spesa per gli ospiti', 'Tasse e commercialista', 'Altro'];
+export const CATEGORIE = ['Pulizie e lavanderia', 'Utenze', 'Manutenzione', 'Spesa per gli ospiti', 'Tasse e commercialista', 'Altro'];
+export const GUADAGNI = ['Extra degli ospiti', 'Rimborso', 'Contributo', 'Altro'];
 const WIDGET = ['oggi', 'richieste', 'giorni', 'fare', 'incassi', 'canali', 'stanze', 'arrivi', 'posta', 'obblighi', 'cielo', 'occupazione'];
 const COLORI = ['bianco', 'sabbia', 'salvia', 'acqua', 'rosa', 'lilla', 'verde', 'mare', 'terra', 'notte'];
 
@@ -29,7 +30,8 @@ const VOCI = {
     return b.al > b.dal ? b : no('La partenza deve essere dopo l\'arrivo');
   },
   fare: x => ({ id: x.id, testo: testo(x.testo, 300, 'cosa da fare').trim() || no('Manca il testo'), chi: testo(x.chi ?? '', 60, 'chi'), quando: giorno(x.quando, 'quando'), fatto: x.fatto === true, ...(idValido(x.pren) && { pren: x.pren }), ...(['schedina', 'istat'].includes(x.tipo) && { tipo: x.tipo }) }),
-  spese: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, CATEGORIE, 'categoria'), desc: testo(x.desc, 200, 'descrizione').trim() || no('Manca la descrizione'), importo: numero(x.importo, 0.01, 1e6, 'importo') })
+  guadagni: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, GUADAGNI, 'categoria'), desc: testo(x.desc, 200, 'motivazione').trim() || no('Manca la motivazione'), importo: numero(x.importo, 0.01, 1e6, 'importo') }),
+  spese: x => ({ id: x.id, data: giorno(x.data, 'data'), cat: uno(x.cat, CATEGORIE, 'categoria'), desc: testo(x.desc, 200, 'motivazione').trim() || no('Manca la motivazione'), importo: numero(x.importo, 0.01, 1e6, 'importo') })
 };
 
 const pagina = (x, extra = []) => {
@@ -43,7 +45,7 @@ const SITO = {
   prezzi: x => Object.fromEntries(['c2', 'c3', 'c4', 'app'].map(k => [k, Array.isArray(oggetto(x, 'prezzi')[k]) && x[k].length === 3 ? x[k].map(n => numero(n, 0, 10000, 'prezzo')) : no('Prezzi non validi')])),
   rondi: x => Array.isArray(x) && x.length <= 80 ? x.map(r => ({ q: testo(oggetto(r, 'domanda').q, 300, 'domanda'), a: testo(r.a, 2000, 'risposta') })) : no('Risposte non valide')
 };
-const TINTE = ['verde', 'menta', 'corallo', 'oro', 'blu', 'viola', 'arancio', 'vino', 'grigio', 'notte'];
+export const TINTE = ['verde', 'menta', 'corallo', 'oro', 'blu', 'viola', 'arancio', 'vino', 'grigio', 'notte'];
 const collegamento = (x, nome) => { const t = testo(x ?? '', 500, nome).trim(); if (!t) return ''; try { if (new URL(t).protocol === 'https:') return t; } catch { /* sotto */ } return no(`Il link deve iniziare con https:// (${nome})`); };
 const elenco = (x, max, nome, f) => Array.isArray(x) && x.length <= max ? x.map(y => f(oggetto(y, nome))) : no(`Dati non validi: ${nome}`);
 function canali(x) {
@@ -86,15 +88,19 @@ export const uuid = x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x) ? x 
 
 // Modulo pubblico del sito. I nomi delle soluzioni sono quelli della pagina Contatti.
 const DAL_SITO = { Appartamento: 'app', 'B&B, Stanza Nido (quadrupla)': 'nido', 'B&B, Stanza Volo (matrimoniale)': 'volo', 'B&B, entrambe le stanze': 'due' };
-const LISTINO = { c2: [50, 60, 75], c3: [70, 80, 95], c4: [85, 100, 115], app: [90, 120, 160] };
+export const LISTINO = { c2: [50, 60, 75], c3: [70, 80, 95], c4: [85, 100, 115], app: [90, 120, 160] };
+// Prezzo di un soggiorno secondo il listino, notte per notte
+export function prezzo({ sol, dal, al, ospiti }, p) {
+  const camera = (n, t) => p['c' + Math.min(4, Math.max(2, n))][t]; let r = 0;
+  for (let g = Date.parse(dal); g < Date.parse(al); g += 864e5) { const m = new Date(g).getUTCMonth() + 1, t = m === 7 || m === 8 ? 2 : m === 6 || m === 9 ? 1 : 0; r += sol === 'app' ? p.app[t] : sol === 'volo' ? p.c2[t] : sol === 'due' ? p.c2[t] + camera(ospiti - 2, t) : camera(ospiti, t); }
+  return r;
+}
 export function richiesta(x, prezzi) {
   if (x.sito) no('Richiesta non valida.'); // campo trappola: lo compilano solo i programmi
   const sol = DAL_SITO[x.soluzione] ?? no('Soluzione non valida'), scritti = intero(+x.ospiti, 1, 8, 'ospiti'), ospiti = Math.min(scritti, MAX[sol]);
   const b = VOCI.pren({ nome: x.nome, tel: x.telefono, email: x.email, canale: 'sito', sol, dal: x.arrivo, al: x.partenza, ospiti, bambini: Math.min(+x.bambini || 0, ospiti), stato: 'richiesta', note: testo(x.note ?? '', 1800, 'note') + (scritti > ospiti ? `\nHanno scritto ${scritti} ospiti: sono troppi per questa soluzione.` : '') });
   const oggi = new Date().toISOString().slice(0, 10), p = prezzi ?? LISTINO; if (b.al <= oggi || (Date.parse(b.al) - Date.parse(b.dal)) / 864e5 > 90) no('Date non valide');
-  const camera = (n, t) => p['c' + Math.min(4, Math.max(2, n))][t]; b.totale = 0;
-  for (let g = Date.parse(b.dal); g < Date.parse(b.al); g += 864e5) { const m = new Date(g).getUTCMonth() + 1, t = m === 7 || m === 8 ? 2 : m === 6 || m === 9 ? 1 : 0; b.totale += sol === 'app' ? p.app[t] : sol === 'volo' ? p.c2[t] : sol === 'due' ? p.c2[t] + camera(ospiti - 2, t) : camera(ospiti, t); }
-  return b;
+  b.totale = prezzo(b, p); return b;
 }
 // Documenti dell'attività: si guarda il contenuto, non solo il nome del file
 const TIPI = { 'application/pdf': [0x25, 0x50, 0x44, 0x46], 'image/jpeg': [0xff, 0xd8, 0xff], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/webp': [0x52, 0x49, 0x46, 0x46] };

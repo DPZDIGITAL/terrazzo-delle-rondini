@@ -1,5 +1,6 @@
 // Regole di accesso e azioni del gestionale. "accessi" parla con Supabase Auth, "db" chiama le funzioni SQL g_*.
 import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, password, persona, richiesta, soluzione, uuid } from './regole.mjs';
+import { muse } from './muse.mjs';
 import { indirizzo, leggi, scarica, scrivi } from './calendari.mjs';
 import { DOCUMENTI, MEZZI, MOTIVI, ora, ospiti, questura, regione, scelta } from './schedine.mjs';
 
@@ -16,6 +17,7 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
       catch (e) { const nota = e instanceof Rifiuto || e?.code === 'P0001' ? e.message : 'Lettura non riuscita: riprovo più tardi.'; if (!(e instanceof Rifiuto)) console.error('Calendario', e?.name, e?.code); await db('g_calendario_errore', { p_id: c.id, p_errore: nota }); return { errore: nota }; }
     }));
   }
+  const assistente = muse({ db, impronta, segreto });
   return async req => {
     const uscita = [], risposta = (stato, corpo) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }); for (const c of uscita) h.append('set-cookie', c); return new Response(JSON.stringify(corpo), { status: stato, headers: h }); };
     const apri = s => uscita.push(biscotto(ACCESSO, s.accesso, 3600), biscotto(RINNOVO, s.rinnovo, 60 * 86400)), chiudi = () => uscita.push(biscotto(ACCESSO, '', 0), biscotto(RINNOVO, '', 0));
@@ -57,6 +59,17 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
         const l = await db('g_arrivi_mese', { p_da: c.mese + '-01' }), pronti = l.filter(a => a.ospiti.length);
         return { nome: `${i.ross}_${c.mese}.txt`, testo: regione(l, { camere: n('camere'), letti: n('letti') }), ospiti: pronti.reduce((t, a) => t + a.ospiti.length, 0), mancano: l.filter(a => !a.ospiti.length).map(a => a.nome) };
       },
+      // Muse: la chiave la crea e la toglie chi amministra, le proposte le approva chiunque lavori nel gestionale
+      muse: async () => { const p = await chi(); return { muse: { ...await db('g_muse', {}), capo: p.ruolo === 'amministratore' } }; },
+      async 'muse-salva'(c) {
+        const p = await amministra(); if (!['guarda', 'chiede', 'fa'].includes(c.modo) || typeof c.documenti !== 'boolean') throw new Rifiuto(400, 'Permessi non validi');
+        // Testi, canali e commissioni mai cambiati vivono solo nella pagina: si scrivono in archivio, così Muse vede le stesse cose
+        if (c.base) { const b = convalida({ sito: c.base.sito, imp: c.base.imp }), { sito, imp } = (await dati(p)).stato; for (const [k, v] of [['sito', sito], ['imp', imp]]) for (const x in b[k]) if (v[x]) delete b[k][x]; await db('g_salva', { p_persona: p.id, p_mod: b }); }
+        const chiave = c.nuova === true ? 'rondini_' + segreto() : null; await db('g_muse_salva', { p_persona: p.id, p_impronta: chiave && await impronta(chiave), p_modo: c.modo, p_documenti: c.documenti }); return { chiave, ...await AZIONI.muse() };
+      },
+      async 'muse-togli'() { await amministra(); await db('g_muse_togli', {}); return AZIONI.muse(); },
+      async 'muse-decidi'(c) { const p = await chi(); if (typeof c.si !== 'boolean') throw new Rifiuto(400, 'Dati non validi'); await assistente.decidi(p, uuid(c.id), c.si); return AZIONI.muse(); },
+      async 'muse-torna'(c) { const p = await chi(); await assistente.torna(p, uuid(c.id)); return AZIONI.muse(); },
       async pubblica() { const p = await chi(); await db('g_pubblica', { p_persona: p.id }); return dati(p); },
       calendari: async () => { await chi(); return calendari(); },
       async 'calendario-salva'(c) {
@@ -106,6 +119,7 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
     };
 
     try {
+      if (new URL(req.url).searchParams.has('muse')) return await assistente.servi(req);
       const ics = req.method === 'GET' && new URL(req.url).searchParams.get('ics');
       if (ics) { const u = /^[\w-]{40,60}(\.ics)?$/.test(ics) && await db('g_uscita', { p_gettone: ics.replace(/\.ics$/, '') }); return u ? new Response(scrivi(u), { headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store', 'content-disposition': 'inline; filename="calendario.ics"', 'x-robots-tag': 'noindex' } }) : new Response('Calendario non trovato', { status: 404 }); }
       const q = req.method === 'GET' && new URL(req.url).searchParams;

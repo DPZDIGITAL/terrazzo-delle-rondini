@@ -16,6 +16,7 @@ const SOLUZIONI = {
   due: { nome: 'Nido e Volo', stanze: ['nido', 'volo'], max: 6 }
 };
 const STAGIONI = ['Bassa', 'Media', 'Alta'];
+const CATGUADAGNI = ['Extra degli ospiti', 'Rimborso', 'Contributo', 'Altro'];
 const CATEGORIE = ['Pulizie e lavanderia', 'Utenze', 'Manutenzione', 'Spesa per gli ospiti', 'Tasse e commercialista', 'Altro'];
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
@@ -73,11 +74,11 @@ function cieloDi(g) {
 
 function conti(anno, mese) {
   const pre = mese == null ? String(anno) : `${anno}-${String(mese + 1).padStart(2, '0')}`;
-  const pr = confermate().filter(b => b.dal.startsWith(pre)), sp = S.spese.filter(x => x.data.startsWith(pre));
+  const pr = confermate().filter(b => b.dal.startsWith(pre)), sp = S.spese.filter(x => x.data.startsWith(pre)), gu = S.guadagni.filter(x => x.data.startsWith(pre));
   const som = (a, f) => a.reduce((t, x) => t + f(x), 0), perCanale = {};
   for (const c in CANALI) perCanale[c] = som(pr.filter(b => b.canale === c), b => b.totale);
-  const entrate = som(pr, b => b.totale), comm = som(pr, commissione), spese = som(sp, x => x.importo);
-  return { pr, sp, perCanale, entrate, comm, spese, resta: entrate - comm - spese, notti: som(pr, b => diff(b.dal, b.al)), daIncassare: som(pr, b => b.totale - b.pagato) };
+  const incassi = som(pr, b => b.totale), altri = som(gu, x => x.importo), entrate = incassi + altri, comm = som(pr, commissione), spese = som(sp, x => x.importo);
+  return { pr, sp, gu, perCanale, incassi, altri, entrate, comm, spese, resta: entrate - comm - spese, notti: som(pr, b => diff(b.dal, b.al)), daIncassare: som(pr, b => b.totale - b.pagato) };
 }
 
 // Alla conferma nascono da sole le cose da fare di quel soggiorno.
@@ -168,7 +169,7 @@ const COLORI = { bianco: 'Bianco', sabbia: 'Sabbia', salvia: 'Salvia', acqua: 'A
 // I widget aggiunti dopo che una persona ha già sistemato i suoi finiscono in fondo
 const completa = l => [...l.filter(x => PRIMI.some(p => p.id === x.id)), ...structuredClone(PRIMI.filter(p => !l.some(x => x.id === p.id)))];
 const vuoto = () => ({
-  v: 1, pren: [], fare: [], spese: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
+  v: 1, pren: [], fare: [], spese: [], guadagni: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
   imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0, canali: canaliBase(), attivita: { nome: 'Il Terrazzo delle Rondini', via: 'Via Madonna Manù 51', comune: 'Lapedona', provincia: 'FM', tel1: SITO.contatti.tel1, tel2: SITO.contatti.tel2, email: SITO.contatti.email, altro: [] } }, stato: { nido: 'ok', volo: 'ok' }, widget: null
 });
 
@@ -210,6 +211,7 @@ function datiEsempio() {
   [0, 0, 0, 2, 1, 3, 5, 6, 2].forEach((q, m) => q && riempi(Y + 1, m, q));
   // Spese
   const spesa = (data, cat, desc, importo) => data <= T && S.spese.push({ id: nid(), data, cat, desc, importo });
+  for (const [k, cat, desc, importo] of [[-20, 'Extra degli ospiti', 'Cena in terrazzo per il compleanno di un ospite', 60], [-75, 'Rimborso', 'Rimborso dell\'assicurazione per la tettoia', 180]]) S.guadagni.push({ id: nid(), data: piu(T, k), cat, desc, importo });
   for (const anno of [Y - 1, Y]) for (let m = 0; m < 12; m++) {
     const g = d => `${anno}-${String(m + 1).padStart(2, '0')}-${d}`, n = conti(anno, m).pr.length;
     spesa(g('08'), 'Utenze', 'Luce, gas e acqua', 85 + n * 7);
@@ -232,7 +234,7 @@ function datiEsempio() {
 
 // Differenze tra due stati, voce per voce: { pren: { id: prenotazione | null }, sito: { home: {…} }, widget: […] }.
 // Servono a salvare solo quello che è cambiato e ad annullare un'azione senza toccare il resto.
-const ELENCHI = ['pren', 'fare', 'spese', 'posta'], GRUPPI = ['sito', 'online', 'imp', 'stato'];
+const ELENCHI = ['pren', 'fare', 'spese', 'guadagni', 'posta'], GRUPPI = ['sito', 'online', 'imp', 'stato'];
 const canone = x => JSON.stringify(x, (_, y) => y && typeof y === 'object' && !Array.isArray(y) ? Object.fromEntries(Object.entries(y).sort(([a], [b]) => a < b ? -1 : 1)) : y);
 function differenze(a, b) {
   const m = {}, copia = x => x === undefined ? null : structuredClone(x), metti = (k, c, x) => (m[k] ??= {})[c] = copia(x);
@@ -258,6 +260,6 @@ const PROVA = 'prova' in document.body.dataset;
 const CHIAVE = 'rondini-gestionale-prova';
 function salva() { if (!PROVA) return Archivio.salva(); try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { /* spazio pieno o memoria spenta: si continua senza salvare */ } }
 function carica() {
-  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; S.imp = { ...vuoto().imp, ...S.imp }; return; } } catch { /* si riparte dagli esempi */ }
+  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.v === 1) { S = x; S.guadagni ??= []; S.imp = { ...vuoto().imp, ...S.imp }; return; } } catch { /* si riparte dagli esempi */ }
   datiEsempio();
 }

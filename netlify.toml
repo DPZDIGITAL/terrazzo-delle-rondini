@@ -24,6 +24,15 @@
   [redirects.headers]
     x-region = "eu-central-1"
 
+# Collegamento per Muse, con la sua chiave (vedi muse.mjs)
+[[redirects]]
+  from = "/api/muse"
+  to = "https://zpaemtdifpvqjifncfcd.supabase.co/functions/v1/gestionale?muse=1"
+  status = 200
+  force = true
+  [redirects.headers]
+    x-region = "eu-central-1"
+
 [[headers]]
   for = "/gestionale/*"
   [headers.values]

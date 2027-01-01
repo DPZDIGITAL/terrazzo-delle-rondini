@@ -22,6 +22,7 @@ createServer(async (q, r) => {
   if (u.pathname.startsWith('/__prova/')) { accessi[u.pathname.slice(9)](); return r.end('ok'); }
   if (u.pathname.startsWith('/__doc/')) { const d = cassetto.m.get(u.pathname.slice(7)); r.writeHead(d ? 200 : 404, { 'content-type': d?.t ?? 'text/plain' }); return r.end(d?.b); }
   if (u.pathname.startsWith('/api/calendario/')) { u.searchParams.set('ics', u.pathname.slice(16)); u.pathname = '/api/gestionale'; }
+  if (u.pathname === '/api/muse') { u.search = '?muse=1'; u.pathname = '/api/gestionale'; }
   if (u.pathname === '/api/gestionale') { const x = await api(new Request(u, { method: q.method, headers: q.headers, ...(pezzi.length && { body: Buffer.concat(pezzi) }) })); r.writeHead(x.status, { 'content-type': x.headers.get('content-type'), 'set-cookie': x.headers.getSetCookie() }); return r.end(Buffer.from(await x.arrayBuffer())); }
   try {
     const file = path.join(dist, path.normalize(u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname)), dati = await readFile(file);
