@@ -9,7 +9,7 @@ const impronta = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-2
 const segreto = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
 const biscotto = (n, v, durata) => `${n}=${v}; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=${durata}`;
 
-export function crea({ accessi, db, origini, cassetto, prendi }) {
+export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) {
   // Legge i calendari dei portali. Se uno non risponde, gli altri vanno avanti e l'errore si vede nelle impostazioni.
   async function aggiorna(id = null) {
     return Promise.all((await db('g_calendari_turno', { p_id: id })).map(async c => {
@@ -139,6 +139,12 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
       const q = req.method === 'GET' && new URL(req.url).searchParams;
       // Quello che il sito pubblico mostra: testi, prezzi e foto pubblicati dal gestionale
       if (q && q.has('sito')) return new Response(JSON.stringify(await db('g_sito', {})), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' } });
+      // Date occupate, senza nomi. Prima si rileggono i portali, se l'ultima volta è di oltre 14 minuti fa: uno lento non fa aspettare chi guarda il sito.
+      if (q && q.has('occupato')) {
+        const giro = aggiorna().catch(e => console.error('Calendari', e?.name, e?.code)); globalThis.EdgeRuntime?.waitUntil?.(giro);
+        let t; await Promise.race([giro, new Promise(r => { t = setTimeout(r, attesa); })]); clearTimeout(t);
+        return new Response(JSON.stringify(await db('g_occupato', {})), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' } });
+      }
       if (q && q.has('foto')) {
         const f = ['home', 'app', 'nido', 'volo'].includes(q.get('foto')) && await db('g_sito_foto', { p_pagina: q.get('foto') }), m = f && f.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
         return m ? new Response(Uint8Array.from(atob(m[2]), x => x.charCodeAt(0)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }) : new Response('Foto non trovata', { status: 404 });
