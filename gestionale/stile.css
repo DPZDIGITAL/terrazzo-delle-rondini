@@ -261,3 +261,12 @@ dialog:has(.lettera){width:min(1080px,calc(100vw - 24px))}.lettera{display:grid;
 .salut .stanza>div{flex:1 1 220px;min-width:0}.w.l12.righe.salut:not(.cartolina)>.stanza.stanza.stanza{flex-wrap:wrap}.stanza .stato+.link{margin-left:0}
 @media(max-width:640px){.voce-r{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 44px}.voce-r>:first-child{grid-column:1/-1}.voce-r[data-n]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.somma{padding:12px;gap:6px}.somma b{font-size:16px}.somma .tot b{font-size:17px}}
 .w.l12.righe.salut .stanza>.azioni.azioni{flex:0 1 auto;max-width:100%}@media(max-width:640px){.salut .azioni{justify-content:flex-start}}
+
+/* Widget di Guadagni e spese */
+.crusc{margin-bottom:16px}.coppia>span{flex-direction:row;align-items:flex-end;justify-content:center;max-width:34px}.coppia>span i{flex:1;border-radius:4px 4px 0 0;box-shadow:none}.coppia .tip b{display:block}
+.quota{text-align:center}.quota h2{text-align:left}.anelli.uno{grid-template-columns:1fr;margin:14px 0}.anelli.uno svg{max-width:190px}.anelli.uno strong{height:100%;font-size:38px}
+.graf.linea{height:230px}.linea svg{position:absolute;left:62px;top:12px;width:calc(100% - 62px);height:calc(100% - 38px);overflow:visible;pointer-events:none}.linea .filo{fill:none;stroke:var(--c-sito);stroke-width:2.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.linea .area{fill:var(--c-sito);opacity:.13}.linea .col em{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;background:var(--c-sito);box-shadow:0 0 0 2px var(--card);transform:translate(-50%,50%)}.linea .col{z-index:1}.linea .col:is(:hover,:focus-visible){z-index:2}.linea .col:hover{background:none}.linea .col:hover em{width:14px;height:14px}
+.barre.larghe>div{grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto}
+@keyframes svela{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px 0 -10px 0)}}.entra .linea svg,.arriva .linea svg{animation:svela 1.5s .35s cubic-bezier(.4,.1,.3,1) backwards}.entra .linea .col em,.arriva .linea .col em{animation:nasce .5s 1.1s backwards}.arriva .barre u{animation:largo .8s .2s cubic-bezier(.2,.8,.3,1) backwards;transform-origin:left}
+@media(max-width:640px){.linea svg{left:0;width:100%}.coppia>span{max-width:22px;gap:1px}}
+@media(prefers-reduced-motion:reduce){.linea svg,.linea .col em{animation:none!important}}
