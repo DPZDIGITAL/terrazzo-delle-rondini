@@ -38,6 +38,6 @@ ${row('Soluzione', esc(d.soluzione))}${row('Date', `${day(d.arrivo)} → ${day(d
   if (!user || !pass) return page('Non configurato', '<p>Manca la configurazione Gmail del sito.</p>');
   const m = confirmedEmail(d, { totale: (body.get('totale') || '').slice(0, 60), messaggio: (body.get('messaggio') || '').slice(0, 2000) });
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
-  await mail.sendMail({ from: `"Il Terrazzo delle Rondini" <${user}>`, to: d.email, bcc: user, replyTo: user, subject: m.subject, html: m.html });
+  await mail.sendMail({ from: `"Il Terrazzo delle Rondini" <${user}>`, to: d.email, bcc: user, replyTo: user, subject: m.subject, html: m.html, text: m.text });
   return page('Conferma inviata', `<div style="font-family:Georgia,serif;font-size:24px;color:#045050">Fatto!</div><p style="font-size:16px">L'email di conferma è stata inviata a ${esc(d.email)}. Ne trovate una copia anche nella vostra casella.</p>`);
 };

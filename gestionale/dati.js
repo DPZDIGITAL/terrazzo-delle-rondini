@@ -81,6 +81,12 @@ function conti(anno, mese) {
   return { pr, sp, gu, perCanale, incassi, altri, entrate, comm, spese, resta: entrate - comm - spese, notti: som(pr, b => diff(b.dal, b.al)), daIncassare: som(pr, b => b.totale - b.pagato) };
 }
 
+// Dentro una spesa o un guadagno ci possono essere commissioni e altre voci. "importo" è la cifra finale, qui si risale a quella di partenza.
+const cent = n => Math.round(n * 100 + 1e-7) / 100, baseDi = (x, che) => cent(x.importo + (che === 'spese' ? -1 : 1) * (x.voci ?? []).reduce((t, y) => t + y.i, 0));
+const salutato = b => (b.msg ?? []).some(m => m.t === 'saluti' && m.e !== 'errore');
+// Chi è partito negli ultimi sette giorni e non ha ancora ricevuto un grazie
+const daSalutare = () => S.pren.filter(b => b.stato === 'confermata' && b.al <= oggi() && b.al >= piu(oggi(), -7) && !salutato(b)).sort((a, b) => a.al < b.al ? 1 : -1);
+
 // Alla conferma nascono da sole le cose da fare di quel soggiorno.
 function faccende(b) {
   if (S.fare.some(f => f.pren === b.id)) return;
@@ -143,7 +149,7 @@ const SITO = {
   ]
 };
 // Il cancello della casa: cercando l'indirizzo, Google Maps porta circa 200 metri più in là
-const MAPPA = 'https://www.google.com/maps/search/?api=1&query=43.1209,13.8059', RECENSIONI = 'https://maps.google.com/?cid=15959386368201734179';
+const MAPPA = Email.MAPPA;
 const MODELLI = [
   { nome: 'Prenotazione confermata', per: ['confermata'], testo: 'Ciao {nome}, la prenotazione è confermata: {soluzione}, dal {dal} al {al}, totale {totale}. Il check-in è dalle 15:00, in Via Madonna Manù 51 a Lapedona. A presto, Alex e Graziella',
     en: 'Hi {nome}, your booking is confirmed: {soluzione}, from {dal} to {al}, total {totale}. Check-in is from 3 pm, at Via Madonna Manù 51, Lapedona. See you soon, Alex and Graziella' },
@@ -151,8 +157,8 @@ const MODELLI = [
     en: 'Hi {nome}, guests must be registered in Italy. You can fill in the details here in a few minutes: {checkin}\nThe link is personal. Please bring everyone\'s documents on arrival. Thank you, Alex and Graziella' },
   { nome: 'Come arrivare', per: ['confermata'], testo: 'Ciao {nome}, vi aspettiamo il {dal} dalle 15:00. Dalla A14 uscite a Pedaso e salite verso Lapedona. Questo è il punto esatto del cancello, con parcheggio privato: {mappa}\nA che ora pensate di arrivare?',
     en: 'Hi {nome}, we look forward to seeing you on {dal} from 3 pm. Leave the A14 motorway at Pedaso and drive up towards Lapedona. This is the exact spot of our gate, with private parking: {mappa}\nWhat time do you expect to arrive?' },
-  { nome: 'Recensione', per: ['confermata'], testo: 'Ciao {nome}, grazie per essere stati con noi! Se vi siete trovati bene, una recensione ci aiuta molto{recensione} Tornate presto, Alex e Graziella',
-    en: 'Hi {nome}, thank you for staying with us! If you enjoyed it, a review helps us a lot{recensione} Come back soon, Alex and Graziella' },
+  // Il testo è quello della sezione Saluti
+  { nome: 'Grazie e recensione', per: ['confermata'], saluti: true, testo: '', en: '' },
   { nome: 'Date libere', per: ['richiesta'], testo: 'Ciao {nome}, grazie per averci scritto! Dal {dal} al {al} è libero: {soluzione}, totale {totale}. Se per te va bene, confermiamo la prenotazione. Alex e Graziella',
     en: 'Hi {nome}, thank you for writing! {soluzione} is available from {dal} to {al}, total {totale}. If that works for you, we will confirm the booking. Alex and Graziella' },
   { nome: 'Date non disponibili', per: ['richiesta', 'annullata'], testo: 'Ciao {nome}, grazie per averci scritto. Purtroppo dal {dal} al {al} siamo già al completo. Avete altre date possibili? Alex e Graziella',
@@ -170,7 +176,7 @@ const COLORI = { bianco: 'Bianco', sabbia: 'Sabbia', salvia: 'Salvia', acqua: 'A
 const completa = l => [...l.filter(x => PRIMI.some(p => p.id === x.id)), ...structuredClone(PRIMI.filter(p => !l.some(x => x.id === p.id)))];
 const vuoto = () => ({
   v: 1, pren: [], fare: [], spese: [], guadagni: [], posta: [], sito: structuredClone(SITO), online: structuredClone(SITO),
-  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0, canali: canaliBase(), attivita: { nome: 'Il Terrazzo delle Rondini', via: 'Via Madonna Manù 51', comune: 'Lapedona', provincia: 'FM', tel1: SITO.contatti.tel1, tel2: SITO.contatti.tel2, email: SITO.contatti.email, altro: [] } }, stato: { nido: 'ok', volo: 'ok' }, widget: null
+  imp: { comm: { sito: 0, booking: 15, airbnb: 15.5, telefono: 0 }, tassa: 0, canali: canaliBase(), attivita: { nome: 'Il Terrazzo delle Rondini', via: 'Via Madonna Manù 51', comune: 'Lapedona', provincia: 'FM', tel1: SITO.contatti.tel1, tel2: SITO.contatti.tel2, email: SITO.contatti.email, altro: [] }, saluti: { ...Email.SALUTI, link: Email.RECENSIONI } }, stato: { nido: 'ok', volo: 'ok' }, widget: null
 });
 
 function datiEsempio() {

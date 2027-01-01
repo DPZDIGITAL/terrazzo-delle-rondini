@@ -1,5 +1,5 @@
 // Regole di accesso e azioni del gestionale. "accessi" parla con Supabase Auth, "db" chiama le funzioni SQL g_*.
-import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, password, persona, richiesta, soluzione, uuid } from './regole.mjs';
+import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, lettera, password, persona, richiesta, segno, soluzione, uuid } from './regole.mjs';
 import { muse } from './muse.mjs';
 import { indirizzo, leggi, scarica, scrivi } from './calendari.mjs';
 import { DOCUMENTI, MEZZI, MOTIVI, ora, ospiti, questura, regione, scelta } from './schedine.mjs';
@@ -70,6 +70,20 @@ export function crea({ accessi, db, origini, cassetto, prendi }) {
       async 'muse-togli'() { await amministra(); await db('g_muse_togli', {}); return AZIONI.muse(); },
       async 'muse-decidi'(c) { const p = await chi(); if (typeof c.si !== 'boolean') throw new Rifiuto(400, 'Dati non validi'); await assistente.decidi(p, uuid(c.id), c.si); return AZIONI.muse(); },
       async 'muse-torna'(c) { const p = await chi(); await assistente.torna(p, uuid(c.id)); return AZIONI.muse(); },
+      // Email agli ospiti: qui si controlla chi chiede e si scrive lo storico, a spedire è la funzione di Netlify (lib/posta.mjs)
+      async 'email-prepara'(c) {
+        const p = await chi(), x = lettera(c), id = prenotazione(c.id), soldi = ['bonifico', 'pagamento', 'rimborso', 'rimborsato'].includes(x.tipo); if (soldi && !x.importo) throw new Rifiuto(400, 'Manca l\'importo.');
+        if (x.tipo === 'bonifico' && !(await db('g_email_imp', {})).attivita?.iban) throw new Rifiuto(400, 'Manca l\'IBAN: scrivilo in Attività, Banca e assicurazione.');
+        const gettone = x.tipo === 'arrivo' ? (await arrivoDi(id)).gettone : null;
+        return { ...await db('g_email_prepara', { p_da: p.nome, p_pren: id, p_tipo: x.tipo, p_oggetto: x.oggetto, p_testo: x.testo, p_importo: soldi ? x.importo : null, p_lingua: x.lingua }), gettone };
+      },
+      // Chi ha preparato l'email conosce il suo codice: vale una volta sola e per pochi minuti
+      async 'email-esito'(c) { const t = (x, n) => typeof x === 'string' ? x.slice(0, n) : null; return { ok: await db('g_email_esito', { p_id: uuid(c.id), p_ok: c.ok === true, p_errore: t(c.errore, 200), p_oggetto: t(c.oggetto, 200), p_testo: t(c.testo, 5000) }) }; },
+      async 'messaggio-segna'(c) { const p = await chi(), x = segno(c); await db('g_messaggio_segna', { p_da: p.nome, p_pren: prenotazione(c.id), p_canale: x.canale, p_tipo: x.tipo, p_oggetto: x.oggetto, p_testo: x.testo }); return { ok: true }; },
+      async messaggio(c) { await chi(); return { messaggio: await db('g_messaggio', { p_id: uuid(c.id) }) }; },
+      async 'messaggio-togli'(c) { await chi(); await db('g_messaggio_togli', { p_id: uuid(c.id) }); return { ok: true }; },
+      async 'saluti-auto'(c) { await amministra(); if (c.impronta !== null && !/^[0-9a-f]{64}$/.test(c.impronta)) throw new Rifiuto(400, 'Dati non validi'); await db('g_auto_metti', { p_impronta: c.impronta }); return { ok: true }; },
+      'posta-coda': async c => ({ coda: typeof c.chiave === 'string' && c.chiave.length === 64 ? await db('g_posta_coda', { p_impronta: await impronta(c.chiave) }) : [] }),
       async pubblica() { const p = await chi(); await db('g_pubblica', { p_persona: p.id }); return dati(p); },
       calendari: async () => { await chi(); return calendari(); },
       async 'calendario-salva'(c) {
