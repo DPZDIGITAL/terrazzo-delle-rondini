@@ -126,7 +126,7 @@ const SITO = {
     { q: 'Ci sono spazi comuni?', a: 'Sì: un salottino con divano per rilassarsi, la sala cucina e il terrazzo.' },
     { q: 'Va bene per i bambini?', a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
     { q: 'C\'è la colazione?', a: 'La colazione per ora non è inclusa, ma troverete qualche piccola cosa da mangiare. Potete comunque usare la sala cucina.' },
-    { q: 'A che ora sono check-in e check-out?', a: 'Il check-in è dalle 13:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.' },
+    { q: 'A che ora sono check-in e check-out?', a: 'Il check-in è dalle 15:00: se vi serve arrivare prima chiedeteci, vediamo se è possibile. Il check-out è entro le 10:00.' },
     { q: 'C\'è la lavatrice?', a: 'Sì, se ne avete bisogno la lavatrice c\'è: chiedetecela pure.' },
     { q: 'Asciugamani e lenzuola sono inclusi?', a: 'Sì, asciugamani e lenzuola sono inclusi.' },
     { q: 'C\'è un minimo di notti?', a: 'No, non c\'è un minimo di notti: potete prenotare anche una sola notte.' },
@@ -142,12 +142,12 @@ const SITO = {
 // Il cancello della casa: cercando l'indirizzo, Google Maps porta circa 200 metri più in là
 const MAPPA = 'https://www.google.com/maps/search/?api=1&query=43.1209,13.8059', RECENSIONI = 'https://maps.google.com/?cid=15959386368201734179';
 const MODELLI = [
-  { nome: 'Prenotazione confermata', per: ['confermata'], testo: 'Ciao {nome}, la prenotazione è confermata: {soluzione}, dal {dal} al {al}, totale {totale}. Il check-in è dalle 13:00, in Via Madonna Manù 51 a Lapedona. A presto, Alex e Graziella',
-    en: 'Hi {nome}, your booking is confirmed: {soluzione}, from {dal} to {al}, total {totale}. Check-in is from 1 pm, at Via Madonna Manù 51, Lapedona. See you soon, Alex and Graziella' },
+  { nome: 'Prenotazione confermata', per: ['confermata'], testo: 'Ciao {nome}, la prenotazione è confermata: {soluzione}, dal {dal} al {al}, totale {totale}. Il check-in è dalle 15:00, in Via Madonna Manù 51 a Lapedona. A presto, Alex e Graziella',
+    en: 'Hi {nome}, your booking is confirmed: {soluzione}, from {dal} to {al}, total {totale}. Check-in is from 3 pm, at Via Madonna Manù 51, Lapedona. See you soon, Alex and Graziella' },
   { nome: 'Check-in online', per: ['confermata'], testo: 'Ciao {nome}, per la registrazione obbligatoria degli ospiti potete compilare i dati da qui, in pochi minuti: {checkin}\nIl link è personale. All\'arrivo portate i documenti di tutti. Grazie, Alex e Graziella',
     en: 'Hi {nome}, guests must be registered in Italy. You can fill in the details here in a few minutes: {checkin}\nThe link is personal. Please bring everyone\'s documents on arrival. Thank you, Alex and Graziella' },
-  { nome: 'Come arrivare', per: ['confermata'], testo: 'Ciao {nome}, vi aspettiamo il {dal} dalle 13:00. Dalla A14 uscite a Pedaso e salite verso Lapedona. Questo è il punto esatto del cancello, con parcheggio privato: {mappa}\nA che ora pensate di arrivare?',
-    en: 'Hi {nome}, we look forward to seeing you on {dal} from 1 pm. Leave the A14 motorway at Pedaso and drive up towards Lapedona. This is the exact spot of our gate, with private parking: {mappa}\nWhat time do you expect to arrive?' },
+  { nome: 'Come arrivare', per: ['confermata'], testo: 'Ciao {nome}, vi aspettiamo il {dal} dalle 15:00. Dalla A14 uscite a Pedaso e salite verso Lapedona. Questo è il punto esatto del cancello, con parcheggio privato: {mappa}\nA che ora pensate di arrivare?',
+    en: 'Hi {nome}, we look forward to seeing you on {dal} from 3 pm. Leave the A14 motorway at Pedaso and drive up towards Lapedona. This is the exact spot of our gate, with private parking: {mappa}\nWhat time do you expect to arrive?' },
   { nome: 'Recensione', per: ['confermata'], testo: 'Ciao {nome}, grazie per essere stati con noi! Se vi siete trovati bene, una recensione ci aiuta molto{recensione} Tornate presto, Alex e Graziella',
     en: 'Hi {nome}, thank you for staying with us! If you enjoyed it, a review helps us a lot{recensione} Come back soon, Alex and Graziella' },
   { nome: 'Date libere', per: ['richiesta'], testo: 'Ciao {nome}, grazie per averci scritto! Dal {dal} al {al} è libero: {soluzione}, totale {totale}. Se per te va bene, confermiamo la prenotazione. Alex e Graziella',
@@ -225,7 +225,7 @@ function datiEsempio() {
   msg(r1, false, ['ospite', 'Buongiorno, siamo due adulti e una bambina. La Stanza Nido è libera? Possiamo arrivare la sera tardi?', 1]);
   msg(S.pren[2], false, ['ospite', 'Ciao, il parcheggio è dentro la proprietà?', 22], ['noi', 'Ciao Giulia, sì, è privato e gratuito.', 21], ['ospite', 'Perfetto, arriviamo verso le 17.', 2]);
   msg(r3, true, ['ospite', 'Hallo! Siamo sei amici, vorremmo tutta la casa. È possibile portare un cane?', 27]);
-  msg(S.pren[3], true, ['ospite', 'Vi mando l\'acconto oggi. A che ora possiamo entrare?', 70], ['noi', 'Ricevuto, grazie! Dalle 13:00 la casa è vostra.', 68]);
+  msg(S.pren[3], true, ['ospite', 'Vi mando l\'acconto oggi. A che ora possiamo entrare?', 70], ['noi', 'Ricevuto, grazie! Dalle 15:00 la casa è vostra.', 68]);
 }
 
 // Differenze tra due stati, voce per voce: { pren: { id: prenotazione | null }, sito: { home: {…} }, widget: […] }.
