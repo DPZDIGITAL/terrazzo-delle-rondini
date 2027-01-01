@@ -6,7 +6,7 @@ const MAX = 2_000_000, FUORI = /^(localhost|.*\.(local|internal|localhost)|\[.*|
 export function indirizzo(t) {
   let u; try { u = new URL(String(t).trim().replace(/^webcals?:/i, 'https:')); } catch { throw new Rifiuto(400, 'Il link non è scritto bene: deve iniziare con https://'); }
   if (u.protocol !== 'https:' || u.port || u.username || FUORI.test(u.hostname) || !u.hostname.includes('.') || u.href.length > 1000) throw new Rifiuto(400, 'Il link non va bene: deve iniziare con https://');
-  if (/terrazzo-delle-rondini|supabase\.co$/.test(u.hostname)) throw new Rifiuto(400, 'Questo è il nostro link: qui va quello del portale.');
+  if (/terrazzo-delle-rondini|(^|\.)ilterrazzodellerondini\.it$|supabase\.co$/.test(u.hostname)) throw new Rifiuto(400, 'Questo è il nostro link: qui va quello del portale.');
   return u.href;
 }
 export async function scarica(url, prendi = fetch) {
