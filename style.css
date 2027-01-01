@@ -300,3 +300,9 @@ nav .w{min-height:72px}
 .lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:26px;line-height:46px;cursor:pointer}
 .lb .x{top:16px;right:16px}.lb .pv{left:12px;top:50%;margin-top:-23px}.lb .nx{right:12px;top:50%;margin-top:-23px}
+.rg{display:grid;gap:10px}
+.rg .big{aspect-ratio:4/3;box-shadow:0 14px 40px rgba(20,60,58,.09)}
+.rs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rs .ph{aspect-ratio:1/1;border-radius:10px}
+.roomrow.rev>.rg{order:2}
+@media(max-width:820px){.roomrow.rev>.rg{order:0}}

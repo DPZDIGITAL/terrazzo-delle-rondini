@@ -44,7 +44,7 @@
     const svg = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
     $('ag').innerHTML = [
       ['terr', 'Terrazzo panoramico'], ['sun', 'Sdraio per il sole'], ['park', 'Parcheggio privato'], ['bath', 'Due bagni'], ['kit', 'Sala cucina attrezzata'],
-      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['wash', 'Lavatrice su richiesta'], ['beach', 'Mare a 5 minuti']
+      ['sofa', 'Salottino con divano'], ['snow', 'Aria condizionata calda e fredda'], ['wifi', 'Wi-Fi gratuito'], ['paw', 'Animali ammessi'], ['wash', 'Lavatrice su richiesta'], ['beach', 'Mare a 5 minuti']
     ].map(([k, t]) => `<div>${svg(k)}${t}</div>`).join('');
   }
 
@@ -231,7 +231,8 @@
     { q: 'Si può cucinare?', chip: 1, k: ['cucin', 'frigo', 'fornell', 'pentol', 'piatti', 'utensil', 'cena', 'pranzo', 'mangiare'], a: "Sì, la sala cucina ha tavolo da pranzo, frigorifero, cucina con fornelli, utensili e tutto il necessario per cucinare. Sul terrazzo ci sono tavolini e sedie per mangiare all'aperto." },
     { q: 'Com\'è il terrazzo?', k: ['terrazz', 'balcon', 'esterno', 'aperto', 'sdraio', 'sole', 'panoram', 'vista'], a: "Il terrazzo è panoramico, sulle colline: ci sono tavolini e sedie per mangiare all'aperto e sdraio per rilassarsi o prendere il sole." },
     { q: "C'è il parcheggio?", chip: 1, k: ['parchegg', 'auto', 'macchina', 'posteggi', 'garage', 'moto', 'camper'], a: 'Sì, la casa ha un parcheggio privato per gli ospiti.' },
-    { q: "C'è l'aria condizionata?", k: ['aria', 'condizionat', 'climatizz', 'caldo', 'clima', 'fresco'], a: "Sì, c'è l'aria condizionata nelle stanze e nella sala cucina." },
+    { q: "C'è l'aria condizionata?", k: ['aria', 'condizionat', 'climatizz', 'caldo', 'clima', 'fresco'], a: "Sì, c'è l'aria condizionata nelle stanze e nella sala cucina. D'estate rinfresca e d'inverno scalda." },
+    { q: 'Come si riscalda d\'inverno?', k: ['riscald', 'freddo', 'invern', 'termosif', 'stufa', 'calorifer'], a: "D'inverno le stanze e la sala cucina si scaldano con i condizionatori, che funzionano anche come riscaldamento." },
     { q: "C'è il Wi-Fi?", k: ['wifi', 'wi-fi', 'internet', 'rete', 'connession', 'lavorare'], a: 'Sì, il Wi-Fi è gratuito per gli ospiti.' },
     { q: 'Ci sono spazi comuni?', k: ['salotto', 'salottino', 'saletta', 'soggiorno', 'comun', 'relax', 'tv', 'televis'], a: 'Sì: un salottino con divano per rilassarsi, la sala cucina e il terrazzo.' },
     { q: 'Va bene per i bambini?', k: ['bambin', 'figli', 'neonat', 'culla', 'famigli', 'ragazz', 'piccol'], a: 'Sì, le famiglie sono le benvenute: la Stanza Nido ha letto matrimoniale e letto a castello, e con l\'appartamento avete tutta la casa. Se vi serve, la culla è disponibile: indicatelo nella richiesta.' },
@@ -319,7 +320,7 @@
   var img=lb.querySelector('img'), i=0, group=links;
   function show(n){ i=(n+group.length)%group.length; img.src=group[i].href; img.alt=group[i].querySelector('img').alt; }
   function close(){ lb.hidden=true; document.body.style.overflow=''; }
-  links.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); var g=a.closest('.pg'); group=g?[].slice.call(g.querySelectorAll('a.ph')):[a]; show(group.indexOf(a)); lb.hidden=false; document.body.style.overflow='hidden'; }); });
+  links.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); var g=a.closest('.pg,[data-gal]'); group=g?[].slice.call(g.querySelectorAll('a.ph')):[a]; show(group.indexOf(a)); lb.hidden=false; document.body.style.overflow='hidden'; }); });
   lb.querySelector('.x').addEventListener('click',close);
   lb.querySelector('.pv').addEventListener('click',function(e){e.stopPropagation();show(i-1);});
   lb.querySelector('.nx').addEventListener('click',function(e){e.stopPropagation();show(i+1);});
