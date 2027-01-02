@@ -1,0 +1,10 @@
+/* ---------- Cose da fare ---------- */
+const cosa = f => `<div class="cosa${f.fatto ? ' ok' : ''}"><button class="spunta" role="checkbox" aria-checked="${f.fatto}" aria-label="${e(f.testo)}" data-a="fatto" data-id="${f.id}"></button><span>${e(f.testo)}<small${!f.fatto && f.quando < oggi() ? ' class="male"' : ''}>${f.quando === oggi() ? 'Oggi' : f.quando === piu(oggi(), 1) ? 'Domani' : lunga(f.quando)}${f.chi ? ', ' + e(f.chi) : ''}</small></span><button class="link mod" data-a="cosa" data-id="${f.id}" aria-label="Modifica: ${e(f.testo)}">Modifica</button></div>`;
+function fare() {
+  const T = oggi(), l = S.fare.filter(f => !v.chi || f.chi === v.chi).sort((a, b) => a.quando < b.quando ? -1 : 1), a = l.filter(f => !f.fatto);
+  const col = [['Oggi e in ritardo', 'oro', a.filter(f => f.quando <= T)], ['Prossimi 7 giorni', 'cielo', a.filter(f => f.quando > T && f.quando <= piu(T, 7))], ['Più avanti', 'salvia', a.filter(f => f.quando > piu(T, 7))], ['Fatte', '', l.filter(f => f.fatto).reverse().slice(0, 8)]];
+  return `<form class="w agg" id="agg"><label class="c lungo" for="t-testo"><span>Cosa c'è da fare</span><input id="t-testo" required placeholder="Per esempio: cambiare la lampadina in terrazzo"></label>${campo('t-quando', 'Quando', T, 'date', 'required')}<label class="c" for="t-chi"><span>Chi</span>${sel('t-chi', [...GENTE().map(n => [n, n]), ['', 'Chiunque']], PROVA ? 'Alex' : Archivio.utente().nome)}</label><button class="btn" type="submit">Aggiungi</button></form>
+  <div class="barraf"><div class="chips">${[['', 'Tutti'], ...GENTE().map(n => [n, n])].map(([k, n]) => `<button class="chip" aria-pressed="${v.chi === k}" data-a="chi" data-k="${k}">${n}</button>`).join('')}</div><span class="nota">Pulizie, preparazione e documenti si aggiungono da soli quando confermi una prenotazione.</span></div>
+  <div class="griglia">${col.map(([n, c, x]) => `<section class="w l6 ${c}"><h2>${n}${n === 'Fatte' ? '' : ` (${x.length})`}</h2>${x.map(cosa).join('') || '<p class="vuoto">Niente qui.</p>'}</section>`).join('')}</div>`;
+}
+

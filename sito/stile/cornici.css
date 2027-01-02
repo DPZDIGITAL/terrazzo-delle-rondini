@@ -1,0 +1,11 @@
+/* framed room previews: arch like the logo, double line, on warm cream */
+.tile{position:relative;background:#f7f4ee;border-bottom:0;isolation:isolate}
+.tile::after{content:"";position:absolute;inset:14px;border:1.5px solid rgba(4,80,80,.55);border-radius:999px 999px 10px 10px/72% 72% 10px 10px;outline:1px solid rgba(4,80,80,.22);outline-offset:-7px;background:#fff;z-index:-1;transition:border-color .3s,inset .3s}
+.room:hover .tile::after,.stz article:hover .tile::after{border-color:#045050;inset:10px}
+.roomrow .tile::after{inset:18px}
+.room,.stz article,.box,.sc,.dl,.ag div,.ccards div,.bform{border:1px solid var(--line)}
+.room .t,.stz .t{border-top:1px solid var(--line)}
+.band h2::after{content:"";display:block;width:56px;height:2px;background:#045050;opacity:.55;margin:14px 0 0;border-radius:2px}
+.band .center h2::after,.band.center h2::after,.cta h2::after,.center>h2::after{margin:14px auto 0}
+.band:has(.stz) {background:var(--beige)}
+

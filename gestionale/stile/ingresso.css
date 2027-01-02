@@ -1,0 +1,7 @@
+/* Entrata con password: finché non si entra la pagina resta vuota */
+body:not([data-prova]):not(.dentro)>:is(#corpo,#rondi-apri){display:none}body:not([data-prova]) .solo-prova{display:none}
+#ingresso{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:12px;border-radius:0;text-align:center;overflow-x:hidden;background:linear-gradient(light-dark(#e2f1f5,#0b1c26),light-dark(#fff,#111b1a) 60%)}#ingresso[open]{display:grid;place-items:center;animation:none}#ingresso .carta{position:relative;width:min(420px,100%);padding:30px 26px;border-radius:24px;background:var(--card);box-shadow:var(--ombra),0 26px 70px #0434341f;animation:nasce .6s cubic-bezier(.2,.9,.3,1.1)}#ingresso form{display:grid;gap:14px;margin:16px 0 14px;text-align:left}#ingresso .carta>img{display:block;margin:0 auto 10px;}
+#in-esito,#cp-esito,#u-esito{color:var(--male);margin:0}#in-esito:empty,#cp-esito:empty,#u-esito:empty{display:none}
+#rete{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;margin:0;padding:10px 16px;border-radius:12px;background:var(--male);color:var(--card);font-weight:600;width:max-content;max-width:calc(100vw - 24px)}#rete[hidden]{display:none}
+#un,#um,#cp{display:grid;gap:14px}#utenti .stanza>div{flex:1;min-width:0;overflow-wrap:anywhere}#utenti .stanza{flex-wrap:wrap}
+

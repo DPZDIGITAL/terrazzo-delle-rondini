@@ -1,0 +1,2 @@
+// Date vuote: mostra "Scegli la data" finché non ne viene scelta una (su iPhone il campo vuoto resta bianco)
+(() => { const segna = i => i.closest('.data')?.classList.toggle('piena', !!i.value); document.querySelectorAll('.data input[type=date]').forEach(i => { segna(i); ['input', 'change', 'blur'].forEach(e => i.addEventListener(e, () => document.querySelectorAll('.data input[type=date]').forEach(segna))); }); })();

@@ -1,0 +1,5 @@
+/* Voci di spese e guadagni */
+.voci{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}.voci legend{padding:0;font-weight:700;margin-bottom:2px}.voci .nota,.voci+.somma~.nota{margin:0}.voci>.btn{justify-self:start}#voci{display:grid;gap:10px}
+.voce-r{display:grid;grid-template-columns:minmax(0,1fr) 104px 124px 44px;gap:8px;align-items:center}.voce-r>b{overflow-wrap:anywhere;font-size:15px}.unita{position:relative;display:block}.unita input{padding-right:30px;text-align:right}.unita i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--soft);pointer-events:none}
+.unita input,#p-imp,#em-imp{appearance:textfield;-moz-appearance:textfield}.unita input::-webkit-inner-spin-button,#p-imp::-webkit-inner-spin-button,#em-imp::-webkit-inner-spin-button{display:none}
+.somma{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px;border-radius:14px;background:var(--cielo)}.somma span{display:block;font-size:14px;color:var(--soft)}.somma b{font-size:18px;font-variant-numeric:tabular-nums}.somma .tot b{font-size:21px;color:var(--brand)}

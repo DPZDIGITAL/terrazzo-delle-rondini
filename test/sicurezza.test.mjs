@@ -69,6 +69,6 @@ test('il modulo entra pulito, e quello che non torna resta fuori', async () => {
   assert.equal((await pool.query('select 1 from gestionale.prenotazioni')).rowCount, 1);
 });
 test('le pagine pubbliche non portano all\'area riservata', async () => {
-  const { readdir, readFile } = await import('node:fs/promises'), su = new URL('../', import.meta.url), f = (await readdir(su)).filter(n => /\.(html|js|xml|txt|webmanifest)$/.test(n)); assert.ok(f.length > 8);
-  for (const n of [...f, 'checkin/checkin.js', 'checkin/index.html']) assert.ok(!/\/gestionale|supabase\.co/i.test(await readFile(new URL(n, su), 'utf8')), n);
+  const { readdir, readFile } = await import('node:fs/promises'), su = new URL('../sito/', import.meta.url), f = (await readdir(su, { recursive: true })).filter(n => /\.(html|js|xml|txt|webmanifest)$/.test(n)); assert.ok(f.length > 8);
+  for (const n of [...f, '../checkin/checkin.js', '../checkin/index.html']) assert.ok(!/\/gestionale|supabase\.co/i.test(await readFile(new URL(n, su), 'utf8')), n);
 });

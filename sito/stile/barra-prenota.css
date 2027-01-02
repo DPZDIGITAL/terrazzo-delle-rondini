@@ -1,0 +1,9 @@
+.book{position:relative;z-index:3;margin-top:-150px}
+.book form{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 20px 50px rgba(20,60,58,.15);padding:22px 26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:16px;align-items:end;color:#1e3331}
+.book label{display:block;font-size:14px;color:#4b5f5c;margin-bottom:6px;font-weight:500}
+.book input,.book select{width:100%;min-height:46px;font:16px Manrope,sans-serif;color:#1e3331;background:#fff;border:1px solid #e6dccf;border-radius:6px;padding:0 12px;color-scheme:light}
+@media(max-width:900px){.book form{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px}.book .btn{grid-column:1/-1}}
+.out{display:none;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.out.on{display:block}
+.out p{margin:0 0 12px}
+

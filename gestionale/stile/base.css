@@ -1,0 +1,20 @@
+/* Chiaro come il sito: fondo bianco, verde del logo, sabbia. Lo scuro si sceglie (tema.js). */
+:root{color-scheme:light;--vuoto:light-dark(#edf2f0,#111b1a);--ombra:0 0 0 1px var(--line),0 8px 24px light-dark(#0434340d,#0000);
+--bg:light-dark(#ffffff,#111b1a);--card:light-dark(#ffffff,#1a2928);--ink:light-dark(#1e3331,#edf2ef);--soft:light-dark(#566966,#a9bab6);
+--brand:light-dark(#045050,#9fd6cf);--verde:light-dark(#045050,#0a4644);--btn:light-dark(#0b6b66,#1b7f78);--line:light-dark(#e2e8e6,#2d3f3d);
+/* Un solo colore guida, il verde del logo. I canali restano distinguibili anche per chi confonde rosso e verde e hanno sempre il nome accanto. */
+--c-sito:light-dark(#0b6b66,#2f9488);--c-booking:light-dark(#7fb5a6,#8cc4b5);--c-airbnb:light-dark(#c4686e,#c8757b);--c-tel:light-dark(#cfa755,#d9bd78);--c-blu:light-dark(#3d6f9e,#5f93c4);--c-viola:light-dark(#7a5c96,#a083bd);--c-arancio:light-dark(#e09a62,#e5a673);--c-vino:light-dark(#8c3b52,#b8627a);--c-grigio:light-dark(#66757a,#8b9a9f);--c-notte:light-dark(#2f4260,#6d84ab);--su-chiaro:#12312e;--fuoco:light-dark(#0b6b66,#9fd6cf);
+--oro:light-dark(#f7f4ee,#2c2e25);--rosa:light-dark(#f5e6e4,#3a2a2c);--cielo:light-dark(#eef4f2,#1f302e);--salvia:light-dark(#e6f1ec,#1c3732);
+--male:light-dark(#a82a35,#ff9da3)}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--brand);line-height:1.1;margin:0}
+h1{font-size:36px}h2{font-size:25px}
+p{margin:0 0 10px}small{font-size:13.5px;color:var(--soft)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--fuoco);outline-offset:2px}main:focus{outline:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
