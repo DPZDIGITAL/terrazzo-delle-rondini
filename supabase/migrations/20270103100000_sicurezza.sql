@@ -100,6 +100,14 @@ begin
     perform public.g_evento(p_persona, case when p_tipo = 'gia' then 'gia' else 'nuovo' end, p_dispositivo, p_ip);
   end if;
 end $$;
+-- Le sessioni nate prima di questo controllo restano valide; quelle nate dopo devono venire da un dispositivo conosciuto.
+create table gestionale.controllo_dal (unica boolean primary key default true check (unica), quando timestamptz not null default now());
+insert into gestionale.controllo_dal default values;
+alter table gestionale.controllo_dal enable row level security;
+grant select on gestionale.controllo_dal to service_role;
+create function public.g_sessione_prima(p_sessione uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.sessions s, gestionale.controllo_dal c where s.id = p_sessione and s.created_at < c.quando);
+$$;
 -- Dopo un cambio di password o "esci dagli altri dispositivi": si ricorda solo quello in uso
 create function public.g_dispositivi_solo(p_persona uuid, p_impronta text, p_nome text) returns void language plpgsql set search_path = '' as $$
 begin

@@ -2,7 +2,9 @@
 export class Rifiuto extends Error { constructor(stato, messaggio) { super(messaggio); this.stato = stato; } }
 const no = t => { throw new Rifiuto(400, t); };
 
-const testo = (x, max, nome) => typeof x === 'string' && x.length <= max ? x : no(`Testo non valido: ${nome}`);
+// L'archivio non accetta il carattere zero né mezzi caratteri: meglio un rifiuto chiaro che un errore a metà
+export const scrivibile = x => typeof x === 'string' && x.isWellFormed() && !x.includes('\0');
+const testo = (x, max, nome) => scrivibile(x) && x.length <= max ? x : no(`Testo non valido: ${nome}`);
 const numero = (x, min, max, nome) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? x : no(`Numero non valido: ${nome}`);
 const intero = (x, min, max, nome) => Number.isInteger(x) ? numero(x, min, max, nome) : no(`Numero non valido: ${nome}`);
 const uno = (x, lista, nome) => lista.includes(x) ? x : no(`Valore non valido: ${nome}`);
@@ -98,7 +100,7 @@ export const persona = x => {
   return { nome, email, ruolo: uno(x.ruolo, RUOLI, 'ruolo') };
 };
 export const password = x => typeof x === 'string' && x.length >= 8 && new TextEncoder().encode(x).length <= 72 ? x : no('La password deve avere almeno 8 caratteri, e non più di 72.');
-export const uuid = x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x) ? x : no('Persona non valida');
+export const uuid = x => typeof x === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x) ? x : no('Codice non valido');
 
 // Modulo pubblico del sito. I nomi delle soluzioni sono quelli della pagina Contatti.
 const DAL_SITO = { Appartamento: 'app', 'B&B, Stanza Nido (quadrupla)': 'nido', 'B&B, Stanza Volo (matrimoniale)': 'volo', 'B&B, entrambe le stanze': 'due' };

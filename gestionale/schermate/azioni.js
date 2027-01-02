@@ -71,7 +71,7 @@ const AZIONI = {
     const elencoVoci = x => (x.voci ?? []).map(y => `${y.n} ${String(y.i).replace('.', ',')}`).join('; ');
     const c = conti(v.anno, v.cm === '' ? null : +v.cm), r = [['Data', 'Voce', 'Tipo', 'Canale o categoria', 'Importo', 'Commissione', 'Lordo', 'Voci'], ...c.pr.map(b => [b.dal, b.nome, 'Entrata', CANALI[b.canale].nome, b.totale, commissione(b).toFixed(2).replace('.', ','), '', '']), ...c.gu.map(x => [x.data, x.desc, 'Guadagno', x.cat, String(x.importo).replace('.', ','), '', x.voci?.length ? String(baseDi(x, 'guadagni')).replace('.', ',') : '', elencoVoci(x)]), ...c.sp.map(x => [x.data, x.desc, 'Spesa', x.cat, String(-x.importo).replace('.', ','), '', x.voci?.length ? String(baseDi(x, 'spese')).replace('.', ',') : '', elencoVoci(x)])];
     // Un testo che inizia con = + - @ diventerebbe una formula in Excel
-    const cella = (s, i) => (i < 4 || i === 7) && /^[=+\-@]/.test(s) ? "'" + s : String(s).replace(/[\t\n]/g, ' ');
+    const cella = (s, i) => { const t = String(s).replace(/[\t\r\n]/g, ' '); return (i < 4 || i === 7) && /^\s*[=+\-@"]/.test(t) ? "'" + t : t; };
     try { await navigator.clipboard.writeText(r.map(x => x.map(cella).join('\t')).join('\n')); avviso('Copiato: incolla in un foglio Excel'); } catch { avviso('Il browser non permette di copiare'); }
   },
   pag: d => { v.pag = d.k; disegna(); }, disp: d => { v.disp = d.k; disegna(); },

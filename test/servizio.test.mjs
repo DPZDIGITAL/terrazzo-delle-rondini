@@ -19,7 +19,7 @@ test('serve una sessione valida', async () => {
   const r = await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, { chi: DI_CASA }); assert.equal(r.d.utente.ruolo, 'amministratore'); assert.ok(r.cookie.every(x => /HttpOnly; Secure; SameSite=Strict/.test(x)));
 });
 test('un accesso Supabase fuori elenco non entra', async () => { await acc.crea('estraneo@esempio.it', 'password-di-prova-3'); const r = await fai('entra', { email: 'estraneo@esempio.it', password: 'password-di-prova-3' }, { chi: '' }); assert.equal(r.s, 403); assert.equal(r.c, ''); });
-test('sessione scaduta: si rinnova da sola', async () => { acc.scadi(); const r = await chiama(null); assert.equal(r.s, 200); assert.match(r.c, /rondini_accesso=a/); alex = r.c; });
+test('sessione scaduta: si rinnova da sola', async () => { acc.scadi(); const r = await chiama(null); assert.equal(r.s, 200); assert.match(r.c, /rondini_accesso=a/); alex = `${r.c}; ${DI_CASA}`; });
 test('scritture solo dal nostro sito', async () => { for (const origin of ['https://altro.it', 'https://esempio.it.altro.it', null]) assert.equal((await salva({ pren: { xaaaa1: pren() } }, { origin })).s, 403); assert.equal((await leggi()).pren.length, 0); });
 test('salva, rilegge, non rimanda se uguale', async () => {
   const { s, d } = await salva({ pren: { xaaaa1: pren({ extra: 'no', note: "<b> '; drop table" }) }, fare: { xffff1: { testo: 'Pulire', chi: 'Graziella', quando: '2027-07-03', fatto: false, pren: 'xaaaa1' } }, sito: { home: { titolo: 'T', testo: 'x', foto: '' } } });
