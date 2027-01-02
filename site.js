@@ -315,7 +315,8 @@
   ];
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited by the owners; aggiorna = what to redraw when they change
-  const disegnaFaq = () => { const fl = document.getElementById('faq-list'); if (fl) fl.innerHTML = RONDI.FAQ.map(f => `<details><summary>${f.q}</summary><p>${f.a}${f.link ? ` <a href="${f.link[1]}">${f.link[0]}</a>` : ''}</p></details>`).join(''); };
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); // domande e risposte si scrivono dal pannello: qui sono solo testo
+  const disegnaFaq = () => { const fl = document.getElementById('faq-list'); if (fl) fl.innerHTML = RONDI.FAQ.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.link ? ` <a href="${f.link[1]}">${f.link[0]}</a>` : ''}</p></details>`).join(''); };
   disegnaFaq(); RONDI.aggiorna.push(disegnaFaq);
   if (sessionStorage.getItem('rondi-off')) return;
 

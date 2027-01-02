@@ -1,5 +1,5 @@
 // Regole di accesso e azioni del gestionale. "accessi" parla con Supabase Auth, "db" chiama le funzioni SQL g_*.
-import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, lettera, password, persona, richiesta, segno, soluzione, uuid } from './regole.mjs';
+import { MASSIMO, RUOLI, Rifiuto, canale, convalida, documento, idValido, lettera, password, persona, richiesta, scrivibile, segno, soluzione, uuid } from './regole.mjs';
 import { muse } from './muse.mjs';
 import { indirizzo, leggi, scarica, scrivi } from './calendari.mjs';
 import { DOCUMENTI, MEZZI, MOTIVI, ora, ospiti, questura, regione, scelta } from './schedine.mjs';
@@ -62,6 +62,11 @@ export function crea({ accessi, db, origini, cassetto, prendi, avvisa = async ()
       if (!utente && letto(RINNOVO)) { const s = await accessi.rinnova(letto(RINNOVO)); if (s) { apri(s); ({ accesso, utente } = s); } }
       if (!utente) throw new Rifiuto(401, 'Devi entrare con email e password.');
       const p = await db('g_persona', { p_utente: utente }); if (!p) { chiudi(); throw new Rifiuto(403, 'Il tuo accesso non è attivo. Chiedi a chi amministra il gestionale.'); }
+      // Una sessione vale solo dal dispositivo che è entrato di qui: presa direttamente da Supabase salterebbe codice e limiti.
+      if (!(noto() && await db('g_conosciuto', { p_persona: p.id, p_impronta: await impronta(noto()) }))) {
+        const s = accessi.sessione(accesso); if (!s || !await db('g_sessione_prima', { p_sessione: s })) { chiudi(); throw new Rifiuto(401, 'Devi entrare con email e password.'); }
+        await ingresso(p, 'gia'); // era già dentro quando è nato questo controllo
+      }
       return { ...p, utente, accesso };
     }
     const amministra = async () => { const p = await chi(); if (p.ruolo !== 'amministratore') throw new Rifiuto(403, 'Questa parte è riservata a chi amministra.'); return p; };
@@ -116,7 +121,7 @@ export function crea({ accessi, db, origini, cassetto, prendi, avvisa = async ()
       async 'messaggio-segna'(c) { const p = await chi(), x = segno(c); await db('g_messaggio_segna', { p_da: p.nome, p_pren: prenotazione(c.id), p_canale: x.canale, p_tipo: x.tipo, p_oggetto: x.oggetto, p_testo: x.testo }); return { ok: true }; },
       async messaggio(c) { await chi(); return { messaggio: await db('g_messaggio', { p_id: uuid(c.id) }) }; },
       async 'messaggio-togli'(c) { await chi(); await db('g_messaggio_togli', { p_id: uuid(c.id) }); return { ok: true }; },
-      async 'saluti-auto'(c) { await amministra(); if (c.impronta !== null && !/^[0-9a-f]{64}$/.test(c.impronta)) throw new Rifiuto(400, 'Dati non validi'); await db('g_auto_metti', { p_impronta: c.impronta }); return { ok: true }; },
+      async 'saluti-auto'(c) { await amministra(); if (c.impronta !== null && !(typeof c.impronta === 'string' && /^[0-9a-f]{64}$/.test(c.impronta))) throw new Rifiuto(400, 'Dati non validi'); await db('g_auto_metti', { p_impronta: c.impronta }); return { ok: true }; },
       'posta-coda': async c => ({ coda: typeof c.chiave === 'string' && c.chiave.length === 64 ? await db('g_posta_coda', { p_impronta: await impronta(c.chiave) }) : [] }),
       // Avvisi di sicurezza: chi conosce il codice, casuale e valido una volta, li prende per spedirli
       'avviso-prendi': async c => ({ avviso: await db('g_avviso_prendi', { p_id: uuid(c.id) }) }),
@@ -142,16 +147,16 @@ export function crea({ accessi, db, origini, cassetto, prendi, avvisa = async ()
       async 'documento-apri'(c) { await amministra(); const f = await db('g_documento_file', { p_id: uuid(c.id) }); if (!f) throw new Rifiuto(404, 'Documento non trovato.'); return { link: await cassetto.link(f) }; },
       async 'documento-elimina'(c) { await amministra(); const id = uuid(c.id), f = await db('g_documento_file', { p_id: id }); if (f) { await cassetto.togli(f); await db('g_documento_elimina', { p_id: id }); } return carte(); },
       async entra(c) {
-        const s = typeof c.email === 'string' && typeof c.password === 'string' && c.email.length <= 200 && await prova(c.email.trim().toLowerCase(), c.password); if (!s) throw new Rifiuto(400, 'Email o password non corrette.');
+        const s = scrivibile(c.email) && scrivibile(c.password) && c.email.length <= 200 && await prova(c.email.trim().toLowerCase(), c.password); if (!s) throw new Rifiuto(400, 'Email o password non corrette.');
         const p = await db('g_persona', { p_utente: s.utente }); if (!p) { await accessi.esci(s.accesso); throw new Rifiuto(403, 'Il tuo accesso non è attivo. Chiedi a chi amministra il gestionale.'); }
         let passa; try { passa = await codice(p, c.codice); } finally { if (!passa) await accessi.esci(s.accesso).catch(() => {}); }
         if (!passa) return { codice: true }; apri(s); await ingresso(p, 'entrata'); return dati(p);
       },
       invito: async c => { const { nome, email } = await invito(c.gettone); return { nome, email }; },
       async scegli(c) {
-        const i = await invito(c.gettone), pw = password(c.password), utente = i.utente ?? await accessi.crea(i.email, pw); if (i.utente) await accessi.cambia(utente, pw);
+        const i = await invito(c.gettone), pw = password(c.password), utente = i.utente ?? await accessi.crea(i.email, pw); // prima si consuma il link, poi si cambia la password: di due richieste insieme ne vale una sola
         if (!await db('g_invito_usa', { p_impronta: await impronta(c.gettone), p_utente: utente })) throw new Rifiuto(404, 'Il link non è più valido: fattene mandare uno nuovo.');
-        const s = await accessi.entra(i.email, pw); await accessi.esci(s.accesso, 'others'); apri(s); const p = await db('g_persona', { p_utente: utente });
+        if (i.utente) await accessi.cambia(utente, pw); const s = await accessi.entra(i.email, pw); await accessi.esci(s.accesso, 'others'); apri(s); const p = await db('g_persona', { p_utente: utente });
         await db('g_dispositivi_solo', { p_persona: p.id, p_impronta: await ricorda(), p_nome: disp }); await evento(p, 'password', { a: i.utente ? p.id : null }); return dati(p);
       },
       async esci() { const a = letto(ACCESSO); if (a) await accessi.esci(a).catch(() => {}); chiudi(); return { ok: true }; },
@@ -193,8 +198,7 @@ export function crea({ accessi, db, origini, cassetto, prendi, avvisa = async ()
         return m ? new Response(Uint8Array.from(atob(m[2]), x => x.charCodeAt(0)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }) : new Response('Foto non trovata', { status: 404 });
       }
       if (req.method === 'GET') {
-        const p = await chi(); if (!noto()) await ingresso(p, 'gia'); // sessione aperta prima che ci fosse il registro
-        return risposta(200, await dati(p, new URL(req.url).searchParams.get('versione')));
+        const p = await chi(), v = new URL(req.url).searchParams.get('versione'); return risposta(200, await dati(p, /^\d{1,18}$/.test(v ?? '') ? v : null));
       }
       if (req.method !== 'POST') throw new Rifiuto(405, 'Metodo non previsto');
       const corpo = await req.text(); if (corpo.length > MAX_CORPO) throw new Rifiuto(413, 'Troppi dati: prova con una foto più piccola.');

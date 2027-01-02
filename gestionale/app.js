@@ -194,7 +194,7 @@ function fare() {
   const T = oggi(), l = S.fare.filter(f => !v.chi || f.chi === v.chi).sort((a, b) => a.quando < b.quando ? -1 : 1), a = l.filter(f => !f.fatto);
   const col = [['Oggi e in ritardo', 'oro', a.filter(f => f.quando <= T)], ['Prossimi 7 giorni', 'cielo', a.filter(f => f.quando > T && f.quando <= piu(T, 7))], ['Più avanti', 'salvia', a.filter(f => f.quando > piu(T, 7))], ['Fatte', '', l.filter(f => f.fatto).reverse().slice(0, 8)]];
   return `<form class="w agg" id="agg"><label class="c lungo" for="t-testo"><span>Cosa c'è da fare</span><input id="t-testo" required placeholder="Per esempio: cambiare la lampadina in terrazzo"></label>${campo('t-quando', 'Quando', T, 'date', 'required')}<label class="c" for="t-chi"><span>Chi</span>${sel('t-chi', [...GENTE().map(n => [n, n]), ['', 'Chiunque']], PROVA ? 'Alex' : Archivio.utente().nome)}</label><button class="btn" type="submit">Aggiungi</button></form>
-  <div class="barraf"><div class="chips">${[['', 'Tutti'], ...GENTE().map(n => [n, n])].map(([k, n]) => `<button class="chip" aria-pressed="${v.chi === k}" data-a="chi" data-k="${k}">${n}</button>`).join('')}</div><span class="nota">Pulizie, preparazione e documenti si aggiungono da soli quando confermi una prenotazione.</span></div>
+  <div class="barraf"><div class="chips">${[['', 'Tutti'], ...GENTE().map(n => [n, n])].map(([k, n]) => `<button class="chip" aria-pressed="${v.chi === k}" data-a="chi" data-k="${e(k)}">${e(n)}</button>`).join('')}</div><span class="nota">Pulizie, preparazione e documenti si aggiungono da soli quando confermi una prenotazione.</span></div>
   <div class="griglia">${col.map(([n, c, x]) => `<section class="w l6 ${c}"><h2>${n}${n === 'Fatte' ? '' : ` (${x.length})`}</h2>${x.map(cosa).join('') || '<p class="vuoto">Niente qui.</p>'}</section>`).join('')}</div>`;
 }
 
@@ -591,7 +591,7 @@ const AZIONI = {
     const elencoVoci = x => (x.voci ?? []).map(y => `${y.n} ${String(y.i).replace('.', ',')}`).join('; ');
     const c = conti(v.anno, v.cm === '' ? null : +v.cm), r = [['Data', 'Voce', 'Tipo', 'Canale o categoria', 'Importo', 'Commissione', 'Lordo', 'Voci'], ...c.pr.map(b => [b.dal, b.nome, 'Entrata', CANALI[b.canale].nome, b.totale, commissione(b).toFixed(2).replace('.', ','), '', '']), ...c.gu.map(x => [x.data, x.desc, 'Guadagno', x.cat, String(x.importo).replace('.', ','), '', x.voci?.length ? String(baseDi(x, 'guadagni')).replace('.', ',') : '', elencoVoci(x)]), ...c.sp.map(x => [x.data, x.desc, 'Spesa', x.cat, String(-x.importo).replace('.', ','), '', x.voci?.length ? String(baseDi(x, 'spese')).replace('.', ',') : '', elencoVoci(x)])];
     // Un testo che inizia con = + - @ diventerebbe una formula in Excel
-    const cella = (s, i) => (i < 4 || i === 7) && /^[=+\-@]/.test(s) ? "'" + s : String(s).replace(/[\t\n]/g, ' ');
+    const cella = (s, i) => { const t = String(s).replace(/[\t\r\n]/g, ' '); return (i < 4 || i === 7) && /^\s*[=+\-@"]/.test(t) ? "'" + t : t; };
     try { await navigator.clipboard.writeText(r.map(x => x.map(cella).join('\t')).join('\n')); avviso('Copiato: incolla in un foglio Excel'); } catch { avviso('Il browser non permette di copiare'); }
   },
   pag: d => { v.pag = d.k; disegna(); }, disp: d => { v.disp = d.k; disegna(); },

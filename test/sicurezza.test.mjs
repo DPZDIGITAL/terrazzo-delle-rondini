@@ -5,9 +5,9 @@ import { posta } from '../lib/posta.mjs';
 import modulo from '../lib/email-template.js';
 import { accessiFinti, database, primo } from './finta.mjs';
 
-const SITO = 'https://ilterrazzodellerondini.it', PW = 'password-di-prova-1', spedite = []; let db, pool, api, caselle, guasta = false;
+const SITO = 'https://ilterrazzodellerondini.it', PW = 'password-di-prova-1', spedite = []; let db, pool, api, caselle, acc, guasta = false;
 before(async () => {
-  ({ db, pool } = await database('rondini_sicurezza')); const acc = accessiFinti(pool); await primo(db, acc);
+  ({ db, pool } = await database('rondini_sicurezza')); acc = accessiFinti(pool); await primo(db, acc);
   caselle = posta({ env: { GMAIL_USER: 'casella@esempio.it', GMAIL_APP_PASSWORD: 'x' }, prendi: (u, o) => api(new Request(u, o)), trasporto: () => ({ async sendMail(m) { if (guasta) throw new Error('ferma'); spedite.push(m); } }) });
   const avvisa = async (id, codice) => (await (await caselle.servi(new Request(SITO + '/api/email', { method: 'POST', body: JSON.stringify({ azione: 'avviso', id, codice }) }))).json()).spedita === true;
   api = crea({ accessi: acc, db, avvisa, origini: /^https:\/\/ilterrazzodellerondini\.it$/ });
@@ -50,7 +50,8 @@ test('uscire dagli altri dispositivi, registro e avvisi', async () => {
   await casa.fai('password', { attuale: PW, nuova: 'password-nuova-1' }); await new Promise(f => setTimeout(f, 200)); assert.deepEqual(spedite.slice(n).map(m => m.subject.split(' ·')[0]), ['Nuova persona nel gestionale', 'Password cambiata']);
   const suoi = (await t.fai('accessi')).d.accessi; assert.ok(suoi.length && suoi.every(a => a.nome === 'Graziella')); assert.ok((await casa.fai('accessi')).d.accessi.some(a => a.nome === 'Graziella')); assert.equal((await browser().fai('accessi')).s, 401);
 });
-test('chi era già dentro diventa di casa senza codice', async () => { const { rondini_noto, ...b } = casa.b; const w = browser(); Object.assign(w.b, b); assert.equal((await w.fai()).s, 200); assert.ok(w.b.rondini_noto); assert.equal((await casa.fai('accessi')).d.accessi[0].tipo, 'gia'); });
+test('chi era già dentro diventa di casa senza codice', async () => { const { rondini_noto, ...b } = casa.b; const w = browser(); Object.assign(w.b, b); assert.equal((await w.fai()).s, 401); Object.assign(w.b, b);
+  await pool.query("insert into auth.sessions values ($1, now() - interval '1 hour')", [acc.sessione(b.rondini_accesso)]); assert.equal((await w.fai()).s, 200); assert.ok(w.b.rondini_noto); assert.equal((await casa.fai('accessi')).d.accessi[0].tipo, 'gia'); });
 test('un avviso inventato non spedisce niente', async () => {
   const n = spedite.length; for (const x of [{ id: crypto.randomUUID() }, { id: crypto.randomUUID(), codice: '123456' }, { id: 'x' }, {}]) assert.equal((await (await caselle.servi(new Request(SITO, { method: 'POST', body: JSON.stringify({ azione: 'avviso', ...x }) }))).json()).spedita, false); assert.equal(spedite.length, n);
 });

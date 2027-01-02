@@ -39,4 +39,7 @@ Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e dat
 - **Modulo pubblico**: `perOspite` lascia passare nella risposta automatica solo valori previsti; al massimo 2 al giorno per indirizzo e 40 in tutto.
 - **Intestazioni**: le pagine pubbliche le ricevono da `dist/_headers`, scritto da `scripts/costruisci.mjs`. Uno script o un servizio esterno nuovo va aggiunto lì, altrimenti il browser lo blocca.
 - **Indirizzi**: le pagine pubbliche e il check-in chiamano `/api/sito`, lo stesso servizio di `/api/gestionale`. Il nome dell'area riservata non deve comparire nelle pagine pubbliche (lo controlla un test).
+- **Sessioni**: il cookie di accesso vale solo insieme a un dispositivo conosciuto, così chi entra direttamente su Supabase non salta il codice. Le sessioni aperte prima della migrazione restano valide.
+- **Muse**: IBAN, intestatario, banca, proprietario e contatti del sito aspettano sempre l'approvazione di una persona, anche se Muse può fare il resto da solo.
+- **Attacchi simulati**: `test/attacchi.test.mjs`. Nel gestionale ogni testo scritto da qualcuno passa da `e()` prima di finire nella pagina.
 - **Ordine di pubblicazione**: prima la migrazione `20270103100000_sicurezza.sql`, poi Netlify, per ultima la Edge Function, che ha bisogno di entrambe per mandare i codici.
