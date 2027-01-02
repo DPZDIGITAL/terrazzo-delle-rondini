@@ -32,4 +32,7 @@ const cassetto = {
   async togli(file: string) { const { error } = await armadio.remove([file]); if (error) throw error; }
 };
 
-Deno.serve(crea({ accessi, db, cassetto, origini: /^https:\/\/((deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app|(www\.)?ilterrazzodellerondini\.it)$/ }));
+// Le email di sicurezza le spedisce la funzione di Netlify, che ha la casella Gmail: qui le si dice solo quale avviso prendere
+const avvisa = async (id: string, codice?: string) => { const r = await fetch('https://ilterrazzodellerondini.it/api/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ azione: 'avviso', id, codice }), signal: AbortSignal.timeout(15000) }); if (!r.ok) console.error('Avviso', r.status); return r.ok && (await r.json()).spedita === true; };
+
+Deno.serve(crea({ accessi, db, cassetto, avvisa, origini: /^https:\/\/((deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app|(www\.)?ilterrazzodellerondini\.it)$/ }));

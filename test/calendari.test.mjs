@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { crea } from '../supabase/functions/gestionale/servizio.mjs';
 import { indirizzo, leggi } from '../supabase/functions/gestionale/calendari.mjs';
-import { accessiFinti, cassettoFinto, database, primo } from './finta.mjs';
+import { DI_CASA, accessiFinti, cassettoFinto, database, primo } from './finta.mjs';
 
 const SITO = 'https://esempio.it', g = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), c = x => x.replaceAll('-', '');
 let db, pool, api, alex, feed = {}, cassetto = cassettoFinto();
 const ics = (...e) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${e.map(([uid, dal, al, s]) => `BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${c(dal)}\r\nDTEND;VALUE=DATE:${c(al)}\r\nUID:${uid}\r\nSUMMARY:${s}\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
 const prendi = async u => feed[u] === undefined ? new Response('', { status: 404 }) : typeof feed[u] === 'string' ? new Response(feed[u]) : feed[u]();
-before(async () => { ({ db, pool } = await database('rondini_cal')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, cassetto, prendi, origini: /^https:\/\/esempio\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, '')).c; });
+before(async () => { ({ db, pool } = await database('rondini_cal')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, cassetto, prendi, origini: /^https:\/\/esempio\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, DI_CASA)).c; });
 after(() => pool.end());
 async function fai(azione, x = {}, chi = alex) { const r = await api(new Request(SITO + '/api/gestionale', { method: 'POST', headers: { origin: SITO, ...(chi && { cookie: chi }) }, body: JSON.stringify({ azione, ...x }) })); return { s: r.status, d: await r.json(), c: r.headers.getSetCookie().map(y => y.split(';')[0]).join('; ') }; }
 const stato = async () => (await (await api(new Request(SITO + '/api/gestionale', { headers: { cookie: alex } }))).json()).stato, uscita = async t => (await api(new Request(`${SITO}/api/gestionale?ics=${t}.ics`))).text();

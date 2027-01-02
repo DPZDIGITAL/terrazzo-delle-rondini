@@ -4,12 +4,20 @@ import { muse } from './muse.mjs';
 import { indirizzo, leggi, scarica, scrivi } from './calendari.mjs';
 import { DOCUMENTI, MEZZI, MOTIVI, ora, ospiti, questura, regione, scelta } from './schedine.mjs';
 
-const MAX_CORPO = 6_000_000, ORE_INVITO = 24 * 7, ORE_PASSWORD = 24, ACCESSO = 'rondini_accesso', RINNOVO = 'rondini_rinnovo';
+const MAX_CORPO = 6_000_000, ORE_INVITO = 24 * 7, ORE_PASSWORD = 24, ACCESSO = 'rondini_accesso', RINNOVO = 'rondini_rinnovo', NOTO = 'rondini_noto';
 const impronta = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const segreto = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
 const biscotto = (n, v, durata) => `${n}=${v}; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=${durata}`;
 
-export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) {
+// "Chrome su Windows": basta per riconoscere i propri dispositivi nel registro
+export function apparecchio(ua = '') {
+  const b = /Edg/.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Programma sconosciuto';
+  const s = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : ''; return s ? `${b} su ${s}` : b;
+}
+
+export function crea({ accessi, db, origini, cassetto, prendi, avvisa = async () => false, attesa = 3000 }) {
+  // Gli avvisi partono dopo la risposta: se la posta è ferma, chi entra non aspetta e "battito" riprova
+  const spedisci = codici => { for (const c of codici ?? []) { const x = Promise.resolve(avvisa(c)).catch(e => console.error('Avviso', e?.name)); globalThis.EdgeRuntime?.waitUntil?.(x); } };
   // Legge i calendari dei portali. Se uno non risponde, gli altri vanno avanti e l'errore si vede nelle impostazioni.
   async function aggiorna(id = null) {
     return Promise.all((await db('g_calendari_turno', { p_id: id })).map(async c => {
@@ -22,6 +30,32 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
     const uscita = [], risposta = (stato, corpo) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }); for (const c of uscita) h.append('set-cookie', c); return new Response(JSON.stringify(corpo), { status: stato, headers: h }); };
     const apri = s => uscita.push(biscotto(ACCESSO, s.accesso, 3600), biscotto(RINNOVO, s.rinnovo, 60 * 86400)), chiudi = () => uscita.push(biscotto(ACCESSO, '', 0), biscotto(RINNOVO, '', 0));
     const letto = n => req.headers.get('cookie')?.match(new RegExp(`(?:^|;\\s*)${n}=([A-Za-z0-9._-]+)`))?.[1];
+    const disp = apparecchio(req.headers.get('user-agent') ?? ''), ip = (req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0] ?? '').trim().match(/^[\da-fA-F.:]{3,45}$/)?.[0] ?? ''; // solo per il registro: si può falsificare
+    // Il codice di questo dispositivo: resta un anno e serve solo a riconoscerlo, non fa entrare
+    const noto = () => { const t = letto(NOTO); return t && /^[\w-]{43}$/.test(t) ? t : null; };
+    const ricorda = async () => { const t = noto() ?? segreto(); uscita.push(biscotto(NOTO, t, 400 * 86400)); return impronta(t); };
+    const evento = async (p, tipo, { a = null, capi = false } = {}) => spedisci(await db('g_evento', { p_persona: p.id, p_tipo: tipo, p_dispositivo: disp, p_ip: ip, p_a: a, p_capi: capi }));
+    const ingresso = async (p, tipo) => db('g_ingresso', { p_persona: p.id, p_impronta: await ricorda(), p_tipo: tipo, p_dispositivo: disp, p_ip: ip });
+    // Da un dispositivo mai usato la password non basta: serve il codice mandato alla sua email. Vero se può passare.
+    async function codice(p, scritto) {
+      if (noto() && await db('g_conosciuto', { p_persona: p.id, p_impronta: await impronta(noto()) })) return true;
+      const io = await ricorda(), firma = c => impronta(`${p.id}:${c}`);
+      if (typeof scritto === 'string' && scritto) {
+        const r = await db('g_codice_prova', { p_persona: p.id, p_impronta: io, p_codice: await firma(scritto.replace(/\D/g, '')) });
+        if (r !== 'ok') throw new Rifiuto(400, r === 'no' ? 'Il codice non è giusto: ricontrollalo nell\'email.' : 'Il codice non vale più: fattene mandare un altro.'); return true;
+      }
+      const n = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0'), r = await db('g_codice', { p_persona: p.id, p_impronta: io, p_codice: await firma(n), p_dispositivo: disp, p_ip: ip });
+      if (r.fermo) throw new Rifiuto(429, 'Hai chiesto troppi codici: riprova tra un\'ora, oppure usa un dispositivo da cui sei già entrato.');
+      if (r.avviso && !await avvisa(r.avviso, n).catch(() => false)) { await db('g_codice_togli', { p_persona: p.id, p_impronta: io }); throw new Rifiuto(503, 'Non riesco a mandarti il codice per email: riprova tra poco, oppure usa un dispositivo da cui sei già entrato.'); }
+      return false;
+    }
+    // Controlla la password contando i tentativi
+    async function prova(email, password) {
+      const t = await db('g_tentativo', { p_email: email, p_chiave: await impronta(email), p_noto: noto() ? await impronta(noto()) : '', p_dispositivo: disp, p_ip: ip });
+      if (t.fermo) { spedisci(t.avvisi); throw new Rifiuto(429, 'Troppi tentativi: riprova tra un quarto d\'ora, oppure usa un dispositivo da cui sei già entrato.'); }
+      let s; try { s = await accessi.entra(email, password); } catch (e) { await db('g_tentativo_togli', { p_id: t.id }); throw e; }
+      if (s) await db('g_tentativo_togli', { p_id: t.id }); return s;
+    }
     // Chi sta chiedendo: la sessione la conferma Supabase, il permesso l'elenco delle persone.
     async function chi() {
       let accesso = letto(ACCESSO), utente = accesso && await accessi.chi(accesso);
@@ -42,7 +76,7 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
     const arrivoDi = async id => { const a = await db('g_arrivo_apri', { p_pren: prenotazione(id), p_gettone: segreto() }); if (!a) throw new Rifiuto(400, 'Il check-in online si usa con le prenotazioni confermate.'); return a; };
     const calendari = async () => ({ calendari: await db('g_calendari', {}) }), carte = async () => ({ documenti: await db('g_documenti', {}) });
     const AZIONI = {
-      battito: async () => { await db('g_battito', {}); await db('g_arrivi_pulizia', {}); await aggiorna(); return { ok: true }; },
+      battito: async () => { await db('g_battito', {}); await db('g_arrivi_pulizia', {}); spedisci(await db('g_avvisi_fermi', {})); await aggiorna(); return { ok: true }; },
       richiesta: async c => { const { id, ...b } = richiesta(c, await db('g_prezzi', {})); await db('g_richiesta', { p_id: 'x' + crypto.randomUUID().replaceAll('-', ''), p: b }); return { ok: true }; },
       async arrivo(c) { const a = await arrivo(c.gettone); return { ...a, max: MASSIMO[a.sol], stati: await db('g_stati', {}), documenti: DOCUMENTI, motivi: MOTIVI, mezzi: MEZZI }; },
       async luoghi(c) { await arrivo(c.gettone); return { luoghi: typeof c.cerca === 'string' && c.cerca.length <= 60 ? await db('g_luoghi', { p_cerca: c.cerca }) : [] }; },
@@ -65,7 +99,7 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
         const p = await amministra(); if (!['guarda', 'chiede', 'fa'].includes(c.modo) || typeof c.documenti !== 'boolean') throw new Rifiuto(400, 'Permessi non validi');
         // Testi, canali e commissioni mai cambiati vivono solo nella pagina: si scrivono in archivio, così Muse vede le stesse cose
         if (c.base) { const b = convalida({ sito: c.base.sito, imp: c.base.imp }), { sito, imp } = (await dati(p)).stato; for (const [k, v] of [['sito', sito], ['imp', imp]]) for (const x in b[k]) if (v[x]) delete b[k][x]; await db('g_salva', { p_persona: p.id, p_mod: b }); }
-        const chiave = c.nuova === true ? 'rondini_' + segreto() : null; await db('g_muse_salva', { p_persona: p.id, p_impronta: chiave && await impronta(chiave), p_modo: c.modo, p_documenti: c.documenti }); return { chiave, ...await AZIONI.muse() };
+        const chiave = c.nuova === true ? 'rondini_' + segreto() : null; await db('g_muse_salva', { p_persona: p.id, p_impronta: chiave && await impronta(chiave), p_modo: c.modo, p_documenti: c.documenti }); if (chiave) await evento(p, 'muse', { capi: true }); return { chiave, ...await AZIONI.muse() };
       },
       async 'muse-togli'() { await amministra(); await db('g_muse_togli', {}); return AZIONI.muse(); },
       async 'muse-decidi'(c) { const p = await chi(); if (typeof c.si !== 'boolean') throw new Rifiuto(400, 'Dati non validi'); await assistente.decidi(p, uuid(c.id), c.si); return AZIONI.muse(); },
@@ -84,6 +118,12 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
       async 'messaggio-togli'(c) { await chi(); await db('g_messaggio_togli', { p_id: uuid(c.id) }); return { ok: true }; },
       async 'saluti-auto'(c) { await amministra(); if (c.impronta !== null && !/^[0-9a-f]{64}$/.test(c.impronta)) throw new Rifiuto(400, 'Dati non validi'); await db('g_auto_metti', { p_impronta: c.impronta }); return { ok: true }; },
       'posta-coda': async c => ({ coda: typeof c.chiave === 'string' && c.chiave.length === 64 ? await db('g_posta_coda', { p_impronta: await impronta(c.chiave) }) : [] }),
+      // Avvisi di sicurezza: chi conosce il codice, casuale e valido una volta, li prende per spedirli
+      'avviso-prendi': async c => ({ avviso: await db('g_avviso_prendi', { p_id: uuid(c.id) }) }),
+      async 'avviso-inviato'(c) { await db('g_avviso_inviato', { p_id: uuid(c.id) }); return { ok: true }; },
+      risposta: async c => ({ si: typeof c.email === 'string' && c.email.length <= 200 && await db('g_risposta', { p_chiave: await impronta(c.email.trim().toLowerCase()) }) }),
+      accessi: async () => { const p = await chi(); return { accessi: await db('g_accessi', { p_persona: p.id, p_tutti: p.ruolo === 'amministratore' }) }; },
+      async 'esci-altri'() { const p = await chi(); await accessi.esci(p.accesso, 'others'); await db('g_dispositivi_solo', { p_persona: p.id, p_impronta: await ricorda(), p_nome: disp }); await evento(p, 'uscite'); return AZIONI.accessi(); },
       async pubblica() { const p = await chi(); await db('g_pubblica', { p_persona: p.id }); return dati(p); },
       calendari: async () => { await chi(); return calendari(); },
       async 'calendario-salva'(c) {
@@ -102,25 +142,28 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
       async 'documento-apri'(c) { await amministra(); const f = await db('g_documento_file', { p_id: uuid(c.id) }); if (!f) throw new Rifiuto(404, 'Documento non trovato.'); return { link: await cassetto.link(f) }; },
       async 'documento-elimina'(c) { await amministra(); const id = uuid(c.id), f = await db('g_documento_file', { p_id: id }); if (f) { await cassetto.togli(f); await db('g_documento_elimina', { p_id: id }); } return carte(); },
       async entra(c) {
-        const s = typeof c.email === 'string' && typeof c.password === 'string' && await accessi.entra(c.email.trim().toLowerCase(), c.password); if (!s) throw new Rifiuto(400, 'Email o password non corrette.');
+        const s = typeof c.email === 'string' && typeof c.password === 'string' && c.email.length <= 200 && await prova(c.email.trim().toLowerCase(), c.password); if (!s) throw new Rifiuto(400, 'Email o password non corrette.');
         const p = await db('g_persona', { p_utente: s.utente }); if (!p) { await accessi.esci(s.accesso); throw new Rifiuto(403, 'Il tuo accesso non è attivo. Chiedi a chi amministra il gestionale.'); }
-        apri(s); return dati(p);
+        let passa; try { passa = await codice(p, c.codice); } finally { if (!passa) await accessi.esci(s.accesso).catch(() => {}); }
+        if (!passa) return { codice: true }; apri(s); await ingresso(p, 'entrata'); return dati(p);
       },
       invito: async c => { const { nome, email } = await invito(c.gettone); return { nome, email }; },
       async scegli(c) {
         const i = await invito(c.gettone), pw = password(c.password), utente = i.utente ?? await accessi.crea(i.email, pw); if (i.utente) await accessi.cambia(utente, pw);
         if (!await db('g_invito_usa', { p_impronta: await impronta(c.gettone), p_utente: utente })) throw new Rifiuto(404, 'Il link non è più valido: fattene mandare uno nuovo.');
-        const s = await accessi.entra(i.email, pw); await accessi.esci(s.accesso, 'others'); apri(s); return dati(await db('g_persona', { p_utente: utente }));
+        const s = await accessi.entra(i.email, pw); await accessi.esci(s.accesso, 'others'); apri(s); const p = await db('g_persona', { p_utente: utente });
+        await db('g_dispositivi_solo', { p_persona: p.id, p_impronta: await ricorda(), p_nome: disp }); await evento(p, 'password', { a: i.utente ? p.id : null }); return dati(p);
       },
       async esci() { const a = letto(ACCESSO); if (a) await accessi.esci(a).catch(() => {}); chiudi(); return { ok: true }; },
       salva: async c => { const p = await chi(), r = await db('g_salva', { p_persona: p.id, p_mod: convalida(c.modifiche) }); return { ...r, utente: { nome: p.nome, email: p.email, ruolo: p.ruolo } }; },
       async password(c) {
-        const p = await chi(), pw = password(c.nuova); if (typeof c.attuale !== 'string' || !await accessi.entra(p.email, c.attuale)) throw new Rifiuto(400, 'La password attuale non è corretta.');
-        await accessi.cambia(p.utente, pw); const s = await accessi.entra(p.email, pw); await accessi.esci(s.accesso, 'others'); apri(s); return { ok: true };
+        const p = await chi(), pw = password(c.nuova); if (typeof c.attuale !== 'string' || !await prova(p.email, c.attuale)) throw new Rifiuto(400, 'La password attuale non è corretta.');
+        await accessi.cambia(p.utente, pw); const s = await accessi.entra(p.email, pw); await accessi.esci(s.accesso, 'others'); apri(s);
+        await db('g_dispositivi_solo', { p_persona: p.id, p_impronta: await ricorda(), p_nome: disp }); await evento(p, 'password', { a: p.id }); return { ok: true };
       },
       persone: async () => elenco(await amministra()),
-      async 'persona-nuova'(c) { const p = await amministra(), x = persona(c), id = await db('g_persona_nuova', { p_nome: x.nome, p_email: x.email, p_ruolo: x.ruolo }); return { ...await link(id, ORE_INVITO), ...await elenco(p) }; },
-      async 'persona-link'(c) { const p = await amministra(), id = uuid(c.id), x = (await db('g_persone', {})).find(y => y.id === id); if (!x) throw new Rifiuto(404, 'Persona non trovata.'); return { ...await link(id, x.entrata ? ORE_PASSWORD : ORE_INVITO), ...await elenco(p) }; },
+      async 'persona-nuova'(c) { const p = await amministra(), x = persona(c), id = await db('g_persona_nuova', { p_nome: x.nome, p_email: x.email, p_ruolo: x.ruolo }); await evento(p, 'persona', { capi: true }); return { ...await link(id, ORE_INVITO), ...await elenco(p) }; },
+      async 'persona-link'(c) { const p = await amministra(), id = uuid(c.id), x = (await db('g_persone', {})).find(y => y.id === id); if (!x) throw new Rifiuto(404, 'Persona non trovata.'); const l = await link(id, x.entrata ? ORE_PASSWORD : ORE_INVITO); await evento(p, 'link', { a: id }); return { ...l, ...await elenco(p) }; },
       async 'persona-cambia'(c) {
         const p = await amministra(), nome = persona({ ...c, email: 'x@x.it' }).nome; if (!RUOLI.includes(c.ruolo) || typeof c.attiva !== 'boolean') throw new Rifiuto(400, 'Dati non validi');
         if (c.id === p.id && (!c.attiva || c.ruolo !== p.ruolo)) throw new Rifiuto(400, 'Non puoi togliere i permessi a te stesso: deve farlo un altro amministratore.');
@@ -149,7 +192,10 @@ export function crea({ accessi, db, origini, cassetto, prendi, attesa = 3000 }) 
         const f = ['home', 'app', 'nido', 'volo'].includes(q.get('foto')) && await db('g_sito_foto', { p_pagina: q.get('foto') }), m = f && f.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
         return m ? new Response(Uint8Array.from(atob(m[2]), x => x.charCodeAt(0)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }) : new Response('Foto non trovata', { status: 404 });
       }
-      if (req.method === 'GET') return risposta(200, await dati(await chi(), new URL(req.url).searchParams.get('versione')));
+      if (req.method === 'GET') {
+        const p = await chi(); if (!noto()) await ingresso(p, 'gia'); // sessione aperta prima che ci fosse il registro
+        return risposta(200, await dati(p, new URL(req.url).searchParams.get('versione')));
+      }
       if (req.method !== 'POST') throw new Rifiuto(405, 'Metodo non previsto');
       const corpo = await req.text(); if (corpo.length > MAX_CORPO) throw new Rifiuto(413, 'Troppi dati: prova con una foto più piccola.');
       let c; try { c = JSON.parse(corpo); } catch { throw new Rifiuto(400, 'Dati non leggibili'); }

@@ -1,6 +1,7 @@
 // Per le prove: Postgres vero in locale con la migrazione del progetto, Supabase Auth finto. Persone e password sono inventate.
 // Serve un Postgres raggiungibile da PROVA_DB (default: postgres://postgres@127.0.0.1:5439/postgres); lo schema viene ricreato.
 import { readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import pg from 'pg';
 
 pg.types.setTypeParser(1082, x => x);
@@ -33,9 +34,12 @@ export function accessiFinti(pool) {
     async elimina(id) { await pool.query('delete from auth.users where id = $1', [id]); via(x => x.utente === id); }
   };
 }
+// Il cookie di un dispositivo da cui il primo amministratore è già entrato: così le prove non passano ogni volta dal codice via email
+export const DI_CASA = `rondini_noto=${'c'.repeat(43)}`;
 // Primo amministratore, come si fa alla prima accensione
 export async function primo(db, accessi, nome = 'Alex', email = 'alex@esempio.it', pw = 'password-di-prova-1') {
-  const id = await db('g_persona_nuova', { p_nome: nome, p_email: email, p_ruolo: 'amministratore' }); await db('g_link', { p_id: id, p_impronta: 'prima', p_ore: 1 }); await db('g_invito_usa', { p_impronta: 'prima', p_utente: await accessi.crea(email, pw) }); return id;
+  const id = await db('g_persona_nuova', { p_nome: nome, p_email: email, p_ruolo: 'amministratore' }); await db('g_link', { p_id: id, p_impronta: 'prima', p_ore: 1 }); await db('g_invito_usa', { p_impronta: 'prima', p_utente: await accessi.crea(email, pw) });
+  await db('g_dispositivi_solo', { p_persona: id, p_impronta: createHash('sha256').update(DI_CASA.split('=')[1]).digest('hex'), p_nome: 'Prova' }); return id;
 }
 // Archivio dei documenti in memoria
 export function cassettoFinto() { const m = new Map(); return { m, async metti(f, b, t) { m.set(f, { b, t }); }, async link(f) { return `/__doc/${f}`; }, async togli(f) { m.delete(f); } }; }
