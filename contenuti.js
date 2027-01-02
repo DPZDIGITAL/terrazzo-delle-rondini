@@ -1,4 +1,4 @@
-// Testi, prezzi, contatti e foto pubblicati dal gestionale. Le pagine restano complete anche senza: qui si cambia solo quello che è stato pubblicato.
+// Testi, prezzi, contatti e foto pubblicati dai proprietari. Le pagine restano complete anche senza: qui si cambia solo quello che è stato pubblicato.
 // L'ultima versione vista resta nel browser, così al giro dopo la pagina nasce già aggiornata.
 (() => {
   const CHIAVE = 'sito-pubblicato', $ = q => document.querySelector(q), cifre = t => '39' + t.replace(/\D/g, '').replace(/^(00)?39(?=\d{9})/, '');
@@ -13,7 +13,7 @@
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); while (w.nextNode()) { const t = aggiorna(w.currentNode.data); if (t !== w.currentNode.data) w.currentNode.data = t; }
     for (const a of document.querySelectorAll('a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me/"]')) { const h = a.getAttribute('href'), t = aggiorna(h); if (t !== h) { a.setAttribute('href', t); if (h.startsWith('mailto:')) a.textContent = c.email; } }
   }
-  const foto = (k, f, img, link) => { if (!f || !img) return; const u = `/api/gestionale?foto=${k}&v=${f}`; if (img.getAttribute('src') === u) return; img.src = u; if (link) link.href = u; };
+  const foto = (k, f, img, link) => { if (!f || !img) return; const u = `/api/sito?foto=${k}&v=${f}`; if (img.getAttribute('src') === u) return; img.src = u; if (link) link.href = u; };
   function rondi() {
     const r = window.RONDI, s = window.SITO; if (!r || !s) return; r.base ??= r.FAQ.map(f => ({ ...f })); let l = r.base.map(f => ({ ...f }));
     if (s.rondi) { const costo = l.find(f => f.q === 'Quanto costa?'), nuove = s.rondi.filter(x => x.q.trim() && x.a.trim() && x.q !== costo?.q); l = nuove.map(x => { const f = l.find(y => y.q === x.q); return f ? { ...f, a: x.a } : { q: x.q, a: x.a, chip: 1, k: x.q.toLowerCase().split(/[^\p{L}\d]+/u).filter(p => p.length > 4) }; }); if (costo) l.push(costo); }
@@ -37,5 +37,5 @@
   }
   window.rondiPronta = rondi;
   let visto = null; try { visto = localStorage.getItem(CHIAVE); if (visto) applica(JSON.parse(visto)); } catch { visto = null; }
-  fetch('/api/gestionale?sito=1', { credentials: 'omit' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => { const s = JSON.parse(t); if (t === visto || !s || typeof s !== 'object') return; applica(s); try { localStorage.setItem(CHIAVE, t); } catch { /* memoria spenta */ } }).catch(() => { /* il sito resta com'è */ });
+  fetch('/api/sito?sito=1', { credentials: 'omit' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => { const s = JSON.parse(t); if (t === visto || !s || typeof s !== 'object') return; applica(s); try { localStorage.setItem(CHIAVE, t); } catch { /* memoria spenta */ } }).catch(() => { /* il sito resta com'è */ });
 })();

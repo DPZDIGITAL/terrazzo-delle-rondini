@@ -1,12 +1,13 @@
 // Calendari iCal: lettura di quelli dei portali e scrittura dei nostri.
 import { Rifiuto } from './regole.mjs';
 
-const MAX = 2_000_000, FUORI = /^(localhost|.*\.(local|internal|localhost)|\[.*|[\d.]+|0x[\da-f]+)$/i;
+const MAX = 2_000_000, FUORI = /^(localhost|.*\.(local|internal|localhost|lan|home\.arpa)|\[.*|[\d.]+|0x[\da-f]+)$/i;
 // Solo indirizzi pubblici in https: il link lo scrive una persona, la richiesta parte dal server.
 export function indirizzo(t) {
   let u; try { u = new URL(String(t).trim().replace(/^webcals?:/i, 'https:')); } catch { throw new Rifiuto(400, 'Il link non è scritto bene: deve iniziare con https://'); }
-  if (u.protocol !== 'https:' || u.port || u.username || FUORI.test(u.hostname) || !u.hostname.includes('.') || u.href.length > 1000) throw new Rifiuto(400, 'Il link non va bene: deve iniziare con https://');
-  if (/terrazzo-delle-rondini|(^|\.)ilterrazzodellerondini\.it$|supabase\.co$/.test(u.hostname)) throw new Rifiuto(400, 'Questo è il nostro link: qui va quello del portale.');
+  const casa = u.hostname.replace(/\.+$/, ''); // "localhost." con il punto in fondo è sempre localhost
+  if (u.protocol !== 'https:' || u.port || u.username || FUORI.test(casa) || !casa.includes('.') || u.href.length > 1000) throw new Rifiuto(400, 'Il link non va bene: deve iniziare con https://');
+  if (/terrazzo-delle-rondini|(^|\.)ilterrazzodellerondini\.it$|supabase\.co$/.test(casa)) throw new Rifiuto(400, 'Questo è il nostro link: qui va quello del portale.');
   return u.href;
 }
 export async function scarica(url, prendi = fetch) {
@@ -40,7 +41,7 @@ export function leggi(testo, canale, oggi = roma.format(new Date())) {
 }
 const SOL = { app: 'Appartamento', nido: 'Stanza Nido', volo: 'Stanza Volo', due: 'Nido e Volo' };
 export function scrivi(u) {
-  const pulisci = t => String(t).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'), c = g => String(g).slice(0, 10).replaceAll('-', ''), ora = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), agenda = u.canale === 'agenda';
+  const pulisci = t => String(t).replace(/[\\;,]/g, '\\$&').replace(/\r\n|[\r\n\u2028\u2029]/g, '\\n').replace(/[\u0000-\u001f\u007f]/g, ''), c = g => String(g).slice(0, 10).replaceAll('-', ''), ora = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), agenda = u.canale === 'agenda';
   const piega = r => { const p = []; let x = ''; for (const l of r) { if (new TextEncoder().encode(x + l).length > 73) { p.push(x); x = ' '; } x += l; } return [...p, x].join('\r\n'); };
   const evento = (id, dal, al, titolo, extra = '') => ['BEGIN:VEVENT', `UID:${id}@terrazzo-delle-rondini`, `DTSTAMP:${ora}`, `DTSTART;VALUE=DATE:${c(dal)}`, `DTEND;VALUE=DATE:${c(al)}`, `SUMMARY:${pulisci(titolo)}`, ...(extra ? [`DESCRIPTION:${pulisci(extra)}`] : []), 'END:VEVENT'];
   const righe = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Il Terrazzo delle Rondini//Gestionale//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...(agenda ? ['X-WR-CALNAME:Terrazzo delle Rondini', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H'] : []),

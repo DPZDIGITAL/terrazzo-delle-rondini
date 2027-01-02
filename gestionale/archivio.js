@@ -55,12 +55,13 @@ const Archivio = (() => {
   const nuovaPw = campo('in-pw', 'Nuova password, almeno 8 caratteri', 'password', 'new-password', 'minlength="8"') + campo('in-pw2', 'Ripeti la password', 'password', 'new-password', 'minlength="8"');
   const PASSI = {
     entra: ['Entra nel gestionale', campo('in-email', 'Email', 'email', 'username') + campo('in-pw', 'Password', 'password', 'current-password'), 'Entra', '<button type="button" class="link" data-passo="dimenticata">Password dimenticata?</button>'],
+    codice: ['Controlla la tua email', '<p>È la prima volta che entri da questo dispositivo. Ti abbiamo mandato un codice di 6 cifre: scrivilo qui. Dalla prossima volta non servirà.</p>' + campo('in-codice', 'Codice', 'text', 'one-time-code', 'inputmode="numeric" maxlength="9"'), 'Entra', '<div><button type="button" class="link" data-altro>Mandami un altro codice</button></div><div><button type="button" class="link" data-passo="entra">Torna indietro</button></div>'],
     dimenticata: ['Password dimenticata', '<p>Chiedi un nuovo link all\'altro amministratore: lo crea dalla sezione Utenti e te lo manda. Vale 24 ore.</p>', '', '<button type="button" class="link" data-passo="entra">Torna indietro</button>'],
     invito: ['Il tuo accesso al gestionale', '<p>Ciao <b id="in-nome"></b>, scegli la tua password. Entrerai con <b id="in-chi"></b>.</p>' + nuovaPw, 'Salva ed entra', '']
   };
-  let passo = 'entra', gettone = null;
+  let passo = 'entra', gettone = null, prima = null;
   function mostraIngresso(p, nota = '') {
-    passo = p; const [t, campi, tasto, sotto] = PASSI[p], d = el('ingresso');
+    passo = p; if (p !== 'codice') prima = null; const [t, campi, tasto, sotto] = PASSI[p], d = el('ingresso');
     d.innerHTML = `<div class="cielo-in" aria-hidden="true">${'<span><img src="img/rondine-up.png" alt=""><img src="img/rondine-mid.png" alt=""><img src="img/rondine-down.png" alt=""></span>'.repeat(3)}${el('mare').innerHTML}</div><div class="carta"><img class="di-giorno" src="img/logo.png" alt="Il Terrazzo delle Rondini" width="150" height="139"><img class="di-notte" src="img/logo-chiaro.png" alt="Il Terrazzo delle Rondini" width="150" height="139"><h2 id="in-titolo">${t}</h2><form id="in-form">${campi}<p id="in-esito" role="alert"></p>${tasto ? `<button class="btn" type="submit">${tasto}</button>` : ''}</form>${sotto}</div><p class="credito">a cura di <a href="https://dpzdigital.com" target="_blank" rel="noopener">dpzdigital</a></p>`;
     el('in-esito').textContent = nota; if (!d.open) d.showModal(); d.querySelector('input')?.focus();
   }
@@ -76,10 +77,16 @@ const Archivio = (() => {
     if (el('in-pw2') && el('in-pw2').value !== pw) return esito.textContent = 'Le due password sono diverse.';
     tasto.disabled = true;
     try {
-      entra(await chiama(passo === 'invito' ? { azione: 'scegli', gettone, password: pw } : { azione: 'entra', email, password: pw })); gettone = null;
+      const d = await chiama(passo === 'invito' ? { azione: 'scegli', gettone, password: pw } : passo === 'codice' ? { azione: 'entra', ...prima, codice: el('in-codice').value.trim() } : { azione: 'entra', email, password: pw });
+      if (d.codice) { prima = { email, password: pw }; return mostraIngresso('codice'); }
+      prima = null; entra(d); gettone = null;
     } catch (err) {
       if (el('in-esito')) el('in-esito').textContent = spiega(err);
     } finally { tasto.disabled = false; }
+  }
+  async function altroCodice(tasto) {
+    const esito = el('in-esito'); esito.textContent = ''; tasto.disabled = true;
+    try { await chiama({ azione: 'entra', ...prima }); esito.textContent = 'Controlla la posta, anche lo spam. Se ne hai appena chiesto uno, vale ancora quello.'; } catch (err) { esito.textContent = spiega(err); } finally { tasto.disabled = false; }
   }
   async function esci() {
     if (sospeso() && !await spedisci()) return dillo('Ci sono modifiche non salvate: aspetta la connessione prima di uscire.');
@@ -90,7 +97,7 @@ const Archivio = (() => {
     ridisegna = o.ridisegna; dillo = o.dillo; S = vuoto();
     el('ingresso').addEventListener('submit', invia); // Il browser chiude comunque la finestra al secondo Esc: finché serve la password si riapre
     el('ingresso').addEventListener('cancel', ev => ev.preventDefault()); el('ingresso').addEventListener('close', () => { if (el('ingresso').innerHTML) el('ingresso').showModal(); });
-    el('ingresso').addEventListener('click', ev => { const p = ev.target.dataset.passo; if (p) mostraIngresso(p); });
+    el('ingresso').addEventListener('click', ev => { const p = ev.target.dataset.passo; if (p) mostraIngresso(p); else if ('altro' in ev.target.dataset) altroCodice(ev.target); });
     addEventListener('hashchange', () => { if (location.hash.startsWith('#invito=')) location.reload(); }); addEventListener('beforeunload', ev => { if (base && sospeso()) ev.preventDefault(); });
     document.addEventListener('visibilitychange', () => document.hidden ? base && spedisci() : aggiorna()); addEventListener('online', () => base && spedisci()); setInterval(aggiorna, 60000);
     try {

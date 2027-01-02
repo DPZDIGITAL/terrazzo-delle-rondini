@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { crea } from '../supabase/functions/gestionale/servizio.mjs';
-import { accessiFinti, database, primo } from './finta.mjs';
+import { DI_CASA, accessiFinti, database, primo } from './finta.mjs';
 
 const SITO = 'https://esempio.it', g = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), it = d => d.split('-').reverse().join('/'); let db, pool, api, alex, gettone;
 before(async () => {
   ({ db, pool } = await database('rondini_arrivi')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, origini: /^https:\/\/esempio\.it$/ });
   assert.equal(await db('g_luoghi_importa', { p_testo: "Codice,Descrizione,Provincia,DataFineVal\r\n411109016,LAPEDONA,FM,\r\n408040012,FORLI',FC,\r\n401001501,LAPEDAIA,TO,31/12/1983 00:00:00\r\n", p_stato: false }), 3);
   await db('g_luoghi_importa', { p_testo: 'Codice,Descrizione,Provincia,DataFineVal\r\n100000100,ITALIA,ES,\r\n100000216,GERMANIA,ES,\r\n', p_stato: true });
-  alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, '')).c;
+  alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, DI_CASA)).c;
   await fai('salva', { modifiche: { pren: { xaaaa1: { nome: 'Karl Prova', canale: 'sito', sol: 'nido', dal: g(0), al: g(3), ospiti: 2, stato: 'confermata', totale: 100 }, xaaaa2: { nome: 'In attesa', canale: 'sito', sol: 'volo', dal: g(0), al: g(3), ospiti: 2, stato: 'richiesta' } } } });
 });
 after(() => pool.end());

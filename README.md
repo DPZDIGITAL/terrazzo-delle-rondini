@@ -30,3 +30,16 @@ Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e dat
 - **Documenti**: file in un archivio privato di Supabase (`documenti`), aperti con un link di un minuto, solo per chi amministra.
 - **Voci**: `spese` e `guadagni` hanno `voci` (commissioni e righe libere); `importo` resta la cifra finale, quella di partenza si ricava.
 - **Email**: testi e grafica in `gestionale/email.js`, usato sia per l'anteprima sia per spedire. Il gestionale chiama `/api/email` (`netlify/functions/email.mjs`, `lib/posta.mjs`): il permesso e lo storico li dà Supabase, a spedire è Gmail con `GMAIL_USER` e `GMAIL_APP_PASSWORD`. I saluti automatici partono con `battito.mjs`, solo se accesi nella sezione Saluti (serve `CONFIRM_SECRET`).
+
+## Sicurezza
+
+- **Entrata**: da un dispositivo mai usato, dopo la password serve un codice mandato per email (10 minuti, 5 prove, vale solo nel browser che l'ha chiesto). Il dispositivo si riconosce dal cookie `rondini_noto`. Chi sceglie la password da un link personale non passa dal codice.
+- **Tentativi**: 8 ogni quarto d'ora per email dai dispositivi sconosciuti. Quelli conosciuti hanno un conto a parte, così chi prova a caso non chiude fuori i proprietari.
+- **Registro e avvisi**: `gestionale.accessi`, 90 giorni, visibile in Impostazioni. L'indirizzo di rete è solo indicativo. La Edge Function chiama `/api/email` con il codice dell'avviso, e Netlify prende da Supabase cosa spedire.
+- **Modulo pubblico**: `perOspite` lascia passare nella risposta automatica solo valori previsti; al massimo 2 al giorno per indirizzo e 40 in tutto.
+- **Intestazioni**: le pagine pubbliche le ricevono da `dist/_headers`, scritto da `scripts/costruisci.mjs`. Uno script o un servizio esterno nuovo va aggiunto lì, altrimenti il browser lo blocca.
+- **Indirizzi**: le pagine pubbliche e il check-in chiamano `/api/sito`, lo stesso servizio di `/api/gestionale`. Il nome dell'area riservata non deve comparire nelle pagine pubbliche (lo controlla un test).
+- **Sessioni**: il cookie di accesso vale solo insieme a un dispositivo conosciuto, così chi entra direttamente su Supabase non salta il codice. Le sessioni aperte prima della migrazione restano valide.
+- **Muse**: IBAN, intestatario, banca, proprietario e contatti del sito aspettano sempre l'approvazione di una persona, anche se Muse può fare il resto da solo.
+- **Attacchi simulati**: `test/attacchi.test.mjs`. Nel gestionale ogni testo scritto da qualcuno passa da `e()` prima di finire nella pagina.
+- **Ordine di pubblicazione**: prima la migrazione `20270103100000_sicurezza.sql`, poi Netlify, per ultima la Edge Function, che ha bisogno di entrambe per mandare i codici.

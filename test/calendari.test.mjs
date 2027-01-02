@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { crea } from '../supabase/functions/gestionale/servizio.mjs';
 import { indirizzo, leggi } from '../supabase/functions/gestionale/calendari.mjs';
-import { accessiFinti, cassettoFinto, database, primo } from './finta.mjs';
+import { DI_CASA, accessiFinti, cassettoFinto, database, primo } from './finta.mjs';
 
 const SITO = 'https://esempio.it', g = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), c = x => x.replaceAll('-', '');
 let db, pool, api, alex, feed = {}, cassetto = cassettoFinto();
 const ics = (...e) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${e.map(([uid, dal, al, s]) => `BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${c(dal)}\r\nDTEND;VALUE=DATE:${c(al)}\r\nUID:${uid}\r\nSUMMARY:${s}\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
 const prendi = async u => feed[u] === undefined ? new Response('', { status: 404 }) : typeof feed[u] === 'string' ? new Response(feed[u]) : feed[u]();
-before(async () => { ({ db, pool } = await database('rondini_cal')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, cassetto, prendi, origini: /^https:\/\/esempio\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, '')).c; });
+before(async () => { ({ db, pool } = await database('rondini_cal')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, cassetto, prendi, origini: /^https:\/\/esempio\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' }, DI_CASA)).c; });
 after(() => pool.end());
 async function fai(azione, x = {}, chi = alex) { const r = await api(new Request(SITO + '/api/gestionale', { method: 'POST', headers: { origin: SITO, ...(chi && { cookie: chi }) }, body: JSON.stringify({ azione, ...x }) })); return { s: r.status, d: await r.json(), c: r.headers.getSetCookie().map(y => y.split(';')[0]).join('; ') }; }
 const stato = async () => (await (await api(new Request(SITO + '/api/gestionale', { headers: { cookie: alex } }))).json()).stato, uscita = async t => (await api(new Request(`${SITO}/api/gestionale?ics=${t}.ics`))).text();
@@ -62,7 +62,7 @@ test('agenda per il telefono: nomi e cose da fare; link sbagliati fuori', async 
   await fai('calendario-elimina', { id: ib.id }); assert.ok((await attive()).some(x => x.startsWith('booking app')), 'le prenotazioni restano');
 });
 test('richiesta dal modulo del sito', async () => {
-  const x = { soluzione: 'B&B, Stanza Nido (quadrupla)', arrivo: '2027-07-31', partenza: '2027-08-02', ospiti: '6', bambini: '1', nome: 'Hanna', telefono: '333', email: 'h@esempio.it', note: 'Ciao', consenso: 'sì' };
+  const x = { soluzione: 'B&B, Stanza Nido (quadrupla)', arrivo: '2027-07-31', partenza: '2027-08-02', ospiti: '6', bambini: '1', nome: 'Hanna', telefono: '333 1234567', email: 'h@esempio.it', note: 'Ciao', consenso: 'sì' };
   assert.equal((await fai('richiesta', x, '')).s, 200); assert.equal((await fai('richiesta', x, '')).s, 200); const l = (await stato()).pren.filter(p => p.nome === 'Hanna'); assert.equal(l.length, 1); assert.equal(l[0].stato, 'richiesta'); assert.equal(l[0].totale, 230); assert.equal(l[0].ospiti, 4); assert.match(l[0].note, /6 ospiti/);
   for (const o of [{ sito: 'spam' }, { soluzione: 'x' }, { partenza: '2027-07-31' }, { partenza: '2028-07-31' }, { arrivo: '2020-01-01', partenza: '2020-01-03' }, { nome: '' }]) assert.equal((await fai('richiesta', { ...x, ...o }, '')).s, 400);
   for (let i = 0; i < 20; i++) await fai('richiesta', { ...x, email: `h${i}@esempio.it` }, ''); assert.equal((await stato()).pren.filter(p => p.nome === 'Hanna').length, 15);

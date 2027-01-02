@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { crea } from '../supabase/functions/gestionale/servizio.mjs';
-import { accessiFinti, database, primo } from './finta.mjs';
+import { DI_CASA, accessiFinti, database, primo } from './finta.mjs';
 
 const SITO = 'https://esempio.it'; let db, pool, api, alex, chiave, n = 0;
-before(async () => { ({ db, pool } = await database('rondini_muse')); const accessi = accessiFinti(pool); await primo(db, accessi); api = crea({ accessi, db, origini: /^https:\/\/esempio\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' })).c; });
+before(async () => { ({ db, pool } = await database('rondini_muse')); const accessi = accessiFinti(pool); await primo(db, accessi); api = crea({ accessi, db, origini: /^https:\/\/esempio\.it$/ }); alex = DI_CASA; alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' })).c; });
 after(() => pool.end());
 async function fai(azione, x = {}) { const r = await api(new Request(SITO + '/api/gestionale', { method: 'POST', headers: { origin: SITO, ...(alex && { cookie: alex }) }, body: JSON.stringify({ azione, ...x }) })); return { s: r.status, d: await r.json(), c: r.headers.getSetCookie().map(y => y.split(';')[0]).join('; ') }; }
 const leggi = async () => (await (await api(new Request(SITO + '/api/gestionale', { headers: { cookie: alex } }))).json());

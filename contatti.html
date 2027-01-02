@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contatti · Il Terrazzo delle Rondini</title>
-<meta name="claude:search" content="Contatti del B&amp;B Il Terrazzo delle Rondini a Lapedona, telefono di Alex e Graziella ed email, con il modulo per prenotare appartamento o stanze scegliendo date, ospiti e soluzione.">
-<meta name="description" content="Contatti del B&amp;B Il Terrazzo delle Rondini a Lapedona, telefono di Alex e Graziella ed email, con il modulo per prenotare appartamento o stanze scegliendo date, ospiti e soluzione.">
+<title>Prenota il B&amp;B a Lapedona | Il Terrazzo delle Rondini</title>
+<meta name="description" content="Prenotate direttamente con Alex e Graziella: scegliete date, camera o appartamento e chiedete la disponibilità. Anche per telefono e WhatsApp.">
 <link rel="canonical" href="https://ilterrazzodellerondini.it/contatti.html">
 <meta property="og:url" content="https://ilterrazzodellerondini.it/contatti.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Il Terrazzo delle Rondini">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Prenota il B&amp;B a Lapedona | Il Terrazzo delle Rondini">
+<meta property="og:description" content="Prenotate direttamente con Alex e Graziella: scegliete date, camera o appartamento e chiedete la disponibilità. Anche per telefono e WhatsApp.">
+<meta property="og:image" content="https://ilterrazzodellerondini.it/img/foto/hero-largo.jpg">
+<meta property="og:image:width" content="941">
+<meta property="og:image:height" content="588">
+<meta property="og:image:alt" content="Le colline di Lapedona viste dal terrazzo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ilterrazzodellerondini.it/"}, {"@type": "ListItem", "position": 2, "name": "Contatti", "item": "https://ilterrazzodellerondini.it/contatti.html"}]}]}</script>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -58,10 +68,10 @@
     <div class="full disp" id="b-disp" aria-live="polite" hidden></div>
     <div class="full pbox" id="b-price" aria-live="polite" hidden></div>
     <input type="hidden" name="prezzo" id="b-pfield">
-    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
-    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required></div>
-    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required></div>
-    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
+    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required minlength="2" maxlength="120"></div>
+    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required maxlength="40" pattern="[+0-9 \(\)\.\/\-]{6,40}" title="Solo numeri, per esempio 333 123 4567"></div>
+    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" maxlength="1800" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
     <label class="full chk"><input type="checkbox" id="b-ok" name="consenso" value="sì" required> Acconsento all'uso dei miei dati solo per rispondere a questa richiesta di prenotazione (<a href="privacy.html" target="_blank">informativa privacy</a>).</label>
     <div class="full sendrow"><button class="btn" type="submit" id="b-send">Invia la prenotazione</button><span id="b-st" role="status"></span></div>
   </form>
@@ -81,7 +91,7 @@
   <span>CIN: IT109009C1W5B3SFXL · <a href="privacy.html">Privacy</a></span>
   <span class="credito">a cura di <a href="https://dpzdigital.com" target="_blank" rel="noopener">dpzdigital</a></span>
 </div></footer>
-<script src="dal-gestionale.js"></script>
+<script src="contenuti.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

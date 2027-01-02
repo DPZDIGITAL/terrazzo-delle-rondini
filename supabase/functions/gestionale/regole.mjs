@@ -2,7 +2,9 @@
 export class Rifiuto extends Error { constructor(stato, messaggio) { super(messaggio); this.stato = stato; } }
 const no = t => { throw new Rifiuto(400, t); };
 
-const testo = (x, max, nome) => typeof x === 'string' && x.length <= max ? x : no(`Testo non valido: ${nome}`);
+// L'archivio non accetta il carattere zero né mezzi caratteri: meglio un rifiuto chiaro che un errore a metà
+export const scrivibile = x => typeof x === 'string' && x.isWellFormed() && !x.includes('\0');
+const testo = (x, max, nome) => scrivibile(x) && x.length <= max ? x : no(`Testo non valido: ${nome}`);
 const numero = (x, min, max, nome) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? x : no(`Numero non valido: ${nome}`);
 const intero = (x, min, max, nome) => Number.isInteger(x) ? numero(x, min, max, nome) : no(`Numero non valido: ${nome}`);
 const uno = (x, lista, nome) => lista.includes(x) ? x : no(`Valore non valido: ${nome}`);
@@ -98,7 +100,7 @@ export const persona = x => {
   return { nome, email, ruolo: uno(x.ruolo, RUOLI, 'ruolo') };
 };
 export const password = x => typeof x === 'string' && x.length >= 8 && new TextEncoder().encode(x).length <= 72 ? x : no('La password deve avere almeno 8 caratteri, e non più di 72.');
-export const uuid = x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x) ? x : no('Persona non valida');
+export const uuid = x => typeof x === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x) ? x : no('Codice non valido');
 
 // Modulo pubblico del sito. I nomi delle soluzioni sono quelli della pagina Contatti.
 const DAL_SITO = { Appartamento: 'app', 'B&B, Stanza Nido (quadrupla)': 'nido', 'B&B, Stanza Volo (matrimoniale)': 'volo', 'B&B, entrambe le stanze': 'due' };
@@ -109,11 +111,19 @@ export function prezzo({ sol, dal, al, ospiti }, p) {
   for (let g = Date.parse(dal); g < Date.parse(al); g += 864e5) { const m = new Date(g).getUTCMonth() + 1, t = m === 7 || m === 8 ? 2 : m === 6 || m === 9 ? 1 : 0; r += sol === 'app' ? p.app[t] : sol === 'volo' ? p.c2[t] : sol === 'due' ? p.c2[t] + camera(ospiti - 2, t) : camera(ospiti, t); }
   return r;
 }
+// Via i caratteri invisibili, quelli che girano il verso del testo e gli spazi doppi: resta quello che una persona scriverebbe
+const pulito = (x, righe = false) => typeof x === 'string' ? x.normalize('NFC').replace(/\r\n?/g, '\n').replace(righe ? /[^\P{C}\n]/gu : /\p{C}/gu, righe ? '' : ' ').replace(righe ? /[^\S\n]+/g : /\s+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : x;
+const LINK = /https?:|www\.|<\/?[a-z]/gi;
 export function richiesta(x, prezzi) {
   if (x.sito) no('Richiesta non valida.'); // campo trappola: lo compilano solo i programmi
-  const sol = DAL_SITO[x.soluzione] ?? no('Soluzione non valida'), scritti = intero(+x.ospiti, 1, 8, 'ospiti'), ospiti = Math.min(scritti, MAX[sol]);
-  const b = VOCI.pren({ nome: x.nome, tel: x.telefono, email: x.email, canale: 'sito', sol, dal: x.arrivo, al: x.partenza, ospiti, bambini: Math.min(+x.bambini || 0, ospiti), stato: 'richiesta', note: testo(x.note ?? '', 1800, 'note') + (scritti > ospiti ? `\nHanno scritto ${scritti} ospiti: sono troppi per questa soluzione.` : '') });
-  const oggi = new Date().toISOString().slice(0, 10), p = prezzi ?? LISTINO; if (b.al <= oggi || (Date.parse(b.al) - Date.parse(b.dal)) / 864e5 > 90) no('Date non valide');
+  const nome = pulito(x.nome), telefono = pulito(x.telefono), email = pulito(x.email)?.toLowerCase?.(), note = pulito(x.note ?? '', true);
+  if (typeof nome !== 'string' || !/\p{L}{2}/u.test(nome) || nome.match(LINK) || /[<>]/.test(nome)) no('Controlla il nome.');
+  if (typeof telefono !== 'string' || !/^[+\d ().\/-]{6,40}$/.test(telefono) || telefono.replace(/\D/g, '').length < 6) no('Controlla il numero di telefono.');
+  if (typeof email !== 'string' || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(email)) no('Controlla l\'indirizzo email.');
+  if (typeof note === 'string' && (note.match(LINK)?.length ?? 0) > 2) no('Ci sono troppi link nelle richieste.');
+  const sol = Object.hasOwn(DAL_SITO, x.soluzione) ? DAL_SITO[x.soluzione] : null; if (!sol) no('Soluzione non valida'); const scritti = intero(+x.ospiti, 1, 8, 'ospiti'), ospiti = Math.min(scritti, MAX[sol]);
+  const b = VOCI.pren({ nome, tel: telefono, email, canale: 'sito', sol, dal: x.arrivo, al: x.partenza, ospiti, bambini: Math.min(+x.bambini || 0, ospiti), stato: 'richiesta', note: testo(note, 1800, 'note') + (scritti > ospiti ? `\nHanno scritto ${scritti} ospiti: sono troppi per questa soluzione.` : '') });
+  const oggi = new Date().toISOString().slice(0, 10), p = prezzi ?? LISTINO; if (b.al <= oggi || b.dal < new Date(Date.now() - 864e5).toISOString().slice(0, 10) || (Date.parse(b.al) - Date.parse(b.dal)) / 864e5 > 90) no('Date non valide');
   b.totale = prezzo(b, p); return b;
 }
 // Documenti dell'attività: si guarda il contenuto, non solo il nome del file
