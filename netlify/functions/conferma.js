@@ -18,6 +18,9 @@ exports.handler = async event => {
   if (!verify(data, sig)) return page('Link non valido', '<p style="font-size:16px">Questo link non è valido o è stato modificato.</p>');
   const d = JSON.parse(Buffer.from(data, 'base64url').toString());
 
+  // I vecchi link firmati smettono di valere a soggiorno finito
+  if (!(d.partenza >= new Date().toISOString().slice(0, 10))) return page('Link scaduto', '<p style="font-size:16px">Questo soggiorno è già finito: il link non vale più.</p>');
+
   if (!isPost) {
     return page('Conferma prenotazione', `
 <div style="font-family:Georgia,serif;font-size:24px;color:#045050;margin-bottom:12px">Confermare la prenotazione di ${esc(d.nome)}?</div>

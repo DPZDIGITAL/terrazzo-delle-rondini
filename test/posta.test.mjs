@@ -4,12 +4,12 @@ import { crea } from '../supabase/functions/gestionale/servizio.mjs';
 import { posta } from '../lib/posta.mjs';
 import Email from '../gestionale/email.js';
 import modulo from '../lib/email-template.js';
-import { accessiFinti, database, primo } from './finta.mjs';
+import { DI_CASA, accessiFinti, database, primo } from './finta.mjs';
 
 const SITO = Email.SITO, spedite = [], env = { GMAIL_USER: 'casella@esempio.it', GMAIL_APP_PASSWORD: 'x', CONFIRM_SECRET: 'segreto' }; let db, pool, api, alex, caselle;
 const pren = (o = {}) => ({ nome: 'Rita <b>Neri</b>', canale: 'sito', sol: 'nido', dal: '2028-07-01', al: '2028-07-03', ospiti: 2, bambini: 0, stato: 'confermata', totale: 150, pagato: 50, email: 'rita@esempio.it', ...o });
 before(async () => {
-  ({ db, pool } = await database('rondini_posta')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, origini: /^https:\/\/ilterrazzodellerondini\.it$/ }); alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' })).c;
+  ({ db, pool } = await database('rondini_posta')); const acc = accessiFinti(pool); await primo(db, acc); api = crea({ accessi: acc, db, origini: /^https:\/\/ilterrazzodellerondini\.it$/ }); alex = DI_CASA; alex = (await fai('entra', { email: 'alex@esempio.it', password: 'password-di-prova-1' })).c;
   caselle = posta({ env, prendi: (u, o) => api(new Request(u, o)), trasporto: () => ({ async sendMail(m) { if (m.to.startsWith('ko')) throw Object.assign(new Error(), { code: 'EAUTH' }); spedite.push(m); } }) });
 });
 after(() => pool.end());

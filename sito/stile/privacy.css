@@ -1,0 +1,7 @@
+/* Pagina privacy */
+.legal{max-width:760px}
+.legal h2{font-size:clamp(24px,3vw,30px);margin:34px 0 10px}
+.legal p{color:var(--soft);line-height:1.75}
+.legal a{color:#045050}
+.todo{background:#fff1c2;color:#6b4e00;padding:0 4px;border-radius:4px}
+

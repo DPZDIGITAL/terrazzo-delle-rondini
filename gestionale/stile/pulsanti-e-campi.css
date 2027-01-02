@@ -1,0 +1,21 @@
+input,select,textarea{width:100%;min-height:44px;padding:9px 13px;background:var(--card);border:1px solid var(--line);border-radius:11px}
+/* Su iPhone i campi data con lo stile di sistema ignorano la larghezza della colonna e sbordano */
+input:is([type=date],[type=time],[type=month]){-webkit-appearance:none;appearance:none;display:block;max-width:100%}input::-webkit-date-and-time-value{text-align:left;margin:0}
+textarea{resize:vertical;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--btn);color:#fff;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(.88)}.btn:disabled{opacity:.45;cursor:default}
+.btn.g{background:var(--card);color:var(--brand);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 45%,transparent)}
+.btn.mini{display:inline-flex;min-height:36px;padding:0 15px;font-size:14px}
+.link{background:none;border:0;padding:8px 0;color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.tondo{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--card);color:var(--brand);font-size:19px;box-shadow:inset 0 0 0 1px var(--line)}
+.chip{min-height:38px;padding:0 15px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--verde);color:#fff;box-shadow:none}
+.chip.si{background:var(--btn);color:#fff;box-shadow:none}.chip.no{background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}dialog .chips{margin-bottom:12px}
+.seg{display:flex;background:var(--card);border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{border:0;background:none;border-radius:99px;min-height:38px;padding:0 16px;font-weight:600;font-size:14.5px}.seg [aria-pressed=true]{background:var(--verde);color:#fff}
+.barraf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.barraf>.nota{margin:0 auto 0 0}.barraf.fine{justify-content:flex-end}.accanto{margin-top:-58px}.barraf select{width:auto}
+.passi{display:flex;align-items:center;gap:8px}.passi h2{min-width:178px;text-align:center}.passi h2::first-letter{text-transform:uppercase}
+.nota{font-size:14px;color:var(--soft)}.vuoto{color:var(--soft);padding:10px 0;margin:0}.centro{text-align:center;margin:auto}
+.male{color:var(--male)!important;font-style:normal;font-weight:600}
+

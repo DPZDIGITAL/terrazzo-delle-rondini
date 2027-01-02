@@ -1,0 +1,8 @@
+/* Il mare in fondo alla pagina */
+#mare{position:relative;height:130px;overflow:hidden;pointer-events:none}.onda{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:onda 19s linear infinite;fill:light-dark(#dcedf0,#16302f)}.onda.o1{animation-duration:13s;animation-direction:reverse;fill:light-dark(#c3e0e2,#1a3b3a);height:78%}.onda.o2{animation-duration:9s;fill:light-dark(#a5cfd0,#1f4846);height:54%}@keyframes onda{to{transform:translateX(-50%)}}
+body:not([data-prova]):not(.dentro)>#mare{display:none}
+.cielo-in{position:fixed;inset:0;overflow:hidden;pointer-events:none}.cielo-in .onda{height:26vh}.cielo-in .o1{height:20vh}.cielo-in .o2{height:14vh}
+.cielo-in span{position:absolute;left:-90px;top:16%;width:64px;height:64px;animation:passa 17s linear infinite}.cielo-in span:nth-child(2){top:9%;width:44px;height:44px;animation-duration:23s;animation-delay:-9s}.cielo-in span:nth-child(3){top:27%;width:34px;height:34px;animation-duration:28s;animation-delay:-20s}.cielo-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:ali .5s steps(1) infinite}.cielo-in img:nth-child(2){animation-delay:-.33s}.cielo-in img:nth-child(3){animation-delay:-.17s}[data-theme=dark] .cielo-in img{filter:brightness(0) invert(.8)}
+@keyframes passa{25%{transform:translate(28vw,-30px) rotate(-6deg)}50%{transform:translate(58vw,16px) rotate(5deg)}75%{transform:translate(86vw,-24px) rotate(-5deg)}100%{transform:translate(calc(100vw + 180px),0)}}
+@media(max-width:640px){.volta{gap:12px}.pronti{justify-content:flex-start}.anelli{gap:8px}}@media(max-width:400px){#menu-apri .t{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.cielo-in span{display:none}}

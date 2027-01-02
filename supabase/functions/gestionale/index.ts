@@ -17,6 +17,8 @@ const accessi = {
   async entra(email: string, password: string) { const { data, error } = await nuovo().auth.signInWithPassword({ email, password }); oNulla(error); return error ? null : sessione(data); },
   async rinnova(refresh_token: string) { const { data, error } = await nuovo().auth.refreshSession({ refresh_token }); oNulla(error); return error ? null : sessione(data); },
   async chi(accesso: string) { const { data, error } = await nuovo().auth.getUser(accesso); oNulla(error); return error ? null : data.user.id; },
+  // Solo dopo "chi", che ha già verificato la firma
+  sessione(accesso: string) { try { const s = JSON.parse(atob(accesso.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))).session_id; return typeof s === 'string' && /^[0-9a-f-]{36}$/.test(s) ? s : null; } catch { return null; } },
   async crea(email: string, password: string) { const { data, error } = await capo.auth.admin.createUser({ email, password, email_confirm: true }); if (error) throw error; return data.user.id; },
   async cambia(id: string, password: string) { const { error } = await capo.auth.admin.updateUserById(id, { password, email_confirm: true }); if (error) throw error; },
   async esci(accesso: string, quali: 'global' | 'local' | 'others' = 'local') { const { error } = await capo.auth.admin.signOut(accesso, quali); if (error) throw error; },
@@ -32,4 +34,7 @@ const cassetto = {
   async togli(file: string) { const { error } = await armadio.remove([file]); if (error) throw error; }
 };
 
-Deno.serve(crea({ accessi, db, cassetto, origini: /^https:\/\/((deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app|(www\.)?ilterrazzodellerondini\.it)$/ }));
+// Le email di sicurezza le spedisce la funzione di Netlify, che ha la casella Gmail: qui le si dice solo quale avviso prendere
+const avvisa = async (id: string, codice?: string) => { const r = await fetch('https://ilterrazzodellerondini.it/api/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ azione: 'avviso', id, codice }), signal: AbortSignal.timeout(15000) }); if (!r.ok) console.error('Avviso', r.status); return r.ok && (await r.json()).spedita === true; };
+
+Deno.serve(crea({ accessi, db, cassetto, avvisa, origini: /^https:\/\/((deploy-preview-\d+--)?terrazzo-delle-rondini\.netlify\.app|(www\.)?ilterrazzodellerondini\.it)$/ }));

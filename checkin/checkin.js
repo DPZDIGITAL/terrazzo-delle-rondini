@@ -16,7 +16,7 @@
   let lingua = /^it/i.test(navigator.language) ? 'it' : 'en', t = TESTI[lingua], info = null, n = 1, vista = '', errore = '', salvati = null, quanti = 0;
   const e = x => String(x ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), $ = i => document.getElementById(i);
   async function chiama(azione, x = {}) {
-    let r; try { r = await fetch('/api/gestionale', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ azione, gettone, ...x }), signal: AbortSignal.timeout(20000) }); } catch { throw new Error(t.rete); }
+    let r; try { r = await fetch('/api/sito', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ azione, gettone, ...x }), signal: AbortSignal.timeout(20000) }); } catch { throw new Error(t.rete); }
     const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.errore || t.rete), { stato: r.status }); return d;
   }
   const data = g => new Date(g + 'T12:00').toLocaleDateString(lingua === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
