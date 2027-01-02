@@ -62,7 +62,7 @@ test('agenda per il telefono: nomi e cose da fare; link sbagliati fuori', async 
   await fai('calendario-elimina', { id: ib.id }); assert.ok((await attive()).some(x => x.startsWith('booking app')), 'le prenotazioni restano');
 });
 test('richiesta dal modulo del sito', async () => {
-  const x = { soluzione: 'B&B, Stanza Nido (quadrupla)', arrivo: '2027-07-31', partenza: '2027-08-02', ospiti: '6', bambini: '1', nome: 'Hanna', telefono: '333', email: 'h@esempio.it', note: 'Ciao', consenso: 'sì' };
+  const x = { soluzione: 'B&B, Stanza Nido (quadrupla)', arrivo: '2027-07-31', partenza: '2027-08-02', ospiti: '6', bambini: '1', nome: 'Hanna', telefono: '333 1234567', email: 'h@esempio.it', note: 'Ciao', consenso: 'sì' };
   assert.equal((await fai('richiesta', x, '')).s, 200); assert.equal((await fai('richiesta', x, '')).s, 200); const l = (await stato()).pren.filter(p => p.nome === 'Hanna'); assert.equal(l.length, 1); assert.equal(l[0].stato, 'richiesta'); assert.equal(l[0].totale, 230); assert.equal(l[0].ospiti, 4); assert.match(l[0].note, /6 ospiti/);
   for (const o of [{ sito: 'spam' }, { soluzione: 'x' }, { partenza: '2027-07-31' }, { partenza: '2028-07-31' }, { arrivo: '2020-01-01', partenza: '2020-01-03' }, { nome: '' }]) assert.equal((await fai('richiesta', { ...x, ...o }, '')).s, 400);
   for (let i = 0; i < 20; i++) await fai('richiesta', { ...x, email: `h${i}@esempio.it` }, ''); assert.equal((await stato()).pren.filter(p => p.nome === 'Hanna').length, 15);

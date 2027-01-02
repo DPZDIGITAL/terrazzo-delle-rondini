@@ -58,10 +58,10 @@
     <div class="full disp" id="b-disp" aria-live="polite" hidden></div>
     <div class="full pbox" id="b-price" aria-live="polite" hidden></div>
     <input type="hidden" name="prezzo" id="b-pfield">
-    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
-    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required></div>
-    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required></div>
-    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
+    <div><label for="b-nome">Nome e cognome</label><input id="b-nome" name="nome" autocomplete="name" required minlength="2" maxlength="120"></div>
+    <div><label for="b-tel">Telefono</label><input id="b-tel" name="telefono" type="tel" autocomplete="tel" required maxlength="40" pattern="[+0-9 \(\)\.\/\-]{6,40}" title="Solo numeri, per esempio 333 123 4567"></div>
+    <div class="full"><label for="b-mail">Email</label><input id="b-mail" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+    <div class="full"><label for="b-note">Richieste o domande</label><textarea id="b-note" name="note" rows="4" maxlength="1800" placeholder="Orario di arrivo, letti separati, animali..."></textarea></div>
     <label class="full chk"><input type="checkbox" id="b-ok" name="consenso" value="sì" required> Acconsento all'uso dei miei dati solo per rispondere a questa richiesta di prenotazione (<a href="privacy.html" target="_blank">informativa privacy</a>).</label>
     <div class="full sendrow"><button class="btn" type="submit" id="b-send">Invia la prenotazione</button><span id="b-st" role="status"></span></div>
   </form>
@@ -81,7 +81,7 @@
   <span>CIN: IT109009C1W5B3SFXL · <a href="privacy.html">Privacy</a></span>
   <span class="credito">a cura di <a href="https://dpzdigital.com" target="_blank" rel="noopener">dpzdigital</a></span>
 </div></footer>
-<script src="dal-gestionale.js"></script>
+<script src="contenuti.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ createServer(async (q, r) => {
   if (u.pathname.startsWith('/api/calendario/')) { u.searchParams.set('ics', u.pathname.slice(16)); u.pathname = '/api/gestionale'; }
   if (u.pathname === '/__posta') { if (u.searchParams.has('coda')) await caselle.automatici(); r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify(spedite)); }
   if (u.pathname === '/api/email') { const x = await caselle.servi(new Request(u, { method: q.method, headers: q.headers, ...(pezzi.length && { body: Buffer.concat(pezzi) }) })); r.writeHead(x.status, { 'content-type': x.headers.get('content-type'), 'set-cookie': x.headers.getSetCookie() }); return r.end(await x.text()); }
+  if (u.pathname === '/api/sito') u.pathname = '/api/gestionale';
   if (u.pathname === '/api/muse') { u.search = '?muse=1'; u.pathname = '/api/gestionale'; }
   if (u.pathname === '/api/gestionale') { const x = await api(new Request(u, { method: q.method, headers: q.headers, ...(pezzi.length && { body: Buffer.concat(pezzi) }) })); r.writeHead(x.status, { 'content-type': x.headers.get('content-type'), 'set-cookie': x.headers.getSetCookie() }); return r.end(Buffer.from(await x.arrayBuffer())); }
   try {

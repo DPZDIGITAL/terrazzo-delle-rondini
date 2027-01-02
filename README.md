@@ -38,4 +38,5 @@ Serve un Postgres locale (vedi `test/finta.mjs`). `npm test` controlla API e dat
 - **Registro e avvisi**: `gestionale.accessi`, 90 giorni, visibile in Impostazioni. L'indirizzo di rete è solo indicativo. La Edge Function chiama `/api/email` con il codice dell'avviso, e Netlify prende da Supabase cosa spedire.
 - **Modulo pubblico**: `perOspite` lascia passare nella risposta automatica solo valori previsti; al massimo 2 al giorno per indirizzo e 40 in tutto.
 - **Intestazioni**: le pagine pubbliche le ricevono da `dist/_headers`, scritto da `scripts/costruisci.mjs`. Uno script o un servizio esterno nuovo va aggiunto lì, altrimenti il browser lo blocca.
+- **Indirizzi**: le pagine pubbliche e il check-in chiamano `/api/sito`, lo stesso servizio di `/api/gestionale`. Il nome dell'area riservata non deve comparire nelle pagine pubbliche (lo controlla un test).
 - **Ordine di pubblicazione**: prima la migrazione `20270103100000_sicurezza.sql`, poi Netlify, per ultima la Edge Function, che ha bisogno di entrambe per mandare i codici.

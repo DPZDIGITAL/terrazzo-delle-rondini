@@ -62,3 +62,13 @@ test('modulo del sito: niente link altrui né testo libero a nome nostro', async
   const q = email => api(new Request(SITO, { method: 'POST', headers: { origin: SITO }, body: JSON.stringify({ azione: 'risposta', email }) })).then(r => r.json()).then(r => r.si); assert.deepEqual([await q('a@b.it'), await q('A@b.it'), await q('a@b.it'), await q('c@d.it')], [true, true, false, true]);
 });
 test('dispositivi', () => { assert.equal(apparecchio('Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/140 Safari/537'), 'Chrome su Windows'); assert.equal(apparecchio('<script>'), 'Programma sconosciuto'); });
+test('il modulo entra pulito, e quello che non torna resta fuori', async () => {
+  await pool.query("delete from gestionale.prenotazioni"); const x = { nome: '  Anna\u202e   Neri\u0000 ', telefono: '+39 333 123-4567', email: ' Anna@Esempio.it ', soluzione: 'Appartamento', arrivo: '2028-07-01', partenza: '2028-07-03', ospiti: '2', bambini: '0', note: 'Ciao\r\n\r\n\r\n\r\nvengo  con il cane\u200b' }, w = browser();
+  assert.equal((await w.fai('richiesta', x)).s, 200); const r = (await pool.query('select nome, tel, email, note from gestionale.prenotazioni')).rows; assert.deepEqual(r, [{ nome: 'Anna Neri', tel: '+39 333 123-4567', email: 'anna@esempio.it', note: 'Ciao\n\nvengo con il cane' }]);
+  for (const o of [{ nome: 'vinci su www.truffa.example' }, { nome: '<b>Anna</b>' }, { nome: '12' }, { nome: 7 }, { telefono: 'chiamami' }, { telefono: '' }, { email: 'a@b' }, { email: 'a@b.it, c@d.it' }, { email: null }, { note: 'http://a.b http://c.d http://e.f' }, { note: {} }, { soluzione: 'toString' }, { arrivo: '2026-01-01', partenza: '2028-07-03' }, { ospiti: '99' }]) assert.equal((await w.fai('richiesta', { ...x, ...o })).s, 400, JSON.stringify(o));
+  assert.equal((await pool.query('select 1 from gestionale.prenotazioni')).rowCount, 1);
+});
+test('le pagine pubbliche non portano all\'area riservata', async () => {
+  const { readdir, readFile } = await import('node:fs/promises'), su = new URL('../', import.meta.url), f = (await readdir(su)).filter(n => /\.(html|js|xml|txt|webmanifest)$/.test(n)); assert.ok(f.length > 8);
+  for (const n of [...f, 'checkin/checkin.js', 'checkin/index.html']) assert.ok(!/\/gestionale|supabase\.co/i.test(await readFile(new URL(n, su), 'utf8')), n);
+});

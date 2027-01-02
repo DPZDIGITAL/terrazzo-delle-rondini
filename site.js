@@ -31,7 +31,7 @@
   const NOME = { app: "l'appartamento", nido: 'la Stanza Nido', volo: 'la Stanza Volo' };
   const chiave = v => /^Appartamento/.test(v) ? 'app' : /Nido/.test(v) ? 'nido' : /Volo/.test(v) ? 'volo' : null;
   let occupato = null;
-  const carica = () => occupato ??= fetch('/api/gestionale?occupato=1', { credentials: 'omit', signal: AbortSignal.timeout(7000) })
+  const carica = () => occupato ??= fetch('/api/sito?occupato=1', { credentials: 'omit', signal: AbortSignal.timeout(7000) })
     .then(r => r.ok ? r.json() : Promise.reject()).then(o => o && typeof o === 'object' ? o : Promise.reject()).catch(() => null);
   // al = giorno di partenza, escluso
   const libero = (o, k, a, b) => !(o[k] || []).some(([x, y]) => x < b && a < y);
@@ -122,7 +122,7 @@
     const LIST = { 2: [50, 60, 75], 3: [70, 80, 95], 4: [85, 100, 115] }, LISTAPT = [90, 120, 160];
     const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
     const nightly = (sol, g, k) => {
-      // prices published from the gestionale, if any (dal-gestionale.js)
+      // prices published by the owners, if any (contenuti.js)
       const P = window.SITO?.prezzi, ROOM = P ? { 2: P.c2, 3: P.c3, 4: P.c4 } : LIST, APT = P ? P.app : LISTAPT;
       if (/^Appartamento/.test(sol)) return g > 8 ? null : APT[k];
       if (/Nido/.test(sol)) return g > 4 ? null : ROOM[Math.max(2, g)][k];
@@ -159,6 +159,8 @@
     const fmt = s => s ? new Date(s + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     $('bf').addEventListener('submit', async e => {
       e.preventDefault();
+      for (const c of e.target.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=date]),textarea')) c.value = c.value.trim();
+      if (!e.target.reportValidity()) return;
       if ($('b-par').value <= $('b-arr').value) { $('b-st').textContent = "La partenza deve essere dopo l'arrivo."; $('b-par').focus(); return; }
       // a readable summary first in the notification email, plus a WhatsApp link to answer the guest
       const nights = Math.round((new Date($('b-par').value + 'T12:00') - new Date($('b-arr').value + 'T12:00')) / 864e5);
@@ -171,8 +173,8 @@
       const btn = $('b-send'); btn.disabled = true; $('b-st').textContent = 'Invio in corso...';
       try {
         const campi = Object.fromEntries(new FormData(e.target));
-        // La richiesta va per email (Netlify) e nel gestionale: basta che ne arrivi una
-        const [r, g] = await Promise.all([fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)).toString() }), fetch('/api/gestionale', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...campi, azione: 'richiesta' }), signal: AbortSignal.timeout(15000) })].map(p => p.catch(() => ({}))));
+        // La richiesta va per email (Netlify) e nell'archivio: basta che ne arrivi una
+        const [r, g] = await Promise.all([fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)).toString() }), fetch('/api/sito', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...campi, azione: 'richiesta' }), signal: AbortSignal.timeout(15000) })].map(p => p.catch(() => ({}))));
         if (!r.ok && !g.ok) throw new Error(r.status);
         $('b-sum').textContent = `${$('b-sol').value}, dal ${fmt($('b-arr').value)} al ${fmt($('b-par').value)}, ${$('b-osp').value} ospiti. Riceverete risposta a ${$('b-mail').value}.`;
         e.target.reset(); e.target.hidden = true; $('b-ok-box').hidden = false; $('b-ok-box').scrollIntoView({ block: 'center' });
@@ -312,7 +314,7 @@
     { q: 'Come vi contatto?', k: ['contatt', 'telefon', 'numero', 'chiamar', 'email', 'mail', 'whatsapp', 'scriver', 'parlare'], a: 'Alex: 392 358 4154. Graziella: 347 591 0138. Email: ilterrazzodellerondini@gmail.com. Oppure scrivici direttamente su WhatsApp:', wa: true },
   ];
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited in the gestionale; aggiorna = what to redraw when they change
+  const RONDI = window.RONDI = { FAQ, WA, aggiorna: [] }; window.rondiPronta?.(); // answers edited by the owners; aggiorna = what to redraw when they change
   const disegnaFaq = () => { const fl = document.getElementById('faq-list'); if (fl) fl.innerHTML = RONDI.FAQ.map(f => `<details><summary>${f.q}</summary><p>${f.a}${f.link ? ` <a href="${f.link[1]}">${f.link[0]}</a>` : ''}</p></details>`).join(''); };
   disegnaFaq(); RONDI.aggiorna.push(disegnaFaq);
   if (sessionStorage.getItem('rondi-off')) return;
